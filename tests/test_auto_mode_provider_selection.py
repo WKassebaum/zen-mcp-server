@@ -58,11 +58,11 @@ class TestAutoModeProviderSelection:
             fast_response = ModelProviderRegistry.get_preferred_fallback_model(ToolModelCategory.FAST_RESPONSE)
             balanced = ModelProviderRegistry.get_preferred_fallback_model(ToolModelCategory.BALANCED)
 
-            # Should select appropriate Gemini models (Gemini 3 now preferred)
-            assert "pro" in extended_reasoning.lower(), f"Expected a pro model, got '{extended_reasoning}'"
-            assert "flash" in fast_response.lower(), f"Expected a flash model, got '{fast_response}'"
-            # Balanced defaults to best available (Gemini 3 Pro)
-            assert balanced is not None and balanced.lower() != "auto"
+            # Should select appropriate Gemini models (Gemini 4 now preferred)
+            assert extended_reasoning == "gemini-4-carbon", f"Expected gemini-4-carbon, got '{extended_reasoning}'"
+            assert fast_response == "gemini-4-hydrogen", f"Expected gemini-4-hydrogen, got '{fast_response}'"
+            # Balanced defaults to Gemini 4 Neon
+            assert balanced == "gemini-4-neon", f"Expected gemini-4-neon, got '{balanced}'"
 
         finally:
             # Restore original environment
@@ -144,10 +144,10 @@ class TestAutoModeProviderSelection:
             fast_response = ModelProviderRegistry.get_preferred_fallback_model(ToolModelCategory.FAST_RESPONSE)
 
             # Should prefer Gemini (higher priority than OpenAI)
-            assert "pro" in extended_reasoning.lower(), f"Expected a Gemini pro model, got '{extended_reasoning}'"
+            assert extended_reasoning == "gemini-4-carbon", f"Expected gemini-4-carbon, got '{extended_reasoning}'"
 
-            # Should prefer Gemini flash for fast response
-            assert "flash" in fast_response.lower(), f"Expected a flash model, got '{fast_response}'"
+            # Should prefer Gemini's fast model for fast response
+            assert fast_response == "gemini-4-hydrogen", f"Expected gemini-4-hydrogen, got '{fast_response}'"
 
         finally:
             # Restore original environment
@@ -234,8 +234,8 @@ class TestAutoModeProviderSelection:
             assert "gpt-6-luna" not in available_models
 
             # Should include all Gemini models (no restrictions)
-            assert "gemini-2.5-flash" in available_models
-            assert available_models["gemini-2.5-flash"] == ProviderType.GOOGLE
+            assert "gemini-4-hydrogen" in available_models
+            assert available_models["gemini-4-hydrogen"] == ProviderType.GOOGLE
 
         finally:
             # Restore original environment
@@ -321,8 +321,8 @@ class TestAutoModeProviderSelection:
 
             # Test that providers resolve aliases correctly
             test_cases = [
-                ("flash", ProviderType.GOOGLE, "gemini-3.8-flash"),
-                ("pro", ProviderType.GOOGLE, "gemini-3.1-pro-preview"),
+                ("flash", ProviderType.GOOGLE, "gemini-4-hydrogen"),
+                ("pro", ProviderType.GOOGLE, "gemini-4-carbon"),
                 ("luna", ProviderType.OPENAI, "gpt-6-luna"),
                 ("gpt4.1", ProviderType.OPENAI, "gpt-4.1"),
                 ("grok", ProviderType.XAI, "grok-4.7"),

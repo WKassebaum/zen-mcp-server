@@ -49,14 +49,14 @@ zen listmodels
 ```python
 mcp__zen__chat(
     prompt="What is 2+2?",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     working_directory="/path/to/project"
 )
 ```
 
 **CLI Equivalent:**
 ```bash
-zen chat "What is 2+2?" --model gemini-2.5-pro
+zen chat "What is 2+2?" --model gemini-4-carbon
 ```
 
 **Key Differences:**
@@ -242,7 +242,7 @@ Use Zen MCP when user asks to:
 
 **Parameters:**
 - `prompt` (required): Question or idea for AI consultation
-- `model` (required): AI model to use (e.g., "gemini-2.5-pro", "gpt-6.2-sol", "gpt-6.3-astra")
+- `model` (required): AI model to use (e.g., "gemini-4-carbon", "gpt-6.2-sol", "gpt-6.3-astra")
 - `working_directory` (required): Absolute directory path for context
 - `files` (optional): Absolute file paths for code context
 - `images` (optional): Absolute image paths for visual context
@@ -254,7 +254,7 @@ Use Zen MCP when user asks to:
 ```python
 mcp__zen__chat(
     prompt="Is using Redis for session storage appropriate for our scale?",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     working_directory="/Users/wrk/project"
 )
 ```
@@ -272,7 +272,7 @@ mcp__zen__chat(
 **Examples:**
 ```bash
 # Simple question
-zen chat "Is using Redis for session storage appropriate for our scale?" --model gemini-2.5-pro
+zen chat "Is using Redis for session storage appropriate for our scale?" --model gemini-4-carbon
 
 # With file context
 zen chat "Review this auth implementation" -f src/auth.py -f src/session.py --model gpt-6.3-astra
@@ -313,7 +313,7 @@ mcp__zen__consensus(
     next_step_required=True,
     findings="Initializing consensus workflow",
     models=[
-        {"model": "gemini-2.5-pro", "stance": "neutral"},
+        {"model": "gemini-4-carbon", "stance": "neutral"},
         {"model": "gpt-6.2-sol", "stance": "for"},
         {"model": "gpt-6.3-astra", "stance": "against"}
     ]
@@ -353,7 +353,7 @@ mcp__zen__debug(
     findings="Session middleware appears configured but cookies not being set",
     hypothesis="Cookie domain or secure flag misconfiguration",
     confidence="medium",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     relevant_files=["/path/to/auth.py", "/path/to/session.py"]
 )
 ```
@@ -425,7 +425,7 @@ mcp__zen__analyze(
     total_steps=2,
     next_step_required=True,
     findings="Starting architecture analysis",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     relevant_files=["/path/to/services/"],
     analysis_type="architecture",
     confidence="exploring"
@@ -457,7 +457,7 @@ mcp__zen__planner(
     step_number=1,
     total_steps=1,
     next_step_required=False,
-    model="gemini-2.5-pro"
+    model="gemini-4-carbon"
 )
 ```
 
@@ -643,7 +643,7 @@ zen chat "test" --model auto
 #### Chat - General Consultation
 ```bash
 # Simple question
-zen chat "What is 2+2?" --model gemini-2.5-pro
+zen chat "What is 2+2?" --model gemini-4-carbon
 
 # With file context
 zen chat "Review this code" -f src/app.py -f src/utils.py
@@ -657,7 +657,7 @@ zen chat "Is Redis appropriate for sessions?"
 
 ```bash
 # Start debugging session
-zen debug "OAuth tokens not persisting" -f src/auth.py -f src/session.py --model gemini-2.5-pro
+zen debug "OAuth tokens not persisting" -f src/auth.py -f src/session.py --model gemini-4-carbon
 
 # The CLI will guide you through systematic investigation
 # Follow prompts to provide findings and update hypothesis
@@ -666,7 +666,7 @@ zen debug "OAuth tokens not persisting" -f src/auth.py -f src/session.py --model
 #### Consensus - Multi-Model Decision
 ```bash
 # Get consensus from multiple models
-zen consensus "Should we use GraphQL or REST?" --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra
+zen consensus "Should we use GraphQL or REST?" --models gemini-4-carbon,gpt-6.2-sol,gpt-6.3-astra
 
 # With file context
 zen consensus "Best architecture for this codebase?" -f docs/requirements.md -f src/
@@ -687,7 +687,7 @@ zen codereview -f src/utils.py --review-type quick
 #### Analyze - Architecture & Code Analysis
 ```bash
 # Analyze codebase architecture
-zen analyze -f src/ --analysis-type architecture --model gemini-2.5-pro
+zen analyze -f src/ --analysis-type architecture --model gemini-4-carbon
 
 # Performance analysis
 zen analyze -f src/api/ --analysis-type performance
@@ -699,7 +699,7 @@ zen analyze -f src/core/
 #### Planner - Task Breakdown
 ```bash
 # Create implementation plan
-zen planner "Migrate from MongoDB to PostgreSQL" --model gemini-2.5-pro
+zen planner "Migrate from MongoDB to PostgreSQL" --model gemini-4-carbon
 
 # With context files
 zen planner "Add OAuth support" -f docs/requirements.md
@@ -757,10 +757,10 @@ zen analyze -f src/
 zen chat "question"
 
 # Specific model
-zen chat "question" --model gemini-2.5-pro
+zen chat "question" --model gemini-4-carbon
 
 # Fast model for quick queries
-zen chat "quick question" --model gemini-2.5-flash
+zen chat "quick question" --model gemini-4-hydrogen
 
 # Advanced reasoning
 zen debug "complex issue" --model gpt-6.3-astra
@@ -781,7 +781,7 @@ zen debug "complex issue" --model gpt-6.3-astra
 zen listmodels
 
 # 2. If zen works but MCP doesn't, use CLI
-zen chat "Is Redis good for sessions?" --model gemini-2.5-pro
+zen chat "Is Redis good for sessions?" --model gemini-4-carbon
 
 # 3. If you get model errors, check configuration
 cat ~/.config/zen/config.yaml   # or wherever your config is
@@ -821,10 +821,10 @@ For major architectural choices:
 
 Choose models based on task requirements:
 
-- **gemini-2.5-pro** - Deep analysis, complex reasoning, large context
+- **gemini-4-carbon** - Deep analysis, complex reasoning, large context
 - **gpt-6.2-sol** - Strong logical reasoning, code generation
 - **gpt-6.3-astra** - Precision reasoning, mathematical thinking
-- **gemini-2.5-flash** - Fast responses, quick consultations
+- **gemini-4-hydrogen** - Fast responses, quick consultations
 - **gpt-4o-mini** - Lightweight tasks, rapid iteration
 
 ### Pattern 5: File Context Management
@@ -890,7 +890,7 @@ Always provide relevant file context:
 **Solution:**
 1. Provide more specific context in prompts
 2. Include relevant files for code-related tasks
-3. Try higher-capability model (e.g., gemini-2.5-pro vs flash)
+3. Try higher-capability model (e.g., gemini-4-carbon vs flash)
 4. Break complex tasks into smaller steps
 5. Use appropriate thinking_mode (higher for complex tasks)
 
@@ -902,7 +902,7 @@ Always provide relevant file context:
 1. Reduce number of files provided
 2. Focus on specific relevant sections
 3. Use continuation_id to manage conversation state
-4. Consider model with larger context (gemini-2.5-pro has 1M tokens)
+4. Consider model with larger context (gemini-4-carbon has 1M tokens)
 
 ## Integration with Development Workflow
 

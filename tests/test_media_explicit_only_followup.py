@@ -33,7 +33,7 @@ async def _chat(server, tmp_path, model=None, continuation_id=None, files=None):
     with (
         patch.object(XAIModelProvider, "generate_content", return_value=_reply("grok-4.7", ProviderType.XAI)) as grok,
         patch.object(
-            GeminiModelProvider, "generate_content", return_value=_reply("gemini-2.5-flash", ProviderType.GOOGLE)
+            GeminiModelProvider, "generate_content", return_value=_reply("gemini-4-hydrogen", ProviderType.GOOGLE)
         ) as gemini,
     ):
         result = await server.handle_call_tool("chat", arguments)

@@ -33,8 +33,9 @@ Regardless of your default configuration, you can specify models per request:
 
 | Model | Provider | Context | Strengths | Auto Mode Usage |
 |-------|----------|---------|-----------|------------------|
-| **`pro`** (Gemini 3.1 Pro) | Google | 1M tokens | Extended thinking (up to 32K tokens), deep analysis | Complex architecture, security reviews, deep debugging |
-| **`flash`** (Gemini 3.8 Flash) | Google | 1M tokens | Ultra-fast responses with thinking | Quick checks, formatting, simple analysis |
+| **`pro`** (Gemini 4 Carbon) | Google | 1M tokens | Extended thinking (up to 32K tokens), deep analysis | Complex architecture, security reviews, deep debugging |
+| **`neon`** (Gemini 4 Neon) | Google | 1M tokens | Frontier-level quality with thinking, faster and cheaper than Carbon | Coding, knowledge work, balanced deep analysis |
+| **`flash`** (Gemini 4 Hydrogen) | Google | 1M tokens | Fast, cost-efficient responses with thinking | Quick checks, formatting, simple analysis |
 | **`flashlite`** (Gemini 3.5 Flash-Lite) | Google | 1M tokens | Lightweight, lowest-cost Gemini | Fast, high-volume text processing |
 | **`astra`** (GPT-6.3 Astra) | OpenAI | 1.05M tokens | OpenAI flagship, configurable reasoning effort, vision | Debugging logic errors, systematic analysis |
 | **`sol`** (GPT-6.2 Sol) | OpenAI | 1.05M tokens | Near-flagship coding at a quarter of the price | Moderate to complex tasks |
@@ -51,10 +52,11 @@ cloud models (expensive/powerful) AND local models (free/private) in the same co
 
 **Model Capabilities:**
 - **Gemini Models**: Support thinking modes (minimal to max), web search, 1M context
-  - **Pro 3.1** (`pro`): Deep analysis with max 32K thinking tokens
-  - **Flash 3.8** (`flash`): Latest fast model with thinking support (32K thinking tokens)
+  - **4 Carbon** (`pro`): Deep analysis with max 32K thinking tokens
+  - **4 Neon** (`neon`): Frontier-level quality at a lower price than Carbon (32K thinking tokens)
+  - **4 Hydrogen** (`flash`): Fast, cost-efficient default with thinking support (32K thinking tokens)
   - **Flash-Lite 3.5** (`flashlite`): Lightweight, lowest-cost model with thinking support (24K thinking tokens)
-  - **Flash 2.5** (`flash-2.5`): Older fast model with thinking support (24K thinking tokens)
+  - **Flash 3.8** (`flash-3.8`): Previous fast model with thinking support (32K thinking tokens)
 - **GPT-6 Models** (`astra`, `sol`, `luna`): Configurable reasoning effort, vision, 1.05M context
 - **GPT-4.1**: Extended context window (1M tokens), general capabilities
 - **GPT-5.2 Series**: Latest flagship reasoning models, 400K context
@@ -93,7 +95,7 @@ OPENAI_ALLOWED_MODELS=gpt-6.3-astra,gpt-6.2-sol
 
 ### Thinking Modes & Token Budgets
 
-These only apply to models that support customizing token usage for extended thinking, such as Gemini 3.1 Pro.
+These only apply to models that support customizing token usage for extended thinking, such as Gemini 4 Carbon.
 
 | Mode | Token Budget | Use Case | Cost Impact |
 |------|-------------|----------|-------------|
@@ -141,7 +143,7 @@ These only apply to models that support customizing token usage for extended thi
 # Complex debugging, letting claude pick the best model
 "Use zen to debug this race condition with max thinking mode"
 
-# Architecture analysis with Gemini 3.1 Pro
+# Architecture analysis with Gemini 4 Carbon
 "Analyze the entire src/ directory architecture with high thinking using pro"
 ```
 
@@ -332,7 +334,7 @@ To help choose the right tool for your needs:
 The ZEN MCP server supports vision-capable models for analyzing images, diagrams, screenshots, and visual content. Vision support works seamlessly with all tools and conversation threading.
 
 **Supported Models:**
-- **Gemini 3.1 Pro & 3.8 Flash**: Excellent for diagrams, architecture analysis, UI mockups (up to 20MB total)
+- **Gemini 4 Carbon, Neon & Hydrogen**: Excellent for diagrams, architecture analysis, UI mockups (up to 20MB total)
 - **OpenAI O3/O4 series**: Strong for visual debugging, error screenshots (up to 20MB total)
 - **Claude models via OpenRouter**: Good for code screenshots, visual analysis (up to 5MB total)
 - **Custom models**: Support varies by model, with 40MB maximum enforced for abuse prevention

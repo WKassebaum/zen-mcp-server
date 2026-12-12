@@ -377,12 +377,78 @@
       "intelligence_score": 17
     },
     {
+      "model_name": "google/gemini-4-carbon",
+      "aliases": [
+        "pro",
+        "gemini-pro",
+        "pro-openrouter",
+        "carbon",
+        "gemini-4",
+        "gemini-4-carbon"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_extended_thinking": true,
+      "supports_json_mode": true,
+      "supports_function_calling": true,
+      "supports_images": true,
+      "max_image_size_mb": 20.0,
+      "allow_code_generation": true,
+      "description": "Gemini 4 Carbon via OpenRouter - Google's strongest reasoning model. 1M context, 64K output, $4/$20 per 1M tokens.",
+      "supports_pdf": true,
+      "supports_audio": true,
+      "supports_video": true,
+      "intelligence_score": 19,
+      "video_tokens_per_second": 160
+    },
+    {
+      "model_name": "google/gemini-4-neon",
+      "aliases": [
+        "neon",
+        "gemini-4-neon"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_extended_thinking": true,
+      "supports_json_mode": true,
+      "supports_function_calling": true,
+      "supports_images": true,
+      "max_image_size_mb": 20.0,
+      "allow_code_generation": true,
+      "description": "Gemini 4 Neon via OpenRouter - frontier-level intelligence with fast completion. 1M context, 64K output, $3/$15 per 1M tokens.",
+      "supports_pdf": true,
+      "supports_audio": true,
+      "supports_video": true,
+      "intelligence_score": 19,
+      "video_tokens_per_second": 160
+    },
+    {
+      "model_name": "google/gemini-4-hydrogen",
+      "aliases": [
+        "flash",
+        "gemini",
+        "gemini-flash",
+        "hydrogen",
+        "gemini-4-hydrogen"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_extended_thinking": true,
+      "supports_json_mode": true,
+      "supports_function_calling": true,
+      "supports_images": true,
+      "max_image_size_mb": 20.0,
+      "allow_code_generation": true,
+      "description": "Gemini 4 Hydrogen via OpenRouter - fast, cost-efficient everyday model; successor to Gemini 3.8 Flash. 1M context, 64K output, $1.50/$7.50 per 1M tokens.",
+      "supports_pdf": true,
+      "supports_audio": true,
+      "supports_video": true,
+      "intelligence_score": 19,
+      "video_tokens_per_second": 160
+    },
+    {
       "model_name": "google/gemini-3.1-pro-preview",
       "aliases": [
-        "gemini",
-        "gemini-pro",
-        "pro",
-        "pro-openrouter",
         "gemini3.1-pro",
         "gemini-3.1-pro"
       ],
@@ -399,13 +465,11 @@
       "supports_pdf": true,
       "supports_audio": true,
       "supports_video": true,
-      "intelligence_score": 20
+      "intelligence_score": 18
     },
     {
       "model_name": "google/gemini-3.8-flash",
       "aliases": [
-        "flash",
-        "gemini-flash",
         "gemini-3.8",
         "gemini3.8",
         "flash-3.8",
@@ -420,34 +484,11 @@
       "video_tokens_per_second": 160,
       "max_image_size_mb": 20.0,
       "allow_code_generation": true,
-      "description": "Gemini 3.8 Flash via OpenRouter - current SOTA Flash for long-horizon coding/agents, 1M context",
+      "description": "Gemini 3.8 Flash via OpenRouter - previous Flash, superseded by Gemini 4 Hydrogen for long-horizon coding/agents, 1M context",
       "supports_pdf": true,
       "supports_audio": true,
       "supports_video": true,
-      "intelligence_score": 19
-    },
-    {
-      "model_name": "google/gemini-3.7-flash",
-      "aliases": [
-        "gemini-3.7",
-        "gemini3.7",
-        "flash-3.7",
-        "flash3.7"
-      ],
-      "context_window": 1048576,
-      "max_output_tokens": 65536,
-      "supports_extended_thinking": true,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "video_tokens_per_second": 160,
-      "max_image_size_mb": 20.0,
-      "allow_code_generation": true,
-      "description": "Gemini 3.7 Flash via OpenRouter - previous-generation Flash. Prefer gemini-3.8-flash for new work.",
-      "supports_pdf": true,
-      "supports_audio": true,
-      "supports_video": true,
-      "intelligence_score": 19
+      "intelligence_score": 18
     },
     {
       "model_name": "google/gemini-3.6-flash",
@@ -470,30 +511,7 @@
       "supports_pdf": true,
       "supports_audio": true,
       "supports_video": true,
-      "intelligence_score": 19
-    },
-    {
-      "model_name": "google/gemini-3.5-flash",
-      "aliases": [
-        "gemini-3.5-flash",
-        "gemini3.5-flash",
-        "flash-3.5",
-        "flash3.5"
-      ],
-      "context_window": 1048576,
-      "max_output_tokens": 65536,
-      "supports_extended_thinking": true,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "video_tokens_per_second": 160,
-      "max_image_size_mb": 20.0,
-      "allow_code_generation": true,
-      "description": "Gemini 3.5 Flash via OpenRouter - sustained frontier agentic Flash, 1M context, $1.50/$9 per 1M tokens",
-      "supports_pdf": true,
-      "supports_audio": true,
-      "supports_video": true,
-      "intelligence_score": 19
+      "intelligence_score": 17
     },
     {
       "model_name": "google/gemini-3.5-flash-lite",

@@ -48,14 +48,14 @@ class TestIntelligentFallback:
 
     @patch.dict(os.environ, {"OPENAI_API_KEY": "", "GEMINI_API_KEY": "test-gemini-key"}, clear=False)
     def test_prefers_gemini_flash_when_openai_unavailable(self):
-        """Test that gemini-2.5-flash is used when only Gemini API key is available"""
+        """Test that Gemini's balanced model (gemini-4-neon) is used when only Gemini API key is available"""
         # Register only Gemini provider for this test
         from providers.gemini import GeminiModelProvider
 
         ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
         fallback_model = ModelProviderRegistry.get_preferred_fallback_model()
-        assert fallback_model == "gemini-3.1-pro-preview"  # Gemini 3.1 Pro is now the preferred balanced model
+        assert fallback_model == "gemini-4-neon"  # Gemini 4 Neon is now the preferred balanced model
 
     @patch.dict(os.environ, {"OPENAI_API_KEY": "sk-test-key", "GEMINI_API_KEY": "test-gemini-key"}, clear=False)
     def test_prefers_openai_when_both_available(self):
@@ -68,9 +68,7 @@ class TestIntelligentFallback:
         ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
         fallback_model = ModelProviderRegistry.get_preferred_fallback_model()
-        assert (
-            fallback_model == "gemini-3.1-pro-preview"
-        )  # Google has priority over OpenAI (based on PROVIDER_PRIORITY_ORDER)
+        assert fallback_model == "gemini-4-neon"  # Google has priority over OpenAI (based on PROVIDER_PRIORITY_ORDER)
 
     @patch.dict(os.environ, {"OPENAI_API_KEY": "", "GEMINI_API_KEY": ""}, clear=False)
     def test_fallback_when_no_keys_available(self):
@@ -188,14 +186,14 @@ class TestIntelligentFallback:
 
                 history, tokens = build_conversation_history(context, model_context=None)
 
-                # Should use gemini-3.1-pro-preview when only Gemini is available (preferred balanced model)
-                mock_context_class.assert_called_once_with("gemini-3.1-pro-preview")
+                # Should use gemini-4-neon when only Gemini is available (preferred balanced model)
+                mock_context_class.assert_called_once_with("gemini-4-neon")
 
     def test_non_auto_mode_unchanged(self):
         """Test that non-auto mode behavior is unchanged"""
         from utils.conversation_memory import ThreadContext, build_conversation_history
 
-        with patch("config.IS_AUTO_MODE", False), patch("config.DEFAULT_MODEL", "gemini-2.5-pro"):
+        with patch("config.IS_AUTO_MODE", False), patch("config.DEFAULT_MODEL", "gemini-4-carbon"):
             from utils.conversation_memory import ConversationTurn
 
             context = ThreadContext(
@@ -221,7 +219,7 @@ class TestIntelligentFallback:
                 history, tokens = build_conversation_history(context, model_context=None)
 
                 # Should use the configured DEFAULT_MODEL, not the intelligent fallback
-                mock_context_class.assert_called_once_with("gemini-2.5-pro")
+                mock_context_class.assert_called_once_with("gemini-4-carbon")
 
 
 if __name__ == "__main__":

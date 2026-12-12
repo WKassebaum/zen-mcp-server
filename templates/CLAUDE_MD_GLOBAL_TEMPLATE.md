@@ -19,12 +19,12 @@ Zen MCP enables multi-model AI collaboration across all your projects. Add this 
 Debugging_Stuck:
   Pattern: "stuck for >5 minutes", "can't figure out", "mysterious error"
   Action: Use mcp__zen__debug with systematic investigation
-  Model: gemini-2.5-pro or gpt-6.3-astra
+  Model: gemini-4-carbon or gpt-6.3-astra
 
 Architecture_Decisions:
   Pattern: "should we use", "architecture decision", "technology choice"
   Action: Use mcp__zen__consensus with multiple models
-  Models: gemini-2.5-pro, gpt-6.3-astra, gpt-6.2-sol
+  Models: gemini-4-carbon, gpt-6.3-astra, gpt-6.2-sol
 
 Security_Reviews:
   Pattern: "security", "authentication", "authorization", "vulnerability"
@@ -34,7 +34,7 @@ Security_Reviews:
 Code_Quality:
   Pattern: "review this", "check code quality", "before commit"
   Action: Use mcp__zen__codereview or mcp__zen__precommit
-  Model: gemini-2.5-pro or flash
+  Model: gemini-4-carbon or flash
 
 Complex_Planning:
   Pattern: "plan the implementation", "break down", "roadmap"
@@ -44,16 +44,16 @@ Complex_Planning:
 Low_Confidence:
   Pattern: confidence < 80% on technical recommendation
   Action: Use mcp__zen__chat or mcp__zen__consensus for validation
-  Model: gemini-2.5-pro
+  Model: gemini-4-carbon
 ```
 
 #### Model Selection Strategy
 ```yaml
 Task_Based_Selection:
   Quick_Questions: flash (< 2s response)
-  Deep_Analysis: gemini-2.5-pro (1M context)
+  Deep_Analysis: gemini-4-carbon (1M context)
   Logical_Reasoning: gpt-6.3-astra (strong reasoning)
-  Large_Codebase: gemini-2.5-pro (1M context)
+  Large_Codebase: gemini-4-carbon (1M context)
   Security_Audit: gpt-6.3-astra (precision)
   Multi_Perspective: consensus with multiple models
 
@@ -103,13 +103,13 @@ Debugging:
   Tool: mcp__zen__debug
   When: Complex bugs, mysterious errors, root cause analysis
   Steps: 2-5
-  Model: gemini-2.5-pro or gpt-6.3-astra
+  Model: gemini-4-carbon or gpt-6.3-astra
 
 Code_Review:
   Tool: mcp__zen__codereview
   When: Quality check, security audit, pre-commit validation
   Steps: 2-3
-  Model: gemini-2.5-pro or gpt-6.3-astra
+  Model: gemini-4-carbon or gpt-6.3-astra
 
 Planning:
   Tool: mcp__zen__planner
@@ -290,7 +290,7 @@ mcp__zen__chat:
 mcp__zen__debug:
   step: "Problem description"
   step_number: 1
-  model: "gemini-2.5-pro"
+  model: "gemini-4-carbon"
   relevant_files: ["/path/to/file.py"]
 
 # Continue workflow

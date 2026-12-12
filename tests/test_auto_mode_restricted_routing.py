@@ -54,21 +54,26 @@ def _picks(env: dict[str, str]) -> dict[ToolModelCategory, str]:
 
 
 def test_gemini_flash_beats_flash_lite_when_both_are_allowed():
-    picks = _picks({"GEMINI_API_KEY": "test-key", "GOOGLE_ALLOWED_MODELS": "gemini-3.5-flash,gemini-3.5-flash-lite"})
-    assert picks[EXTENDED] == "gemini-3.5-flash"
-    assert picks[BALANCED] == "gemini-3.5-flash"
-    assert picks[FAST] == "gemini-3.5-flash"
+    # Neither model is on a preferred list, and reverse string order would put gemini-3.5-flash-lite first
+    # ('.' sorts after '-'): the higher intelligence_score of gemini-3-flash-preview must win.
+    picks = _picks(
+        {"GEMINI_API_KEY": "test-key", "GOOGLE_ALLOWED_MODELS": "gemini-3-flash-preview,gemini-3.5-flash-lite"}
+    )
+    assert picks[EXTENDED] == "gemini-3-flash-preview"
+    assert picks[BALANCED] == "gemini-3-flash-preview"
+    assert picks[FAST] == "gemini-3-flash-preview"
 
 
 def test_gemini_alias_only_allow_list_still_routes_to_the_better_model():
-    picks = _picks({"GEMINI_API_KEY": "test-key", "GOOGLE_ALLOWED_MODELS": "flash-3.5,flashlite"})
-    assert picks[EXTENDED] == "gemini-3.5-flash"
-    assert picks[BALANCED] == "gemini-3.5-flash"
+    # Aliases of gemini-3-flash-preview and gemini-3.5-flash-lite; string order alone would pick the lite alias
+    picks = _picks({"GEMINI_API_KEY": "test-key", "GOOGLE_ALLOWED_MODELS": "gemini3-flash,gemini3.5-flash-lite"})
+    assert picks[EXTENDED] == "gemini-3-flash-preview"
+    assert picks[BALANCED] == "gemini-3-flash-preview"
 
 
 def test_gemini_alias_does_not_outrank_a_newer_model():
-    # Reverse string order put the alias "gemini3.5-flash" above "gemini-3.8-flash" ('3' sorts after '-').
-    picks = _picks({"GEMINI_API_KEY": "test-key", "GOOGLE_ALLOWED_MODELS": "gemini3.5-flash,gemini-3.8-flash"})
+    # Reverse string order put the alias "gemini3.6-flash" above "gemini-3.8-flash" ('3' sorts after '-').
+    picks = _picks({"GEMINI_API_KEY": "test-key", "GOOGLE_ALLOWED_MODELS": "gemini3.6-flash,gemini-3.8-flash"})
     assert picks[EXTENDED] == "gemini-3.8-flash"
     assert picks[BALANCED] == "gemini-3.8-flash"
     assert picks[FAST] == "gemini-3.8-flash"
@@ -205,8 +210,8 @@ def test_openrouter_preference_matches_an_allowed_alias():
         ("anthropic/claude-sonnet-5.5,openai/gpt-5.2-pro", "anthropic/claude-sonnet-5.5"),
         # Fable 5 ranks below gpt-6-sol but costs 5x as much ($10/$50 against $2/$10)
         ("anthropic/claude-fable-5,openai/gpt-6-sol", "openai/gpt-6-sol"),
-        # same rank (111): gpt-6-astra used to win on the name tie-break
-        ("openai/gpt-6-astra,google/gemini-3.1-pro-preview", "google/gemini-3.1-pro-preview"),
+        # same rank (106): gpt-6-astra used to win on the name tie-break
+        ("openai/gpt-6-astra,google/gemini-4-neon", "google/gemini-4-neon"),
     ],
 )
 def test_openrouter_chat_skips_premium_models(allowed, expected):

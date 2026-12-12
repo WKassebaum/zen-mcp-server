@@ -179,7 +179,7 @@ class TestOpenRouterAutoMode:
 
         mock_registry = Mock()
         model_names = [
-            "google/gemini-3.5-flash",
+            "google/gemini-4-hydrogen",
             "google/gemini-3.1-pro-preview",
             "openai/gpt-6.2-sol",
             "openai/gpt-6-luna",
@@ -221,7 +221,7 @@ class TestOpenRouterAutoMode:
         os.environ.pop("OPENAI_API_KEY", None)
         os.environ["OPENROUTER_API_KEY"] = "test-openrouter-key"
         os.environ.pop("OPENROUTER_ALLOWED_MODELS", None)
-        os.environ["OPENROUTER_ALLOWED_MODELS"] = "anthropic/claude-opus-4-6,google/gemini-3.5-flash"
+        os.environ["OPENROUTER_ALLOWED_MODELS"] = "anthropic/claude-opus-4-6,google/gemini-4-hydrogen"
         os.environ["DEFAULT_MODEL"] = "auto"
 
         # Force reload to pick up new environment variable
@@ -231,7 +231,7 @@ class TestOpenRouterAutoMode:
 
         mock_registry = Mock()
         mock_models = [
-            "google/gemini-3.5-flash",
+            "google/gemini-4-hydrogen",
             "google/gemini-3.1-pro-preview",
             "anthropic/claude-opus-4-6",
             "anthropic/claude-sonnet-4.1",
@@ -253,7 +253,7 @@ class TestOpenRouterAutoMode:
 
         assert len(available_models) > 0, "Should have some allowed models"
 
-        expected_allowed = {"google/gemini-3.5-flash", "anthropic/claude-opus-4-6"}
+        expected_allowed = {"google/gemini-4-hydrogen", "anthropic/claude-opus-4-6"}
 
         assert (
             set(available_models.keys()) == expected_allowed

@@ -52,9 +52,9 @@ def test_hint_when_configured_provider_has_no_encoder():
 
 
 def test_hint_blames_allow_list_when_restricted(monkeypatch, fresh_restrictions):
-    # gemini-2.5-flash takes pdf and video but not audio (tests/media_probe_matrix.py), so this
+    # gemini-2.5-flash-lite takes pdf and video but not audio (tests/media_probe_matrix.py), so this
     # allow-list really does exclude every model that can take audio.
-    monkeypatch.setenv("GOOGLE_ALLOWED_MODELS", "gemini-2.5-flash")
+    monkeypatch.setenv("GOOGLE_ALLOWED_MODELS", "gemini-2.5-flash-lite")
     with patch.object(GeminiModelProvider, "MEDIA_KINDS", frozenset(MediaKind)):
         hint = providers_hint(AUDIO)
     assert hint.startswith("configure OPENROUTER_API_KEY; ")  # the only key left to configure
@@ -75,7 +75,7 @@ def test_hint_when_no_model_in_the_catalog_takes_the_mix(fresh_restrictions):
 
 
 def test_allow_list_is_not_blamed_when_no_model_takes_the_mix(monkeypatch, fresh_restrictions):
-    monkeypatch.setenv("GOOGLE_ALLOWED_MODELS", "gemini-2.5-flash")
+    monkeypatch.setenv("GOOGLE_ALLOWED_MODELS", "gemini-2.5-flash-lite")
     with (
         patch.object(GeminiModelProvider, "MEDIA_KINDS", frozenset(MediaKind)),
         patch.object(ModelCapabilities, "supported_media_kinds", return_value=frozenset({MediaKind.PDF})),

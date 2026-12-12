@@ -79,9 +79,9 @@ class TestAutoModeComprehensive:
                     "OPENROUTER_API_KEY": None,
                 },
                 {
-                    "EXTENDED_REASONING": "gemini-3.1-pro-preview",  # Gemini 3.1 Pro for deep thinking (highest intelligence)
-                    "FAST_RESPONSE": "gemini-3.8-flash",  # Gemini 3.8 Flash for speed (SOTA Sept 2026)
-                    "BALANCED": "gemini-3.1-pro-preview",  # Gemini 3.1 Pro as balanced default
+                    "EXTENDED_REASONING": "gemini-4-carbon",  # Gemini 4 Carbon for deep thinking (highest intelligence)
+                    "FAST_RESPONSE": "gemini-4-hydrogen",  # Gemini 4 Hydrogen for speed (Dec 2026)
+                    "BALANCED": "gemini-4-neon",  # Gemini 4 Neon as balanced default
                 },
             ),
             # Only OpenAI API available
@@ -121,9 +121,9 @@ class TestAutoModeComprehensive:
                     "OPENROUTER_API_KEY": None,
                 },
                 {
-                    "EXTENDED_REASONING": "gemini-3.1-pro-preview",  # Gemini comes first in priority
-                    "FAST_RESPONSE": "gemini-3.8-flash",  # Gemini 3.8 Flash for speed (SOTA Sept 2026)
-                    "BALANCED": "gemini-3.1-pro-preview",  # Gemini 3.1 Pro as balanced
+                    "EXTENDED_REASONING": "gemini-4-carbon",  # Gemini comes first in priority
+                    "FAST_RESPONSE": "gemini-4-hydrogen",  # Gemini 4 Hydrogen for speed (Dec 2026)
+                    "BALANCED": "gemini-4-neon",  # Gemini 4 Neon as balanced
                 },
             ),
             # All native APIs available - XAI comes first in priority
@@ -370,19 +370,23 @@ class TestAutoModeComprehensive:
             # Register only Gemini provider
             ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
-            # ChatTool uses FAST_RESPONSE category - should resolve to a flash model
+            # ChatTool uses FAST_RESPONSE category - should resolve to the fast model (Gemini 4 Hydrogen)
             chat_tool = ChatTool()
             resolved = ModelProviderRegistry.get_preferred_fallback_model(chat_tool.get_model_category())
             assert resolved is not None
             assert resolved.lower() != "auto"
-            assert "flash" in resolved.lower(), f"FAST_RESPONSE should resolve to a flash model, got '{resolved}'"
+            assert (
+                resolved == "gemini-4-hydrogen"
+            ), f"FAST_RESPONSE should resolve to gemini-4-hydrogen, got '{resolved}'"
 
-            # DebugIssueTool uses EXTENDED_REASONING - should resolve to a pro/reasoning model
+            # DebugIssueTool uses EXTENDED_REASONING - should resolve to the reasoning model (Gemini 4 Carbon)
             debug_tool = DebugIssueTool()
             resolved = ModelProviderRegistry.get_preferred_fallback_model(debug_tool.get_model_category())
             assert resolved is not None
             assert resolved.lower() != "auto"
-            assert "pro" in resolved.lower(), f"EXTENDED_REASONING should resolve to a pro model, got '{resolved}'"
+            assert (
+                resolved == "gemini-4-carbon"
+            ), f"EXTENDED_REASONING should resolve to gemini-4-carbon, got '{resolved}'"
 
     def test_model_availability_with_restrictions(self):
         """Test that auto mode respects model restrictions when selecting fallback models."""
@@ -429,8 +433,8 @@ class TestAutoModeComprehensive:
             assert "gpt-6-luna" not in available_models
 
             # Should still include all Gemini models (no restrictions)
-            assert "gemini-2.5-flash" in available_models
-            assert "gemini-2.5-pro" in available_models
+            assert "gemini-4-hydrogen" in available_models
+            assert "gemini-4-carbon" in available_models
 
     def test_openrouter_fallback_when_no_native_apis(self):
         """Test that OpenRouter provides fallback models when no native APIs are available."""
@@ -507,10 +511,10 @@ class TestAutoModeComprehensive:
             mock_provider = MagicMock()
             mock_response = MagicMock()
             mock_response.content = "test response"
-            mock_response.model_name = "gemini-2.5-flash"  # The resolved name
+            mock_response.model_name = "gemini-4-hydrogen"  # The resolved name
             mock_response.usage = {"input_tokens": 10, "output_tokens": 5}
             # Mock _resolve_model_name to simulate alias resolution
-            mock_provider._resolve_model_name = lambda alias: ("gemini-2.5-flash" if alias == "flash" else alias)
+            mock_provider._resolve_model_name = lambda alias: ("gemini-4-hydrogen" if alias == "flash" else alias)
             mock_provider.generate_content.return_value = mock_response
 
             with patch.object(ModelProviderRegistry, "get_provider_for_model", return_value=mock_provider):

@@ -53,7 +53,7 @@ async def test_consensus_sends_media_to_capable_model():
         patch.object(GeminiModelProvider, "MEDIA_KINDS", frozenset(MediaKind)),
         patch.object(GeminiModelProvider, "generate_content", return_value=reply) as generate,
     ):
-        await ConsensusTool().execute(_step1(["gemini-3.8-flash", "gemini-3.5-flash"]))  # step 1 consults the first
+        await ConsensusTool().execute(_step1(["gemini-3.8-flash", "gemini-4-hydrogen"]))  # step 1 consults the first
     assert [m.name for m in generate.call_args.kwargs["media"]] == ["zebra.pdf"]
     assert "attached to this request as native pdf input" in generate.call_args.kwargs["prompt"]
 
@@ -88,7 +88,7 @@ async def test_consensus_without_media_passes_none(tmp_path):
     notes = tmp_path / "notes.md"
     notes.write_text("# Notes\n")
     reply = ModelResponse(content="Ship it.", usage={}, model_name="gemini-3.8-flash", provider=ProviderType.GOOGLE)
-    arguments = _step1(["gemini-3.8-flash", "gemini-3.5-flash"])
+    arguments = _step1(["gemini-3.8-flash", "gemini-4-hydrogen"])
     arguments["relevant_files"] = [str(notes)]
     with patch.object(GeminiModelProvider, "generate_content", return_value=reply) as generate:
         await ConsensusTool().execute(arguments)

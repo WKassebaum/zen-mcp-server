@@ -123,13 +123,13 @@ async def test_a_grok_model_the_request_names_gets_later_step_media():
 
 @pytest.mark.asyncio
 async def test_an_alias_and_frontier_do_not_consult_one_model_twice():
-    # 'pro' is a Gemini alias of the panel's gemini-3.1-pro-preview
+    # 'pro' is a Gemini alias of the panel's gemini-4-carbon
     canonical = ModelProviderRegistry.get_provider_for_model("pro").get_capabilities("pro").model_name
-    assert canonical == "gemini-3.1-pro-preview"
+    assert canonical == "gemini-4-carbon"
 
     _, _, roster = await _run([{"model": "pro"}, {"model": "frontier"}], files_from_step=99)
 
-    assert roster.count("pro") + roster.count("gemini-3.1-pro-preview") == 1
+    assert roster.count("pro") + roster.count("gemini-4-carbon") == 1
     assert roster[0] == "pro"  # the named entry stays exactly as named
 
 
@@ -150,7 +150,7 @@ def test_an_x_ai_openrouter_model_never_gets_auto_routed_media_even_if_flagged()
             ModelProviderRegistry._filter_models_for_media(provider, ["grok", "grok-4.7"], frozenset({MediaKind.PDF}))
             == []
         )
-    assert not ModelProviderRegistry.takes_media_only_when_named(provider, "google/gemini-3.5-flash")
+    assert not ModelProviderRegistry.takes_media_only_when_named(provider, "google/gemini-4-hydrogen")
 
 
 @pytest.mark.asyncio

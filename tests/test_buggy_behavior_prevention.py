@@ -69,16 +69,16 @@ class TestBuggyBehaviorPrevention:
 
         # Verify both aliases and targets are included
         assert "flash" in all_known  # alias
-        assert "gemini-3.6-flash" in all_known  # target
+        assert "gemini-4-hydrogen" in all_known  # target
         assert "pro" in all_known  # alias
-        assert "gemini-3.1-pro-preview" in all_known  # target
+        assert "gemini-4-carbon" in all_known  # target
 
         # Simulate admin restricting to target model names
         service = ModelRestrictionService()
         service.restrictions = {
             ProviderType.GOOGLE: {
-                "gemini-3.6-flash",  # Target name restriction
-                "gemini-3.1-pro-preview",  # Target name restriction
+                "gemini-4-hydrogen",  # Target name restriction
+                "gemini-4-carbon",  # Target name restriction
             }
         }
 
@@ -89,8 +89,8 @@ class TestBuggyBehaviorPrevention:
             # Should NOT warn about these valid target models
             all_warnings = [str(call) for call in mock_logger.warning.call_args_list]
             for warning in all_warnings:
-                assert "gemini-3.6-flash" not in warning or "not a recognized" not in warning
-                assert "gemini-3.1-pro-preview" not in warning or "not a recognized" not in warning
+                assert "gemini-4-hydrogen" not in warning or "not a recognized" not in warning
+                assert "gemini-4-carbon" not in warning or "not a recognized" not in warning
 
     def test_policy_enforcement_remains_comprehensive(self):
         """Policy validation must account for both aliases and targets."""
@@ -209,7 +209,7 @@ class TestBuggyBehaviorPrevention:
         """Alias-aware listings should expose targets across providers."""
         providers_to_test = [
             (OpenAIModelProvider(api_key="test-key"), "luna", "gpt-6-luna"),
-            (GeminiModelProvider(api_key="test-key"), "flash", "gemini-3.8-flash"),
+            (GeminiModelProvider(api_key="test-key"), "flash", "gemini-4-hydrogen"),
         ]
 
         for provider, alias, target in providers_to_test:

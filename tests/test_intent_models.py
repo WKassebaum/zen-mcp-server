@@ -82,7 +82,7 @@ def test_intent_words_are_case_insensitive_and_nothing_else_is_one():
     assert INTENT_MODELS == ("frontier", "balanced", "fast")
     for word in ("frontier", "FRONTIER", "Balanced", "fast", " fast ", "auto", "AUTO"):
         assert ModelProviderRegistry.is_model_intent(word), word
-    for name in ("gemini-2.5-flash", "flash", "pro", "frontier-1", "", None):
+    for name in ("gemini-4-hydrogen", "flash", "pro", "frontier-1", "", None):
         assert not ModelProviderRegistry.is_model_intent(name), name
         assert ModelProviderRegistry.resolve_model_intent(name, BALANCED) is None, name
 
@@ -100,7 +100,9 @@ def test_frontier_is_the_top_ranked_model_across_providers():
         assert capabilities.get_effective_capability_rank() == 111
         available = ModelProviderRegistry.get_available_models(respect_restrictions=True)
         assert _rank(model) == max(_rank(name) for name in available)
-        # gpt-6.3-astra is the only 111 (gpt-6.2-sol dropped to 19 when it shipped), and a premium model may win
+        # gpt-6.3-astra is the only 111 (gemini-4-carbon is held at 19 while zen caps its thinking), and a premium
+        # model may win
+        assert _rank("gemini-4-carbon") < _rank(model)
         assert model == "gpt-6.3-astra"
         assert ModelProviderRegistry.resolve_model_intent("Frontier", BALANCED) == model
 
@@ -127,23 +129,23 @@ def test_each_word_picks_differently_where_the_categories_differ():
 
 
 def test_frontier_ties_break_by_provider_priority():
-    # gpt-5.4 and gemini-3.5-flash both rank 106 and grok-4.6 105: Google comes before OpenAI.
+    # gpt-5.4 and gemini-4-hydrogen both rank 106 and grok-4.6 105: Google comes before OpenAI.
     env = {
         **THREE_KEYS,
         "OPENAI_ALLOWED_MODELS": "gpt-5.4",
-        "GOOGLE_ALLOWED_MODELS": "gemini-3.5-flash",
+        "GOOGLE_ALLOWED_MODELS": "gemini-4-hydrogen",
         "XAI_ALLOWED_MODELS": "grok-4.6",
     }
     with _configured(env):
-        assert _rank("gpt-5.4") == _rank("gemini-3.5-flash") > _rank("grok-4.6")
-        assert ModelProviderRegistry.resolve_model_intent("frontier", BALANCED) == "gemini-3.5-flash"
+        assert _rank("gpt-5.4") == _rank("gemini-4-hydrogen") > _rank("grok-4.6")
+        assert ModelProviderRegistry.resolve_model_intent("frontier", BALANCED) == "gemini-4-hydrogen"
 
 
 def test_an_allow_list_limits_frontier():
     with _configured({**THREE_KEYS, "OPENAI_ALLOWED_MODELS": "gpt-6-luna,gpt-4.1"}):
         model = ModelProviderRegistry.resolve_model_intent("frontier", BALANCED)
     assert model not in ("gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol")
-    assert model == "grok-4.7"  # 110: the best model left once OpenAI's 111s are not allowed
+    assert model == "grok-4.7"  # 110: the best model left once OpenAI's 111 is not allowed (gemini-4-carbon is 106)
 
 
 def test_no_intent_word_sends_a_pdf_to_grok():
@@ -215,7 +217,7 @@ def test_cli_path_resolves_an_intent_word():
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("named", ["gemini-2.5-flash", "flash", "gpt-6.2-sol", "grok-4.7"])
+@pytest.mark.parametrize("named", ["gemini-4-hydrogen", "flash", "gpt-6.2-sol", "grok-4.7"])
 async def test_a_named_model_never_goes_through_the_resolver(tmp_path, named):
     refuse = AssertionError("a named model reached the resolver")
     with (
@@ -267,15 +269,16 @@ def _thread_answered_by(model_name: str) -> str:
 @pytest.mark.asyncio
 async def test_a_follow_up_with_an_intent_word_resolves_fresh(tmp_path):
     expected = ModelProviderRegistry.resolve_model_intent("fast", FAST)
-    assert expected != "gemini-2.5-flash"
-    arguments = await _run_chat(tmp_path, model="fast", continuation_id=_thread_answered_by("gemini-2.5-flash"))
+    assert expected != "gemini-3.8-flash"
+    arguments = await _run_chat(tmp_path, model="fast", continuation_id=_thread_answered_by("gemini-3.8-flash"))
     assert arguments["_resolved_model_name"] == expected
 
 
 @pytest.mark.asyncio
 async def test_a_follow_up_without_a_model_still_reuses_the_previous_one(tmp_path):
-    arguments = await _run_chat(tmp_path, continuation_id=_thread_answered_by("gemini-2.5-flash"))
-    assert arguments["_resolved_model_name"] == "gemini-2.5-flash"
+    # Neither conftest's DEFAULT_MODEL (gemini-4-hydrogen) nor an intent pick: only reuse gives this model
+    arguments = await _run_chat(tmp_path, continuation_id=_thread_answered_by("gemini-3.8-flash"))
+    assert arguments["_resolved_model_name"] == "gemini-3.8-flash"
 
 
 @pytest.mark.asyncio
@@ -283,7 +286,7 @@ async def test_a_follow_up_sizes_its_history_for_the_resolved_model(tmp_path):
     # chat is FAST_RESPONSE (grok-4.7 here); frontier is gpt-6.3-astra, whose window the history must fit.
     import server
 
-    thread_id = _thread_answered_by("gemini-2.5-flash")
+    thread_id = _thread_answered_by("gemini-3.8-flash")
     with patch("utils.conversation_memory.build_conversation_history", return_value=("", 0)) as build_history:
         await server.reconstruct_thread_context(
             {

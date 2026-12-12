@@ -15,7 +15,7 @@ from providers.registry import ModelProviderRegistry
 from providers.shared import ModelResponse, ProviderType
 
 MODEL = "gemini-3.8-flash"
-OTHER_MODEL = "gemini-2.5-flash"
+OTHER_MODEL = "gemini-4-hydrogen"
 DELAY = 0.3  # each mocked model call blocks its thread this long
 
 

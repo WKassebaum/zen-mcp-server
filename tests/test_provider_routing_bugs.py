@@ -290,8 +290,8 @@ class TestOpenRouterAliasRestrictions:
 
             # Expected aliases that should resolve to models:
             # luna -> openai/gpt-6-luna
-            # pro -> google/gemini-3.1-pro-preview (native) or OR equivalent
-            # flash -> google/gemini-3.8-flash
+            # pro -> google/gemini-4-carbon (native) or OR equivalent
+            # flash -> google/gemini-4-hydrogen
             # sol -> openai/gpt-6.2-sol
             # terra -> openai/gpt-6.1-terra
             # gpt4.1 -> should not exist (expected to be filtered out)
@@ -356,7 +356,7 @@ class TestOpenRouterAliasRestrictions:
                 "openai/gpt-6-luna",  # canonical
                 "anthropic/claude-opus-4.1",  # full name
                 "flash",  # alias
-                "google/gemini-3.8-flash",  # canonical
+                "google/gemini-4-hydrogen",  # canonical
             }
 
             available_model_names = set(available_models.keys())

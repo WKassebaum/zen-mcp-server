@@ -44,7 +44,7 @@ env_config.reload_env({"ZEN_MCP_FORCE_ENV_OVERRIDE": "false"})
 
 # Set default model to a specific value for tests to avoid auto mode
 # This prevents all tests from failing due to missing model parameter
-os.environ["DEFAULT_MODEL"] = "gemini-2.5-flash"
+os.environ["DEFAULT_MODEL"] = "gemini-4-hydrogen"
 
 # Force in-memory storage for tests so FileBasedStorage doesn't interfere
 # This must be set before any storage module is imported
@@ -283,7 +283,7 @@ def disable_force_env_override(monkeypatch):
 
     monkeypatch.setenv("ZEN_MCP_FORCE_ENV_OVERRIDE", "false")
     env_config.reload_env({"ZEN_MCP_FORCE_ENV_OVERRIDE": "false"})
-    monkeypatch.setenv("DEFAULT_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("DEFAULT_MODEL", "gemini-4-hydrogen")
     monkeypatch.setenv("MAX_CONVERSATION_TURNS", "50")
 
     import importlib

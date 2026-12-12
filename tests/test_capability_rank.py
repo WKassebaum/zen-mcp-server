@@ -51,14 +51,15 @@ def test_score_20_outranks_19_when_everything_else_is_equal():
     assert top > next_best > 100
 
 
-def test_native_catalog_top_four_are_the_20_score_flagships():
+def test_native_catalog_top_three_are_the_20_score_flagships():
+    # gemini-4-carbon is held at 19 while zen caps Gemini 4 thinking (conf/gemini_models.json)
     providers = [
         cls(api_key="test-key")
         for cls in (GeminiModelProvider, OpenAIModelProvider, AnthropicProvider, XAIModelProvider)
     ]
-    top_four = [name for _rank, name in _ranked(providers)[:4]]
-    assert set(top_four) == {"claude-fable-5-2", "gpt-6.3-astra", "gemini-3.1-pro-preview", "grok-4.7"}
-    assert not any(name.startswith("claude-opus-4") for name in top_four)
+    top_three = [name for _rank, name in _ranked(providers)[:3]]
+    assert set(top_three) == {"claude-fable-5-2", "gpt-6.3-astra", "grok-4.7"}
+    assert not any(name.startswith("claude-opus-4") for name in top_three)
 
 
 class _MediaProvider:

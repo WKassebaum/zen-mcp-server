@@ -26,7 +26,7 @@ FOUR_KEYS = {
     "ANTHROPIC_API_KEY": "test-key",
 }
 # conftest registers Gemini, OpenAI and xAI on dummy keys: the panel every test below gets unless it configures others
-CONFTEST_PANEL = ["grok-4.7", "gemini-3.1-pro-preview", "gpt-6.3-astra"]
+CONFTEST_PANEL = ["grok-4.7", "gemini-4-carbon", "gpt-6.3-astra"]
 
 
 def _clear_providers():
@@ -65,7 +65,7 @@ def _vendor(model_name: str) -> str:
 def test_four_providers_give_four_vendors_each_its_top_model():
     with _configured(FOUR_KEYS):
         panel = ModelProviderRegistry.frontier_panel()
-        assert panel == ["grok-4.7", "gemini-3.1-pro-preview", "claude-fable-5-2", "gpt-6.3-astra"]
+        assert panel == ["grok-4.7", "gemini-4-carbon", "claude-fable-5-2", "gpt-6.3-astra"]
         assert len({_vendor(name) for name in panel}) == 4
         for name in panel:
             provider = ModelProviderRegistry.get_provider_for_model(name)
@@ -75,7 +75,7 @@ def test_four_providers_give_four_vendors_each_its_top_model():
 
 def test_the_panel_stops_at_its_limit():
     with _configured(FOUR_KEYS):
-        assert ModelProviderRegistry.frontier_panel(limit=2) == ["grok-4.7", "gemini-3.1-pro-preview"]
+        assert ModelProviderRegistry.frontier_panel(limit=2) == ["grok-4.7", "gemini-4-carbon"]
 
 
 def test_openrouter_adds_one_model_per_vendor_not_already_on_the_panel():
@@ -83,27 +83,27 @@ def test_openrouter_adds_one_model_per_vendor_not_already_on_the_panel():
         panel = ModelProviderRegistry.frontier_panel()
         assert panel == [
             "claude-fable-5-2",  # native Anthropic: anthropic/claude-fable-5.2 is not added beside it
-            "google/gemini-3.1-pro-preview",
             "openai/gpt-6.3-astra",
             "x-ai/grok-4.7",
+            "google/gemini-4-carbon",  # 106, held at 19 while zen caps Gemini 4 thinking
         ]
-        assert [_vendor(name) for name in panel] == ["anthropic", "google", "openai", "xai"]
+        assert [_vendor(name) for name in panel] == ["anthropic", "openai", "xai", "google"]
 
 
 def test_openrouter_alone_gives_a_full_panel():
     with _configured({"OPENROUTER_API_KEY": "test-key"}):
         assert ModelProviderRegistry.frontier_panel() == [
             "anthropic/claude-fable-5.2",
-            "google/gemini-3.1-pro-preview",
             "openai/gpt-6.3-astra",
             "x-ai/grok-4.7",
+            "google/gemini-4-carbon",
         ]
 
 
 def test_a_pdf_panel_leaves_out_grok():
     with _configured(FOUR_KEYS):
         panel = ModelProviderRegistry.frontier_panel(required_media=PDF_ONLY)
-        assert panel == ["gemini-3.1-pro-preview", "claude-fable-5-2", "gpt-6.3-astra"]
+        assert panel == ["gemini-4-carbon", "claude-fable-5-2", "gpt-6.3-astra"]
         for name in panel:
             provider = ModelProviderRegistry.get_provider_for_model(name)
             assert MediaKind.PDF in provider.get_capabilities(name).supported_media_kinds()
@@ -113,7 +113,7 @@ def test_an_allow_list_narrows_a_provider_to_its_allowed_top_model():
     with _configured({**FOUR_KEYS, "OPENAI_ALLOWED_MODELS": "gpt-5.5,gpt-4.1", "XAI_ALLOWED_MODELS": "grok-4.6"}):
         assert ModelProviderRegistry.frontier_panel() == [
             "grok-4.6",
-            "gemini-3.1-pro-preview",
+            "gemini-4-carbon",
             "claude-fable-5-2",
             "gpt-5.5",
         ]
@@ -200,7 +200,7 @@ async def test_frontier_expands_where_it_stands_and_skips_a_member_named_again()
     assert [(m["model"], m["stance"]) for m in tool.models_to_consult] == [
         ("gpt-5.5", "against"),
         ("grok-4.7", "for"),
-        ("gemini-3.1-pro-preview", "for"),
+        ("gemini-4-carbon", "for"),
         ("gpt-6.3-astra", "for"),
     ]
 
@@ -271,7 +271,7 @@ async def test_a_one_provider_panel_is_an_error():
         with pytest.raises(ToolExecutionError) as exc:
             await ConsensusTool().execute(_step(1, models=[{"model": "frontier"}]))
     content = json.loads(str(exc.value))["content"]
-    assert "gemini-3.1-pro-preview" in content and "GEMINI_API_KEY" in content
+    assert "gemini-4-carbon" in content and "GEMINI_API_KEY" in content
     assert "OPENAI_API_KEY" not in content
 
 

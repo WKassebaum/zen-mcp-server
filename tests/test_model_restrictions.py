@@ -22,8 +22,8 @@ class TestModelRestrictionService:
             # Should allow all models
             assert service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
             assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-2.5-pro")
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-2.5-flash")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-carbon")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-hydrogen")
             assert service.is_allowed(ProviderType.OPENROUTER, "anthropic/claude-opus-4")
             assert service.is_allowed(ProviderType.OPENROUTER, "openai/gpt-6.2-sol")
 
@@ -43,7 +43,7 @@ class TestModelRestrictionService:
             assert not service.is_allowed(ProviderType.OPENAI, "gpt-4.1")
 
             # Google and OpenRouter should have no restrictions
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-2.5-pro")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-carbon")
             assert service.is_allowed(ProviderType.OPENROUTER, "anthropic/claude-opus-4")
 
     def test_load_multiple_models_restriction(self):
@@ -76,7 +76,7 @@ class TestModelRestrictionService:
                 # Check Google models
                 assert service.is_allowed(ProviderType.GOOGLE, "flash")
                 assert service.is_allowed(ProviderType.GOOGLE, "pro")
-                assert service.is_allowed(ProviderType.GOOGLE, "gemini-3.1-pro-preview")
+                assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-carbon")
 
     def test_case_insensitive_and_whitespace_handling(self):
         """Test that model names are case-insensitive and whitespace is trimmed."""
@@ -101,9 +101,9 @@ class TestModelRestrictionService:
 
             # Google should only allow flash (and its resolved name)
             assert service.is_allowed(ProviderType.GOOGLE, "flash")
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-3.6-flash", "flash")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-hydrogen", "flash")
             assert not service.is_allowed(ProviderType.GOOGLE, "pro")
-            assert not service.is_allowed(ProviderType.GOOGLE, "gemini-3.1-pro-preview", "pro")
+            assert not service.is_allowed(ProviderType.GOOGLE, "gemini-4-carbon", "pro")
 
     def test_filter_models(self):
         """Test filtering a list of models based on restrictions."""
@@ -147,8 +147,8 @@ class TestModelRestrictionService:
             assert not service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
 
             # Google should allow both models via shorthands
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-3.6-flash", "flash")
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-3.1-pro-preview", "pro")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-hydrogen", "flash")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-carbon", "pro")
 
             # Also test that full names work when specified in restrictions
             assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna", "gpt6-luna")  # Even with shorthand
@@ -261,7 +261,7 @@ class TestProviderIntegration:
             provider.get_capabilities("gpt-6-sol")
         assert "not allowed by restriction policy" in str(exc_info.value)
 
-    @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "gemini-3.6-flash,flash"})
+    @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "gemini-4-hydrogen,flash"})
     def test_gemini_provider_respects_restrictions(self):
         """Test that Gemini provider respects restrictions."""
         # Clear any cached restriction service
@@ -273,11 +273,11 @@ class TestProviderIntegration:
 
         # Should validate allowed models (both shorthand and full name allowed)
         assert provider.validate_model_name("flash")
-        assert provider.validate_model_name("gemini-3.6-flash")
+        assert provider.validate_model_name("gemini-4-hydrogen")
 
         # Should not validate disallowed model
         assert not provider.validate_model_name("pro")
-        assert not provider.validate_model_name("gemini-3.1-pro-preview")
+        assert not provider.validate_model_name("gemini-4-carbon")
 
         # get_capabilities should raise for disallowed model
         with pytest.raises(ValueError) as exc_info:
@@ -315,13 +315,13 @@ class TestProviderIntegration:
 
             # Should allow getting capabilities for "flash"
             capabilities = provider.get_capabilities("flash")
-            assert capabilities.model_name == "gemini-3.8-flash"
+            assert capabilities.model_name == "gemini-4-hydrogen"
 
             # Canonical form should also be allowed now that alias is on the allowlist
-            assert provider.validate_model_name("gemini-3.8-flash")
+            assert provider.validate_model_name("gemini-4-hydrogen")
             # Unrelated models remain blocked
             assert not provider.validate_model_name("pro")
-            assert not provider.validate_model_name("gemini-3.1-pro-preview")
+            assert not provider.validate_model_name("gemini-4-carbon")
 
     @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "gemini-3.6-flash"})
     def test_gemini_parameter_order_edge_case_full_name_only(self):
@@ -341,12 +341,12 @@ class TestProviderIntegration:
         # Should allow full name
         assert provider.validate_model_name("gemini-3.6-flash")
 
-        # flash now resolves to gemini-3.8-flash, so it is blocked when only 3.6 is allowlisted
+        # flash now resolves to gemini-4-hydrogen, so it is blocked when only 3.6 is allowlisted
         assert not provider.validate_model_name("flash")
 
         # Should not allow "pro" alias
         assert not provider.validate_model_name("pro")
-        assert not provider.validate_model_name("gemini-3.1-pro-preview")
+        assert not provider.validate_model_name("gemini-4-carbon")
 
 
 class TestCustomProviderOpenRouterRestrictions:
@@ -512,8 +512,8 @@ class TestRegistryIntegration:
 
         mock_gemini = MagicMock()
         mock_gemini.MODEL_CAPABILITIES = {
-            "gemini-2.5-pro": {"context_window": 1048576},
-            "gemini-2.5-flash": {"context_window": 1048576},
+            "gemini-4-carbon": {"context_window": 1048576},
+            "gemini-4-hydrogen": {"context_window": 1048576},
         }
         mock_gemini.get_provider_type.return_value = ProviderType.GOOGLE
 
@@ -571,7 +571,7 @@ class TestRegistryIntegration:
         }
 
         with patch.dict(
-            os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna", "GOOGLE_ALLOWED_MODELS": "gemini-2.5-flash"}
+            os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna", "GOOGLE_ALLOWED_MODELS": "gemini-4-hydrogen"}
         ):
             # Clear cached restriction service
             import utils.model_restrictions
@@ -583,8 +583,8 @@ class TestRegistryIntegration:
             # Should only include allowed models
             assert "gpt-6-luna" in available
             assert "gpt-6-sol" not in available
-            assert "gemini-2.5-flash" in available
-            assert "gemini-2.5-pro" not in available
+            assert "gemini-4-hydrogen" in available
+            assert "gemini-4-carbon" not in available
 
 
 class TestShorthandRestrictions:
@@ -619,7 +619,7 @@ class TestShorthandRestrictions:
 
             # Test Gemini provider
             assert gemini_provider.validate_model_name("flash")  # Should work with shorthand
-            assert gemini_provider.validate_model_name("gemini-3.8-flash")  # Canonical allowed
+            assert gemini_provider.validate_model_name("gemini-4-hydrogen")  # Canonical allowed
             assert not gemini_provider.validate_model_name("pro")  # Not allowed
 
     @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt6-luna,terra,gpt-4.1"})
@@ -646,7 +646,7 @@ class TestShorthandRestrictions:
 
     @patch.dict(
         os.environ,
-        {"OPENAI_ALLOWED_MODELS": "terra,gpt-4.1", "GOOGLE_ALLOWED_MODELS": "flash,gemini-3.6-flash"},
+        {"OPENAI_ALLOWED_MODELS": "terra,gpt-4.1", "GOOGLE_ALLOWED_MODELS": "flash,gemini-4-hydrogen"},
     )
     def test_both_shorthand_and_full_name_allowed(self):
         """Test that we can allow both shorthand and full names."""
@@ -663,7 +663,7 @@ class TestShorthandRestrictions:
         # Gemini - both flash and full name are allowed
         gemini_provider = GeminiModelProvider(api_key="test-key")
         assert gemini_provider.validate_model_name("flash")
-        assert gemini_provider.validate_model_name("gemini-3.6-flash")
+        assert gemini_provider.validate_model_name("gemini-4-hydrogen")
 
 
 class TestAutoModeWithRestrictions:

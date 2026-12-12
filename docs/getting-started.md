@@ -25,7 +25,7 @@ You need at least one API key. Choose based on your needs:
 **Gemini (Google):**
 - Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
 - Generate an API key
-- **Note**: For Gemini 3.0 / 2.5 Pro, use a paid API key (free tier has limited access)
+- **Note**: Gemini 4 Carbon and Neon (`pro`, `neon`) need a paid API key (paid tier only); Gemini 4 Hydrogen (`flash`) has a free tier
 
 **OpenAI:**
 - Visit [OpenAI Platform](https://platform.openai.com/api-keys)
@@ -505,7 +505,7 @@ Zen CLI reads API keys from these sources (in priority order):
 zen listmodels
 
 # Chat with AI
-zen chat "Explain REST API best practices" --model gemini-2.5-pro
+zen chat "Explain REST API best practices" --model gemini-4-carbon
 
 # Debug an issue
 zen debug "OAuth tokens expire after 2 minutes" \
@@ -514,7 +514,7 @@ zen debug "OAuth tokens expire after 2 minutes" \
 
 # Get multi-model consensus
 zen consensus "Should we migrate to microservices or stay monolithic?" \
-  --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra \
+  --models gemini-4-carbon,gpt-6.2-sol,gpt-6.3-astra \
   -f docs/architecture.md
 
 # Code review

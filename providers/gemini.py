@@ -56,13 +56,13 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
 
     # Model-specific thinking token limits (fallback when registry omits max_thinking_tokens)
     MAX_THINKING_TOKENS = {
-        "gemini-2.5-flash": 24576,  # Flash 2.5 thinking budget limit
-        "gemini-2.5-pro": 32768,  # Pro 2.5 thinking budget limit
+        # Gemini 4: capped until zen supports long decode (see the catalog descriptions)
+        "gemini-4-carbon": 8192,
+        "gemini-4-neon": 8192,
+        "gemini-4-hydrogen": 8192,
         "gemini-3.1-pro-preview": 32768,
-        "gemini-3.5-flash": 32768,
         "gemini-3.5-flash-lite": 24576,
         "gemini-3.6-flash": 32768,
-        "gemini-3.7-flash": 32768,
         "gemini-3.8-flash": 32768,
         "gemini-3-flash-preview": 32768,
     }
@@ -639,9 +639,10 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
 
         if category == ToolModelCategory.EXTENDED_REASONING:
             # For extended reasoning, prefer models with thinking support
-            # Prefer Gemini 3.1 Pro Preview first (highest intelligence)
-            if "gemini-3.1-pro-preview" in allowed_models:
-                return "gemini-3.1-pro-preview"
+            # Gemini 4 Carbon is the strongest reasoning model; Gemini 3.1 Pro Preview is the older Pro
+            for preferred in ("gemini-4-carbon", "gemini-3.1-pro-preview"):
+                if preferred in allowed_models:
+                    return preferred
 
             # Then try other Pro models that support thinking
             pro_thinking = [
@@ -665,17 +666,14 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
                 return find_best(pro_models)
 
         elif category == ToolModelCategory.FAST_RESPONSE:
-            # Prefer latest Flash for speed/cost (3.8 > 3.7 > 3.6 > 3.5 > older)
+            # Gemini 4 Hydrogen is the fast, cost-efficient default; then the latest Flash (3.8 > 3.6 > older)
             for preferred in (
+                "gemini-4-hydrogen",
+                "flash",
                 "gemini-3.8-flash",
                 "gemini3.8-flash",
-                "flash",
-                "gemini-3.7-flash",
-                "gemini3.7-flash",
                 "gemini-3.6-flash",
                 "gemini3.6-flash",
-                "gemini-3.5-flash",
-                "gemini3.5-flash",
             ):
                 if preferred in allowed_models:
                     return preferred
@@ -684,9 +682,10 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
                 return find_best(flash_models)
 
         # Default for BALANCED or as fallback
-        # Prefer latest Pro model for balanced use (best overall capabilities)
-        if "gemini-3.1-pro-preview" in allowed_models:
-            return "gemini-3.1-pro-preview"
+        # Gemini 4 Neon: frontier-level quality at a lower price than Carbon; then the older Pro
+        for preferred in ("gemini-4-neon", "gemini-3.1-pro-preview"):
+            if preferred in allowed_models:
+                return preferred
 
         # Then Flash for speed, then other Pro models, then anything
         flash_models = [m for m in allowed_models if "flash" in m]

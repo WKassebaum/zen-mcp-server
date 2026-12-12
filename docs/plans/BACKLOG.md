@@ -166,6 +166,13 @@ Found while building phase 5b (2026-10-04); none blocks it.
 - **OpenRouter (fixed 2026-10-04):** `OpenRouterProvider.get_preferred_model` now picks from per-category lists (`PREFERRED_MODELS`) that mirror the native providers' first choices: with every model allowed, EXTENDED_REASONING → `openai/gpt-6-astra`, BALANCED → `openai/gpt-6-sol`, FAST_RESPONSE → `openai/gpt-6-luna` (by rank they were `anthropic/claude-fable-5.1` twice, on the name tie-break, and `mistralai/devstral-2512`). Rank picks remain for an OpenRouter allow-list with nothing on the category's list. The override cannot beat Custom, Azure or DIAL, because the registry stops at the first provider with allowed models; `tests/test_auto_mode_restricted_routing.py::test_custom_endpoint_keeps_every_category_ahead_of_openrouter` guards that.
 - **Fix direction (remaining):** add price or latency to the catalogs, or preference lists for Custom, Azure and DIAL.
 
+### Gemini 4 long decode and thinking levels
+- **Recorded:** 2026-12-11
+- **What:** with zen's thinking budget at the full 32,768 tokens, a hard maths prompt at zen's medium and high thinking ran 4-9 minutes on gemini-4-carbon, -neon and -hydrogen and ended MAX_TOKENS with no answer. One billed call; the provider does not retry it. Gemini 4 can spend more than its 64K-per-request output on thinking, and continuing needs long decode: resend the request with a `continuation_token` while `finish_reason` is CONTINUATION. Ordinary prompts finish in 6-19 s.
+- **Stopgap (2026-12-11):** `max_thinking_tokens` is 8,192 for the three Gemini 4 models, so zen's budgets map to the lower thinking levels. With it, all nine model and mode runs of that prompt answered in 4-156 s. The budget-to-level mapping is observed, not documented. gemini-4-carbon is held at score 19, so `frontier` is not a thinking-capped model.
+- **OpenRouter:** Chat Completions requests to `google/gemini-4-*` send no reasoning setting, so they run at Google's default level, high on Neon and Hydrogen. The cap does not reach them.
+- **Fix direction:** google-genai >= 2.30.1 continues automatically (zen pins <2; 1.46 installed) and has `thinking_level` (from 1.52). Then lift the cap, send `thinking_level` per model, set `max_output_tokens` above 65,536 where long decode is wanted, record thinking tokens on MAX_TOKENS replies (usage reports input only today), and give OpenRouter Gemini 4 requests a reasoning setting.
+
 ## Watchlist (not addable yet)
 
 - **xAI Grok 4.6 / 4.7 fast variants:** announced at 2× speed and 2× price; no public slug in `/v1/models`.

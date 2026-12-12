@@ -36,8 +36,8 @@ class TestParseModelOption:
         assert model == "gpt-6-luna"
         assert option == "for"
 
-        model, option = parse_model_option("gemini-2.5-pro:against")
-        assert model == "gemini-2.5-pro"
+        model, option = parse_model_option("gemini-4-carbon:against")
+        assert model == "gemini-4-carbon"
         assert option == "against"
 
     def test_openrouter_unknown_suffix_parsed_as_option(self):

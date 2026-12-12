@@ -585,7 +585,7 @@ of the evidence, even when it strongly points in one direction.""",
             required_media |= get_conversation_media_kinds(thread)
 
         def canonical(name: str) -> str:
-            # An alias and its model's canonical name are one model ('pro' is gemini-3.1-pro-preview)
+            # An alias and its model's canonical name are one model ('pro' is gemini-4-carbon)
             provider = ModelProviderRegistry.get_provider_for_model(name) if name else None
             if provider is None:
                 return name

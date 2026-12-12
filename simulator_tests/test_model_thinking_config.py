@@ -30,7 +30,7 @@ class TestModelThinkingConfig(BaseSimulatorTest):
                 "chat",
                 {
                     "prompt": "What is 2 + 2? Please think carefully and explain.",
-                    "model": "pro",  # Should resolve to gemini-2.5-pro
+                    "model": "pro",  # Should resolve to gemini-4-carbon
                     "thinking_mode": "high",  # Should use thinking_config
                 },
             )
@@ -55,7 +55,7 @@ class TestModelThinkingConfig(BaseSimulatorTest):
                 "chat",
                 {
                     "prompt": "What is 3 + 3? Give a quick answer.",
-                    "model": "flash",  # Should resolve to gemini-2.5-flash
+                    "model": "flash",  # Should resolve to gemini-4-hydrogen
                     "thinking_mode": "high",  # Should be ignored for Flash model
                 },
             )
@@ -79,8 +79,8 @@ class TestModelThinkingConfig(BaseSimulatorTest):
         test_cases = [
             ("pro", "should work with Pro model"),
             ("flash", "should work with Flash model"),
-            ("gemini-2.5-pro", "should work with full Pro model name"),
-            ("gemini-2.5-flash", "should work with full Flash model name"),
+            ("gemini-4-carbon", "should work with full Pro model name"),
+            ("gemini-4-hydrogen", "should work with full Flash model name"),
         ]
 
         success_count = 0

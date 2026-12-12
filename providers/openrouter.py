@@ -98,7 +98,7 @@ class OpenRouterProvider(OpenAICompatibleProvider):
         "extended_reasoning": (
             "openai/gpt-6.3-astra",
             "anthropic/claude-fable-5.2",
-            "google/gemini-3.1-pro-preview",
+            "google/gemini-4-carbon",
             "x-ai/grok-4.7",
             "anthropic/claude-opus-5.5",
             "openai/gpt-6.2-sol",
@@ -106,16 +106,16 @@ class OpenRouterProvider(OpenAICompatibleProvider):
         "balanced": (
             "openai/gpt-6.2-sol",
             "anthropic/claude-sonnet-5.5",
-            "google/gemini-3.1-pro-preview",
+            "google/gemini-4-neon",
             "x-ai/grok-4.7",
             "openai/gpt-5.6-sol",
         ),
         "fast_response": (
             "openai/gpt-6-luna",
-            "google/gemini-3.5-flash",
+            "google/gemini-4-hydrogen",
             "anthropic/claude-haiku-5.5",
             "x-ai/grok-4.6",
-            "google/gemini-3.6-flash",
+            "google/gemini-3.8-flash",
         ),
     }
 

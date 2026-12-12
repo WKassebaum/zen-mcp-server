@@ -45,7 +45,7 @@ mcp__zen__chat(
     3. In-memory with clustering (lower latency)
 
     What are the real tradeoffs? Our data is mostly read-heavy, sessions + API responses.""",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     working_directory="/Users/wrk/projects/api-service"
 )
 ```
@@ -61,7 +61,7 @@ Current options:
 3. In-memory with clustering (lower latency)
 
 What are the real tradeoffs? Our data is mostly read-heavy, sessions + API responses." \
-  --model gemini-2.5-pro
+  --model gemini-4-carbon
 ```
 
 **Why This Works:**
@@ -95,7 +95,7 @@ Evaluate technical feasibility, team readiness, and ROI.""",
     next_step_required=True,
     findings="Starting consensus workflow for microservices migration decision",
     models=[
-        {"model": "gemini-2.5-pro", "stance": "neutral"},
+        {"model": "gemini-4-carbon", "stance": "neutral"},
         {"model": "gpt-6.2-sol", "stance": "for"},
         {"model": "gpt-6.3-astra", "stance": "against"}
     ],
@@ -118,7 +118,7 @@ Context:
 - Budget: 2 engineers can dedicate 3mo to migration
 
 Evaluate technical feasibility, team readiness, and ROI." \
-  --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra \
+  --models gemini-4-carbon,gpt-6.2-sol,gpt-6.3-astra \
   -f architecture.md -f deployment.yaml
 ```
 
@@ -153,7 +153,7 @@ Starting investigation with session configuration.""",
     findings="Token creation confirmed working. Issue likely in session persistence or cookie handling.",
     hypothesis="Cookie domain or secure flag misconfiguration in production environment",
     confidence="low",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     relevant_files=[
         "/Users/wrk/projects/api/src/auth/oauth.py",
         "/Users/wrk/projects/api/src/middleware/session.py",
@@ -181,7 +181,7 @@ SameSite=Strict might be blocking cross-domain cookies.""",
     findings="Cookie SameSite policy set to Strict. This blocks cookies in cross-domain requests between app.example.com and api.example.com",
     hypothesis="SameSite=Strict preventing cookies from being sent in cross-origin requests from frontend to API",
     confidence="high",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     relevant_files=[
         "/Users/wrk/projects/api/config/production.py",
         "/Users/wrk/projects/api/src/middleware/session.py"
@@ -210,7 +210,7 @@ SameSite=Strict might be blocking cross-domain cookies.""",
 zen debug "OAuth tokens not persisting. Users logged out after 1-2 minutes.
 Token generation works, issue only in production." \
   -f src/auth/oauth.py -f src/middleware/session.py -f config/production.py \
-  --model gemini-2.5-pro
+  --model gemini-4-carbon
 
 # Zen will guide you through investigation steps
 # Follow prompts to update findings and hypothesis
@@ -308,7 +308,7 @@ Starting with service discovery and gateway configuration.""",
     total_steps=2,
     next_step_required=True,
     findings="Initial architecture mapping. Found 12 services, API gateway, message queue for async communication.",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     relevant_files=[
         "/Users/wrk/projects/microservices/docker-compose.yml",
         "/Users/wrk/projects/microservices/gateway/routes.yaml",
@@ -347,7 +347,7 @@ Break down into phases, identify risks, estimate effort.""",
     step_number=1,
     total_steps=1,
     next_step_required=False,
-    model="gemini-2.5-pro"
+    model="gemini-4-carbon"
 )
 ```
 
@@ -377,7 +377,7 @@ Looking for decomposition opportunities and code smell patterns.""",
     total_steps=2,
     next_step_required=True,
     findings="Starting code smell analysis and decomposition planning",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     refactor_type="codesmells",
     confidence="incomplete",
     relevant_files=[
@@ -513,7 +513,7 @@ Application: FastAPI REST API with PostgreSQL""",
 ```python
 mcp__zen__chat(
     prompt="Should I use Redis?",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     working_directory="/Users/wrk/project"
 )
 ```
@@ -529,7 +529,7 @@ Context:
 - Current: PostgreSQL sessions causing DB load
 - Infrastructure: AWS, Docker, Kubernetes
 - Budget: Can add managed Redis if ROI is clear""",
-    model="gemini-2.5-pro",
+    model="gemini-4-carbon",
     working_directory="/Users/wrk/project"
 )
 ```
@@ -538,9 +538,9 @@ Context:
 
 **Bad:**
 ```python
-# Using flash model for complex security analysis
+# Using a flash-lite model for complex security analysis
 mcp__zen__secaudit(
-    model="gemini-2.5-flash",  # Too lightweight for security
+    model="gemini-3.5-flash-lite",  # Too lightweight for security
     # ... rest of parameters
 )
 ```
@@ -690,7 +690,7 @@ Use `consensus` for critical technical decisions:
 mcp__zen__consensus(
     step="Evaluate migration from PostgreSQL to MongoDB",
     models=[
-        {"model": "gemini-2.5-pro", "stance": "neutral"},
+        {"model": "gemini-4-carbon", "stance": "neutral"},
         {"model": "gpt-6.2-sol", "stance": "for"},
         {"model": "gpt-6.3-astra", "stance": "against"}
     ]
@@ -717,13 +717,13 @@ mcp__zen__consensus(
 
 ### Model Selection for Performance
 
-**Fast Models (gemini-2.5-flash, gpt-4o-mini):**
+**Fast Models (gemini-4-hydrogen, gpt-4o-mini):**
 - Quick consultations
 - Iterative workflows with many steps
 - Code generation tasks
 - When speed > depth
 
-**Deep Models (gemini-2.5-pro, gpt-6.2-sol, gpt-6.3-astra):**
+**Deep Models (gemini-4-carbon, gpt-6.2-sol, gpt-6.3-astra):**
 - Architecture decisions
 - Security analysis
 - Complex debugging

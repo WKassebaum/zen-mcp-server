@@ -76,7 +76,7 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
 {
   "tool": "mcp__zen__chat",
   "prompt": "Is using Redis for session storage appropriate for our scale?",
-  "model": "gemini-2.5-pro"
+  "model": "gemini-4-carbon"
 }
 ```
 
@@ -87,7 +87,7 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
   "tool": "mcp__zen__consensus",
   "prompt": "Should we migrate from REST to GraphQL?",
   "models": [
-    {"model": "gemini-2.5-pro", "stance": "for"},
+    {"model": "gemini-4-carbon", "stance": "for"},
     {"model": "gpt-6.3-astra", "stance": "against"},
     {"model": "gpt-6.2-sol", "stance": "neutral"}
   ]
@@ -104,7 +104,7 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
   "total_steps": 3,
   "confidence": "exploring",
   "relevant_files": ["/path/to/app.py", "/path/to/worker.py"],
-  "model": "gemini-2.5-pro"
+  "model": "gemini-4-carbon"
 }
 
 // Step 2: Continue with findings
@@ -157,7 +157,7 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
   "total_steps": 5,
   "next_step_required": true,
   "findings": "Initial observations",
-  "model": "gemini-2.5-pro"
+  "model": "gemini-4-carbon"
 }
 ```
 
@@ -190,12 +190,12 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
 ### Recommended Models by Task
 
 **Fast Responses (< 2 seconds):**
-- `gemini-2.5-flash` - Gemini's fastest model
-- `flash` - Alias for gemini-2.5-flash
+- `gemini-4-hydrogen` - Gemini's fast, cost-efficient default
+- `flash` - Alias for gemini-4-hydrogen
 - `flashlite` - Even faster, lightweight
 
 **Deep Analysis & Complex Reasoning:**
-- `gemini-2.5-pro` - Gemini's most capable (1M token context)
+- `gemini-4-carbon` - Gemini's most capable (1M token context)
 - `gpt-6.3-astra` - OpenAI's flagship reasoning model (1.05M context)
 - `gpt-6.2-sol` - Strong logical reasoning at a lower price
 
@@ -207,10 +207,10 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
 | Task Type | Recommended Model | Why |
 |-----------|------------------|-----|
 | Quick validation | `flash` | Speed optimized |
-| Code review | `gemini-2.5-pro` or `gpt-6.3-astra` | Deep analysis |
-| Debugging | `gemini-2.5-pro` or `gpt-6.3-astra` | Extended context |
+| Code review | `gemini-4-carbon` or `gpt-6.3-astra` | Deep analysis |
+| Debugging | `gemini-4-carbon` or `gpt-6.3-astra` | Extended context |
 | Security audit | `gpt-6.3-astra` or `gpt-5.5-pro` | Precision reasoning |
-| Architecture planning | `gemini-2.5-pro` | Large context window |
+| Architecture planning | `gemini-4-carbon` | Large context window |
 | Consensus decisions | Multiple models | Diverse perspectives |
 
 ---
@@ -355,7 +355,7 @@ Step 2: "Found MVC pattern..." → Continue until complete
 {
   "prompt": "Debug OAuth token persistence issue",
   "relevant_files": ["/Users/you/project/src/auth/", "/Users/you/project/src/session.py"],
-  "model": "gemini-2.5-pro"
+  "model": "gemini-4-carbon"
 }
 ```
 

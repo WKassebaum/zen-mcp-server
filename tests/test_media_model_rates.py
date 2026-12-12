@@ -126,7 +126,7 @@ def test_estimate_for_no_media_looks_up_no_rate():
         ("gpt-5.5", 2_500, VIDEO_TOKENS_PER_SECOND),
         ("gpt-6-luna", 4_000, VIDEO_TOKENS_PER_SECOND),  # measured 2,902: keeps the OpenAI provider rate
         ("gemini-3.8-flash", PDF_TOKENS_PER_PAGE, 160),
-        ("gemini-2.5-pro", PDF_TOKENS_PER_PAGE, VIDEO_TOKENS_PER_SECOND),
+        ("gemini-2.5-flash-lite", PDF_TOKENS_PER_PAGE, VIDEO_TOKENS_PER_SECOND),  # Gemini 2.5: no rate of its own
     ],
 )
 def test_real_model_contexts_resolve_their_own_rates(real_providers, model, pdf_rate, video_rate):
@@ -162,15 +162,20 @@ def test_openai_page_rates_are_set_only_where_measured():
     assert all("video_tokens_per_second" not in entry for entry in _catalog("openai_models.json").values())
 
 
-def test_gemini_video_rates_are_set_for_gemini_3_only():
+def test_gemini_video_rates_are_set_for_gemini_3_and_4_only():
+    # Gemini 3 and Gemini 4 entries carry 160; Gemini 2.5 keeps the global rate (no per-model value)
     catalog = _catalog("gemini_models.json")
     rates = {model: entry.get("video_tokens_per_second") for model, entry in catalog.items()}
-    gemini_3 = [model for model, entry in catalog.items() if model.startswith("gemini-3") and entry["supports_video"]]
-    assert gemini_3 and {model: rates[model] for model in gemini_3} == dict.fromkeys(gemini_3, 160)
+    gemini_3_and_4 = [
+        model
+        for model, entry in catalog.items()
+        if model.startswith(("gemini-3", "gemini-4")) and entry["supports_video"]
+    ]
+    assert [model for model in gemini_3_and_4 if model.startswith("gemini-3")]
+    assert [model for model in gemini_3_and_4 if model.startswith("gemini-4")]
+    assert {model: rates[model] for model in gemini_3_and_4} == dict.fromkeys(gemini_3_and_4, 160)
     assert {model: rate for model, rate in rates.items() if model.startswith("gemini-2.5")} == {
-        "gemini-2.5-pro": None,
         "gemini-2.5-flash-lite": None,
-        "gemini-2.5-flash": None,
     }
     assert all("pdf_tokens_per_page" not in entry for entry in catalog.values())
 

@@ -46,8 +46,9 @@ The tool displays:
 📋 Available Models by Provider
 
 🔹 Google (Gemini) - ✅ Configured
-  • pro (gemini-3.1-pro-preview) - 1M context, thinking modes
-  • flash (gemini-3.8-flash) - 1M context, ultra-fast
+  • pro (gemini-4-carbon) - 1M context, thinking modes
+  • neon (gemini-4-neon) - 1M context, thinking modes
+  • flash (gemini-4-hydrogen) - 1M context, fast and low-cost
 
 🔹 OpenAI - ✅ Configured  
   • astra (gpt-6.3-astra) - 1.05M context, flagship reasoning

@@ -207,9 +207,9 @@ zen listmodels
 ```bash
 # After pip install -e . (from Option A above)
 zen listmodels                                    # Show available models
-zen chat "What's the best approach for API design?" --model gemini-2.5-pro
+zen chat "What's the best approach for API design?" --model gemini-4-carbon
 zen debug "OAuth tokens not persisting" -f src/auth.py -f src/session.py
-zen consensus "Should we use Redis or PostgreSQL?" --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra
+zen consensus "Should we use Redis or PostgreSQL?" --models gemini-4-carbon,gpt-6.2-sol,gpt-6.3-astra
 zen codereview -f src/*.py --review-type security
 ```
 
@@ -339,7 +339,7 @@ Zen CLI reads API keys from these sources (in priority order):
 zen listmodels
 
 # Chat with AI
-zen chat "Explain REST API best practices" --model gemini-2.5-pro
+zen chat "Explain REST API best practices" --model gemini-4-carbon
 
 # Debug an issue
 zen debug "OAuth tokens expire after 2 minutes" \
@@ -348,7 +348,7 @@ zen debug "OAuth tokens expire after 2 minutes" \
 
 # Get multi-model consensus
 zen consensus "Should we migrate to microservices or stay monolithic?" \
-  --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra \
+  --models gemini-4-carbon,gpt-6.2-sol,gpt-6.3-astra \
   -f docs/architecture.md
 
 # Code review

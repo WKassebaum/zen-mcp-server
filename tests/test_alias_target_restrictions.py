@@ -39,9 +39,9 @@ class TestAliasTargetRestrictions:
 
         # Should include both aliases and their targets
         assert "flash" in all_known  # alias
-        assert "gemini-3.6-flash" in all_known  # target of 'flash'
+        assert "gemini-4-hydrogen" in all_known  # target of 'flash'
         assert "pro" in all_known  # alias
-        assert "gemini-3.1-pro-preview" in all_known  # target of 'pro'
+        assert "gemini-4-carbon" in all_known  # target of 'pro'
 
     @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-4.1"})  # Allow target
     def test_restriction_policy_allows_alias_when_target_allowed(self):
@@ -86,7 +86,7 @@ class TestAliasTargetRestrictions:
         assert provider.validate_model_name("gpt6")
         assert provider.validate_model_name("gpt-6.3-astra")
 
-    @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "gemini-3.6-flash"})  # Allow target
+    @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "gemini-4-hydrogen"})  # Allow target
     def test_gemini_restriction_policy_allows_alias_when_target_allowed(self):
         """Test Gemini restriction policy allows alias when target is allowed."""
         # Clear cached restriction service
@@ -97,7 +97,7 @@ class TestAliasTargetRestrictions:
         provider = GeminiModelProvider(api_key="test-key")
 
         # Both target and alias should be allowed
-        assert provider.validate_model_name("gemini-3.6-flash")
+        assert provider.validate_model_name("gemini-4-hydrogen")
         assert provider.validate_model_name("flash")
 
     @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "flash"})  # Allow alias only
@@ -110,7 +110,7 @@ class TestAliasTargetRestrictions:
         provider = GeminiModelProvider(api_key="test-key")
 
         assert provider.validate_model_name("flash")
-        assert provider.validate_model_name("gemini-3.6-flash")
+        assert provider.validate_model_name("gemini-4-hydrogen")
 
     def test_restriction_service_validation_includes_all_targets(self):
         """Test that restriction service validation knows about all aliases and targets."""
@@ -173,8 +173,8 @@ class TestAliasTargetRestrictions:
         provider = GeminiModelProvider(api_key="test-key")
         service = ModelRestrictionService()
 
-        assert service.is_allowed(ProviderType.GOOGLE, "gemini-3.6-flash")
-        assert provider.validate_model_name("gemini-3.6-flash")
+        assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-hydrogen")
+        assert provider.validate_model_name("gemini-4-hydrogen")
 
     def test_alias_target_policy_regression_prevention(self):
         """Regression test to ensure aliases and targets are both validated properly.

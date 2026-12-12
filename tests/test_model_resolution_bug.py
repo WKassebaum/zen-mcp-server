@@ -22,27 +22,25 @@ class TestModelResolutionBug:
         self.consensus_tool = ConsensusTool()
 
     def test_openrouter_registry_resolves_gemini_alias(self):
-        """Test that OpenRouter registry properly resolves 'gemini'/'pro' to Gemini 3.1 Pro."""
+        """Test that OpenRouter registry resolves 'gemini'/'flash' to Gemini 4 Hydrogen and 'pro' to Gemini 4 Carbon."""
         # Test the registry directly
         provider = OpenRouterProvider("test_key")
 
-        # Test alias resolution
+        # Test alias resolution: 'gemini' names the default Gemini, Hydrogen
         resolved_model_name = provider._resolve_model_name("gemini")
         assert (
-            resolved_model_name == "google/gemini-3.1-pro-preview"
-        ), f"Expected 'google/gemini-3.1-pro-preview', got '{resolved_model_name}'"
+            resolved_model_name == "google/gemini-4-hydrogen"
+        ), f"Expected 'google/gemini-4-hydrogen', got '{resolved_model_name}'"
 
-        # Test that it also works with 'pro' alias
+        # 'pro' maps to the strongest Gemini, Carbon
         resolved_pro = provider._resolve_model_name("pro")
-        assert (
-            resolved_pro == "google/gemini-3.1-pro-preview"
-        ), f"Expected 'google/gemini-3.1-pro-preview', got '{resolved_pro}'"
+        assert resolved_pro == "google/gemini-4-carbon", f"Expected 'google/gemini-4-carbon', got '{resolved_pro}'"
 
-        # flash should map to latest Gemini Flash on OpenRouter
+        # flash should map to the fast Gemini on OpenRouter
         resolved_flash = provider._resolve_model_name("flash")
         assert (
-            resolved_flash == "google/gemini-3.8-flash"
-        ), f"Expected 'google/gemini-3.8-flash', got '{resolved_flash}'"
+            resolved_flash == "google/gemini-4-hydrogen"
+        ), f"Expected 'google/gemini-4-hydrogen', got '{resolved_flash}'"
 
     # DELETED: test_provider_registry_returns_openrouter_for_gemini
     # This test had a flawed mock setup - it mocked get_provider() but called get_provider_for_model().
@@ -105,7 +103,8 @@ class TestModelResolutionBug:
         """Test what happens when a native Gemini name without the 'google/' prefix is passed to OpenRouter.
 
         The bug was reported with 'gemini-2.5-pro'; google/gemini-2.5-pro left OpenRouter's catalog on 2026-12-11,
-        so the same shape is checked with the current Gemini Pro.
+        so the same shape is checked with gemini-3.1-pro-preview, a native Gemini ID that OpenRouter has no alias
+        for (gemini-4-carbon is an OpenRouter alias of google/gemini-4-carbon, so it would resolve).
         """
         provider = OpenRouterProvider("test_key")
 

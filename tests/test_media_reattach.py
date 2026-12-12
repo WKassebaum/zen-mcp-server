@@ -363,7 +363,7 @@ async def test_consensus_re_attaches_earlier_media(tmp_path):
                 "total_steps": 2,
                 "next_step_required": True,
                 "findings": "Initial review.",
-                "models": [{"model": GEMINI, "stance": "neutral"}, {"model": "gemini-3.5-flash", "stance": "neutral"}],
+                "models": [{"model": GEMINI, "stance": "neutral"}, {"model": "gemini-4-hydrogen", "stance": "neutral"}],
                 "continuation_id": thread_id,
             }
         )
@@ -375,7 +375,7 @@ async def test_consensus_re_attaches_earlier_media(tmp_path):
 async def test_consensus_later_step_gets_the_proposal_media_by_re_attach(tmp_path):
     import server
 
-    models = [{"model": GEMINI, "stance": "for"}, {"model": "gemini-3.5-flash", "stance": "against"}]
+    models = [{"model": GEMINI, "stance": "for"}, {"model": "gemini-4-hydrogen", "stance": "against"}]
     step = {"total_steps": 2, "findings": "Reviewed.", "models": models}
     with patch.object(GeminiModelProvider, "generate_content", return_value=_reply()):
         first = await server.handle_call_tool(
@@ -566,7 +566,7 @@ async def _consensus_step_one(files, continuation_id=None):
         "total_steps": 2,
         "next_step_required": True,
         "findings": "Initial review.",
-        "models": [{"model": GEMINI, "stance": "neutral"}, {"model": "gemini-3.5-flash", "stance": "neutral"}],
+        "models": [{"model": GEMINI, "stance": "neutral"}, {"model": "gemini-4-hydrogen", "stance": "neutral"}],
         "relevant_files": files,
     }
     if continuation_id:

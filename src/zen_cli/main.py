@@ -1328,7 +1328,7 @@ def thinkdeep(ctx, question, session, continue_findings, thinking_budget, model,
     """Extended reasoning mode for complex problems
 
     Multi-step workflow with deep reasoning for complex architectural and design decisions.
-    Requires models that support extended thinking (e.g., Gemini 2.5 Pro, GPT-6.3 Astra)
+    Requires models that support extended thinking (e.g., Gemini 4 Carbon, GPT-6.3 Astra)
 
     WORKFLOW MODES:
       • Start new workflow: zen thinkdeep "Complex question"

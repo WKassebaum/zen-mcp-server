@@ -183,7 +183,7 @@ Specify default models and settings:
 ## Project Tool Configuration
 
 **Default Models:**
-- Debug: `gemini-2.5-pro` (large context for complex traces)
+- Debug: `gemini-4-carbon` (large context for complex traces)
 - Code Review: `gpt-6.3-astra` (precision for security)
 - Planning: `flash` (speed for iteration)
 - Consensus: `gemini-pro,gpt-6.3-astra,gpt-6.2-sol` (multiple perspectives)

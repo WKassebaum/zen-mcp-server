@@ -53,19 +53,21 @@ OpenRouterProvider, openai/gpt-6.3-astra: zebra.pdf 2/2 each (48 input tokens, a
 audio input for it; the OpenAI encoders send no audio, so it is not flagged.
 Same day: moonshotai/kimi-k3.1-pro through OpenRouterProvider, --kinds video --repeat 2: otter.mp4 2/2 (1,963 input
 tokens). OpenRouter lists no file input for it, so PDF was not probed.
+Same day, Gemini 4: scripts/probe_media_support.py --provider google --repeat 2 on gemini-4-carbon, gemini-4-neon and
+gemini-4-hydrogen, and --provider openrouter --repeat 2 on google/gemini-4-*: zebra.pdf, pelican.wav and otter.mp4 2/2 each,
+natively and through OpenRouterProvider.
 """
 
 PROBED: dict[tuple[str, str], frozenset[str]] = {
+    ("google", "gemini-4-carbon"): frozenset({"pdf", "audio", "video"}),
+    ("google", "gemini-4-neon"): frozenset({"pdf", "audio", "video"}),
+    ("google", "gemini-4-hydrogen"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-3.1-pro-preview"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-3.8-flash"): frozenset({"pdf", "audio", "video"}),
-    ("google", "gemini-3.7-flash"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-3.6-flash"): frozenset({"pdf", "audio", "video"}),
-    ("google", "gemini-3.5-flash"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-3.5-flash-lite"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-3-flash-preview"): frozenset({"pdf", "audio", "video"}),
-    ("google", "gemini-2.5-pro"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-2.5-flash-lite"): frozenset({"pdf", "video"}),
-    ("google", "gemini-2.5-flash"): frozenset({"pdf", "video"}),
     ("anthropic", "claude-fable-5-2"): frozenset({"pdf"}),
     ("anthropic", "claude-fable-5-1"): frozenset({"pdf"}),
     ("anthropic", "claude-opus-5-5"): frozenset({"pdf"}),
@@ -117,11 +119,12 @@ PROBED: dict[tuple[str, str], frozenset[str]] = {
     ("openrouter", "anthropic/claude-haiku-5.5"): frozenset({"pdf"}),
     ("openrouter", "anthropic/claude-haiku-4.5"): frozenset({"pdf"}),
     ("openrouter", "anthropic/claude-opus-4.1"): frozenset({"pdf"}),
+    ("openrouter", "google/gemini-4-carbon"): frozenset({"pdf", "audio", "video"}),
+    ("openrouter", "google/gemini-4-neon"): frozenset({"pdf", "audio", "video"}),
+    ("openrouter", "google/gemini-4-hydrogen"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "google/gemini-3.1-pro-preview"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "google/gemini-3.8-flash"): frozenset({"pdf", "audio", "video"}),
-    ("openrouter", "google/gemini-3.7-flash"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "google/gemini-3.6-flash"): frozenset({"pdf", "audio", "video"}),
-    ("openrouter", "google/gemini-3.5-flash"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "google/gemini-3.5-flash-lite"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "openai/gpt-6.3-astra"): frozenset({"pdf"}),
     ("openrouter", "openai/gpt-6.2-astra"): frozenset({"pdf"}),

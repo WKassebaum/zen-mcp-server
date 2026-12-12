@@ -115,8 +115,8 @@ class TestModelSelection:
             ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
             model = ModelProviderRegistry.get_preferred_fallback_model(ToolModelCategory.EXTENDED_REASONING)
-            # Gemini prefers gemini-3.1-pro-preview for extended reasoning (highest intelligence)
-            assert model == "gemini-3.1-pro-preview"
+            # Gemini prefers gemini-4-carbon for extended reasoning (highest intelligence)
+            assert model == "gemini-4-carbon"
 
     def test_fast_response_with_openai(self):
         """Test FAST_RESPONSE with OpenAI provider."""
@@ -149,8 +149,8 @@ class TestModelSelection:
             ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
             model = ModelProviderRegistry.get_preferred_fallback_model(ToolModelCategory.FAST_RESPONSE)
-            # Gemini prefers gemini-3.8-flash (or its gemini3.8-flash alias) for fast response
-            assert model in ("gemini-3.8-flash", "gemini3.8-flash", "flash")
+            # Gemini prefers gemini-4-hydrogen for fast response
+            assert model == "gemini-4-hydrogen"
 
     def test_balanced_category_fallback(self):
         """Test BALANCED category uses existing logic."""
@@ -183,8 +183,8 @@ class TestModelSelection:
             ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
             model = ModelProviderRegistry.get_preferred_fallback_model()
-            # Gemini 3.1 Pro Preview is the preferred balanced model
-            assert model == "gemini-3.1-pro-preview"
+            # Gemini 4 Neon is the preferred balanced model
+            assert model == "gemini-4-neon"
 
 
 class TestFlexibleModelSelection:
@@ -206,7 +206,7 @@ class TestFlexibleModelSelection:
                 "env": {"GEMINI_API_KEY": "test-key"},
                 "provider_type": ProviderType.GOOGLE,
                 "category": ToolModelCategory.FAST_RESPONSE,
-                "expected": "gemini-3.8-flash",  # Gemini 3.8 Flash is preferred for fast response
+                "expected": "gemini-4-hydrogen",  # Gemini 4 Hydrogen is preferred for fast response
             },
             # Case 3: OpenAI provider for fast response
             {

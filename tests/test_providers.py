@@ -64,7 +64,7 @@ class TestModelProviderRegistry:
         """Test getting provider for a specific model"""
         ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
-        provider = ModelProviderRegistry.get_provider_for_model("gemini-2.5-flash")
+        provider = ModelProviderRegistry.get_provider_for_model("gemini-4-hydrogen")
 
         assert provider is not None
         assert isinstance(provider, GeminiModelProvider)
@@ -95,10 +95,10 @@ class TestGeminiProvider:
         """Test getting model capabilities"""
         provider = GeminiModelProvider(api_key="test-key")
 
-        capabilities = provider.get_capabilities("gemini-2.5-flash")
+        capabilities = provider.get_capabilities("gemini-4-hydrogen")
 
         assert capabilities.provider == ProviderType.GOOGLE
-        assert capabilities.model_name == "gemini-2.5-flash"
+        assert capabilities.model_name == "gemini-4-hydrogen"
         assert capabilities.context_window == 1_048_576
         assert capabilities.supports_extended_thinking
 
@@ -106,7 +106,7 @@ class TestGeminiProvider:
         """Test getting capabilities for Pro model with thinking support"""
         provider = GeminiModelProvider(api_key="test-key")
 
-        capabilities = provider.get_capabilities("gemini-2.5-pro")
+        capabilities = provider.get_capabilities("gemini-4-carbon")
 
         assert capabilities.supports_extended_thinking
 
@@ -117,12 +117,12 @@ class TestGeminiProvider:
         assert provider.validate_model_name("flash")
         assert provider.validate_model_name("pro")
 
-        # Bare `flash` alias follows the current flagship Flash model
+        # Bare `flash` alias follows the current fast default, Gemini 4 Hydrogen
         capabilities = provider.get_capabilities("flash")
-        assert capabilities.model_name == "gemini-3.8-flash"
+        assert capabilities.model_name == "gemini-4-hydrogen"
 
         # Version-pinned aliases still resolve to their exact model
-        assert provider.get_capabilities("flash2.5").model_name == "gemini-2.5-flash"
+        assert provider.get_capabilities("flash3.8").model_name == "gemini-3.8-flash"
 
     @patch("google.genai.Client")
     def test_generate_content(self, mock_client_class):
@@ -145,11 +145,11 @@ class TestGeminiProvider:
 
         provider = GeminiModelProvider(api_key="test-key")
 
-        response = provider.generate_content(prompt="Test prompt", model_name="gemini-2.5-flash", temperature=0.7)
+        response = provider.generate_content(prompt="Test prompt", model_name="gemini-4-hydrogen", temperature=0.7)
 
         assert isinstance(response, ModelResponse)
         assert response.content == "Generated content"
-        assert response.model_name == "gemini-2.5-flash"
+        assert response.model_name == "gemini-4-hydrogen"
         assert response.provider == ProviderType.GOOGLE
         assert response.usage["input_tokens"] == 10
         assert response.usage["output_tokens"] == 20

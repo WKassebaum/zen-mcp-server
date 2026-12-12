@@ -58,7 +58,7 @@ Use zen codereview for security audit of auth module
 ### Model Selection
 
 - `flash` - Fast responses (default)
-- `gemini-2.5-pro` - Deep analysis
+- `gemini-4-carbon` - Deep analysis
 - `gpt-6.3-astra` - Strong reasoning
 - `auto` - Let Zen choose
 
