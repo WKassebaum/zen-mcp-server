@@ -319,9 +319,29 @@
       "intelligence_score": 13
     },
     {
-      "model_name": "moonshotai/kimi-k3",
+      "model_name": "moonshotai/kimi-k3.1-pro",
       "aliases": [
         "kimi",
+        "kimi-pro",
+        "kimi-k3.1",
+        "kimi-k3.1-pro",
+        "k3.1"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_extended_thinking": true,
+      "supports_json_mode": true,
+      "supports_function_calling": true,
+      "supports_images": true,
+      "max_image_size_mb": 20.0,
+      "allow_code_generation": true,
+      "description": "Kimi K3.1 Pro (Moonshot, on OpenRouter 2026-10-23) - flagship open-weight multimodal reasoning model, post-trained successor to Kimi K3; long-horizon coding and agentic work. Text+image+video input, 1M context. $0.25/$8.10 per 1M tokens via OpenRouter. Upstream capacity may 429 under load.",
+      "supports_video": true,
+      "intelligence_score": 19
+    },
+    {
+      "model_name": "moonshotai/kimi-k3",
+      "aliases": [
         "kimi-k3",
         "k3",
         "kimi3"
@@ -334,9 +354,9 @@
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "allow_code_generation": true,
-      "description": "Kimi K3 (Moonshot, released 2026-07-16) - 2.8T open-weight multimodal MoE, 1M context, strong coding/agentic tooling, $3/$15 per 1M tokens via OpenRouter. Upstream capacity may 429 under load.",
+      "description": "Kimi K3 (Moonshot, released 2026-07-16) - Previous Kimi, superseded by Kimi K3.1 Pro. 2.8T open-weight multimodal MoE, 1M context, strong coding/agentic tooling, $3/$15 per 1M tokens via OpenRouter. Upstream capacity may 429 under load.",
       "supports_video": true,
-      "intelligence_score": 19
+      "intelligence_score": 18
     },
     {
       "model_name": "moonshotai/kimi-k2.6",

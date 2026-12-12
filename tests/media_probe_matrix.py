@@ -51,6 +51,8 @@ and the same six through OpenRouterProvider: zebra.pdf 2/2 each. The image-only 
 2026-12-11 model bump: scripts/probe_media_support.py --repeat 2 --kinds pdf on openai gpt-6.3-astra and, through
 OpenRouterProvider, openai/gpt-6.3-astra: zebra.pdf 2/2 each (48 input tokens, as gpt-6.2-astra). OpenRouter also lists
 audio input for it; the OpenAI encoders send no audio, so it is not flagged.
+Same day: moonshotai/kimi-k3.1-pro through OpenRouterProvider, --kinds video --repeat 2: otter.mp4 2/2 (1,963 input
+tokens). OpenRouter lists no file input for it, so PDF was not probed.
 """
 
 PROBED: dict[tuple[str, str], frozenset[str]] = {
@@ -149,5 +151,6 @@ PROBED: dict[tuple[str, str], frozenset[str]] = {
     ("openrouter", "openai/gpt-5-pro"): frozenset({"pdf"}),
     ("openrouter", "openai/gpt-5.2-pro"): frozenset({"pdf"}),
     ("openrouter", "openai/gpt-5.2"): frozenset({"pdf"}),
+    ("openrouter", "moonshotai/kimi-k3.1-pro"): frozenset({"video"}),
     ("openrouter", "moonshotai/kimi-k3"): frozenset({"video"}),
 }

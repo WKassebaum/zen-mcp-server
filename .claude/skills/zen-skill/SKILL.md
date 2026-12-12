@@ -212,7 +212,7 @@ Auto-mode picks per tool category (`EXTENDED_REASONING` / `FAST_RESPONSE` / `BAL
 | OpenAI | `gpt-6.3-astra` / `gpt-6.2-sol` / `gpt-6.1-terra` / `gpt-6-luna` | `gpt-6`, `astra`, `sol`, `terra`, `luna` |
 | Google | `gemini-3.1-pro-preview` / `gemini-3.8-flash` | `pro`, `flash`, `flashlite` |
 | xAI | `grok-4.7` | `grok`, `grok4`, `grok-4.7` |
-| Moonshot (OpenRouter) | `moonshotai/kimi-k3` | `kimi`, `kimi-k3`, `k3` |
+| Moonshot (OpenRouter) | `moonshotai/kimi-k3.1-pro` | `kimi`, `kimi-pro`, `k3.1` |
 | DeepSeek (OpenRouter) | `deepseek/deepseek-v4.1-flash` | `deepseek-flash`, `deepseek-v4.1-flash` |
 
 Verify with `zen listmodels --format simple` — config lives in `conf/*_models.json` in the zen-cli project and changes over time.
