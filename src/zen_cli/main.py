@@ -294,7 +294,7 @@ def cli(ctx, verbose):
         zen chat "Explain REST APIs"
         zen debug "OAuth not working" --files auth.py
         zen codereview --files src/*.py --type security
-        zen consensus "Microservices vs monolith?" --models gemini-pro,o3
+        zen consensus "Microservices vs monolith?" --models gemini-pro,gpt-6.3-astra
     """
     # Create ZenCLI instance and store in context
     ctx.ensure_object(dict)
@@ -501,7 +501,7 @@ async def _run_consensus(arguments: dict) -> list:
     "--models",
     "-m",
     multiple=True,
-    help="Models to consult (e.g., gemini-pro,o3). Default: frontier, the top model of each configured provider",
+    help="Models to consult (e.g., gemini-pro,gpt-6.3-astra). Default: frontier, the top model of each configured provider",
 )
 @click.option("--json", "output_json", is_flag=True, help="Output every step's result as a JSON list")
 @click.pass_context
@@ -510,7 +510,7 @@ def consensus(ctx, question, models, output_json):
 
     Examples:
         zen consensus "Should we use microservices or monolith?"
-        zen consensus "PostgreSQL vs MongoDB?" --models gemini-pro,o3,gpt-4
+        zen consensus "PostgreSQL vs MongoDB?" --models gemini-pro,gpt-6.3-astra,gpt-4
     """
     _get_zen_instance(ctx)
 
@@ -1328,7 +1328,7 @@ def thinkdeep(ctx, question, session, continue_findings, thinking_budget, model,
     """Extended reasoning mode for complex problems
 
     Multi-step workflow with deep reasoning for complex architectural and design decisions.
-    Requires models that support extended thinking (e.g., Gemini 2.5 Pro, o3)
+    Requires models that support extended thinking (e.g., Gemini 2.5 Pro, GPT-6.3 Astra)
 
     WORKFLOW MODES:
       • Start new workflow: zen thinkdeep "Complex question"

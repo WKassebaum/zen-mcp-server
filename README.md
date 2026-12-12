@@ -38,7 +38,7 @@ clink with codex codereviewer to audit auth module for security issues
 # Subagent reviews in isolation, returns final report without cluttering your context as codex reads each file and walks the directory structure
 
 # Consensus from different AI models → Implementation handoff with full context preservation between tools
-Use consensus with gpt-5 and gemini-pro to decide: dark mode or offline support next
+Use consensus with gpt-6.2-sol and gemini-pro to decide: dark mode or offline support next
 Continue with clink gemini - implement the recommended feature
 # Gemini receives full debate context and starts coding immediately
 ```
@@ -96,13 +96,13 @@ A typical workflow with Claude Code as an example:
 
 #### Example: Multi-Model Code Review Workflow
 
-1. `Perform a codereview using gemini pro and o3 and use planner to generate a detailed plan, implement the fixes and do a final precommit check by continuing from the previous codereview`
+1. `Perform a codereview using gemini pro and gpt-6.3-astra and use planner to generate a detailed plan, implement the fixes and do a final precommit check by continuing from the previous codereview`
 2. This triggers a [`codereview`](docs/tools/codereview.md) workflow where Claude walks the code, looking for all kinds of issues
 3. After multiple passes, collects relevant code and makes note of issues along the way
 4. Maintains a `confidence` level between `exploring`, `low`, `medium`, `high` and `certain` to track how confidently it's been able to find and identify issues
 5. Generates a detailed list of critical -> low issues
 6. Shares the relevant files, findings, etc with **Gemini Pro** to perform a deep dive for a second [`codereview`](docs/tools/codereview.md)
-7. Comes back with a response and next does the same with o3, adding to the prompt if a new discovery comes to light
+7. Comes back with a response and next does the same with gpt-6.3-astra, adding to the prompt if a new discovery comes to light
 8. When done, Claude takes in all the feedback and combines a single list of all critical -> low issues, including good patterns in your code. The final list includes new findings or revisions in case Claude misunderstood or missed something crucial and one of the other models pointed this out
 9. It then uses the [`planner`](docs/tools/planner.md) workflow to break the work down into simpler steps if a major refactor is required
 10. Claude then performs the actual work of fixing highlighted issues
@@ -198,7 +198,7 @@ zen listmodels
 **Via MCP (in Claude Code, Cursor, etc.):**
 ```
 "Use zen to analyze this code for security issues with gemini pro"
-"Debug this error with o3 and then get flash to suggest optimizations"
+"Debug this error with gpt-6.3-astra and then get flash to suggest optimizations"
 "Plan the migration strategy with zen, get consensus from multiple models"
 "clink with cli_name=\"gemini\" role=\"planner\" to draft a phased rollout plan"
 ```
@@ -209,7 +209,7 @@ zen listmodels
 zen listmodels                                    # Show available models
 zen chat "What's the best approach for API design?" --model gemini-2.5-pro
 zen debug "OAuth tokens not persisting" -f src/auth.py -f src/session.py
-zen consensus "Should we use Redis or PostgreSQL?" --models gemini-2.5-pro,gpt-5,o3
+zen consensus "Should we use Redis or PostgreSQL?" --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra
 zen codereview -f src/*.py --review-type security
 ```
 
@@ -348,7 +348,7 @@ zen debug "OAuth tokens expire after 2 minutes" \
 
 # Get multi-model consensus
 zen consensus "Should we migrate to microservices or stay monolithic?" \
-  --models gemini-2.5-pro,gpt-5,o3 \
+  --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra \
   -f docs/architecture.md
 
 # Code review
@@ -697,7 +697,7 @@ DISABLED_TOOLS=
 
 **Multi-model Code Review:**
 ```
-"Perform a codereview using gemini pro and o3, then use planner to create a fix strategy"
+"Perform a codereview using gemini pro and gpt-6.3-astra, then use planner to create a fix strategy"
 ```
 → Claude reviews code systematically → Consults Gemini Pro → Gets O3's perspective → Creates unified action plan
 
@@ -709,7 +709,7 @@ DISABLED_TOOLS=
 
 **Architecture Planning:**
 ```
-"Plan our microservices migration, get consensus from pro and o3 on the approach"
+"Plan our microservices migration, get consensus from pro and gpt-6.3-astra on the approach"
 ```
 → Structured planning → Multiple expert opinions → Consensus building → Implementation roadmap
 

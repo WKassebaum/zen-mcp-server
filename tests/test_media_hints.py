@@ -87,9 +87,9 @@ def test_allow_list_is_not_blamed_when_no_model_takes_the_mix(monkeypatch, fresh
 
 def test_format_media_error_lists_capable_models():
     media = classify_media([MP4])[1]
-    message = format_media_error("o3", VIDEO, media, ["gemini-3.8-flash"])
+    message = format_media_error("gpt-5.1", VIDEO, media, ["gemini-3.8-flash"])
     assert message == (
-        "Model 'o3' cannot take video input (otter.mp4). "
+        "Model 'gpt-5.1' cannot take video input (otter.mp4). "
         "Models available with your current keys that can: gemini-3.8-flash."
     )
 
@@ -97,7 +97,7 @@ def test_format_media_error_lists_capable_models():
 def test_format_media_error_without_capable_models_gives_hint():
     media = classify_media([MP4])[1]
     with patch.object(GeminiModelProvider, "MEDIA_KINDS", frozenset()):
-        message = format_media_error("o3", VIDEO, media, [])
+        message = format_media_error("gpt-5.1", VIDEO, media, [])
     assert "No available model supports it: configure OPENROUTER_API_KEY; GEMINI_API_KEY is configured" in message
 
 

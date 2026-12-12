@@ -50,9 +50,9 @@ The tool displays:
   • flash (gemini-3.8-flash) - 1M context, ultra-fast
 
 🔹 OpenAI - ✅ Configured  
-  • o3 (o3) - 200K context, strong reasoning
-  • o3-mini (o3-mini) - 200K context, balanced
-  • o4-mini (o4-mini) - 200K context, latest reasoning
+  • astra (gpt-6.3-astra) - 1.05M context, flagship reasoning
+  • sol (gpt-6.2-sol) - 1.05M context, balanced
+  • luna (gpt-6-luna) - 1.05M context, fast and low-cost
 
 🔹 Custom/Local - ✅ Configured
   • local-llama (llama3.2) - 128K context, local inference

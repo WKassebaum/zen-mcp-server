@@ -242,7 +242,7 @@ Use Zen MCP when user asks to:
 
 **Parameters:**
 - `prompt` (required): Question or idea for AI consultation
-- `model` (required): AI model to use (e.g., "gemini-2.5-pro", "gpt-5", "o3")
+- `model` (required): AI model to use (e.g., "gemini-2.5-pro", "gpt-6.2-sol", "gpt-6.3-astra")
 - `working_directory` (required): Absolute directory path for context
 - `files` (optional): Absolute file paths for code context
 - `images` (optional): Absolute image paths for visual context
@@ -275,7 +275,7 @@ mcp__zen__chat(
 zen chat "Is using Redis for session storage appropriate for our scale?" --model gemini-2.5-pro
 
 # With file context
-zen chat "Review this auth implementation" -f src/auth.py -f src/session.py --model o3
+zen chat "Review this auth implementation" -f src/auth.py -f src/session.py --model gpt-6.3-astra
 
 # With auto model selection
 zen chat "What's 2+2?"  # Uses 'auto' model selection
@@ -314,8 +314,8 @@ mcp__zen__consensus(
     findings="Initializing consensus workflow",
     models=[
         {"model": "gemini-2.5-pro", "stance": "neutral"},
-        {"model": "gpt-5", "stance": "for"},
-        {"model": "o3", "stance": "against"}
+        {"model": "gpt-6.2-sol", "stance": "for"},
+        {"model": "gpt-6.3-astra", "stance": "against"}
     ]
 )
 ```
@@ -388,7 +388,7 @@ mcp__zen__codereview(
     total_steps=2,
     next_step_required=True,
     findings="Initializing security review of auth module",
-    model="o3",
+    model="gpt-6.3-astra",
     relevant_files=["/path/to/auth/*.py"],
     review_type="security",
     confidence="exploring"
@@ -489,7 +489,7 @@ mcp__zen__thinkdeep(
     total_steps=3,
     next_step_required=True,
     findings="Memory usage grows steadily under load",
-    model="o3",
+    model="gpt-6.3-astra",
     confidence="exploring"
 )
 ```
@@ -666,7 +666,7 @@ zen debug "OAuth tokens not persisting" -f src/auth.py -f src/session.py --model
 #### Consensus - Multi-Model Decision
 ```bash
 # Get consensus from multiple models
-zen consensus "Should we use GraphQL or REST?" --models gemini-2.5-pro,gpt-5,o3
+zen consensus "Should we use GraphQL or REST?" --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra
 
 # With file context
 zen consensus "Best architecture for this codebase?" -f docs/requirements.md -f src/
@@ -675,7 +675,7 @@ zen consensus "Best architecture for this codebase?" -f docs/requirements.md -f 
 #### Code Review
 ```bash
 # Review specific files
-zen codereview -f src/auth.py -f src/session.py --model o3
+zen codereview -f src/auth.py -f src/session.py --model gpt-6.3-astra
 
 # Security-focused review
 zen codereview -f src/payment/ --review-type security
@@ -763,7 +763,7 @@ zen chat "question" --model gemini-2.5-pro
 zen chat "quick question" --model gemini-2.5-flash
 
 # Advanced reasoning
-zen debug "complex issue" --model o3
+zen debug "complex issue" --model gpt-6.3-astra
 ```
 
 ### When to Use CLI
@@ -822,8 +822,8 @@ For major architectural choices:
 Choose models based on task requirements:
 
 - **gemini-2.5-pro** - Deep analysis, complex reasoning, large context
-- **gpt-5** - Strong logical reasoning, code generation
-- **o3** - Precision reasoning, mathematical thinking
+- **gpt-6.2-sol** - Strong logical reasoning, code generation
+- **gpt-6.3-astra** - Precision reasoning, mathematical thinking
 - **gemini-2.5-flash** - Fast responses, quick consultations
 - **gpt-4o-mini** - Lightweight tasks, rapid iteration
 

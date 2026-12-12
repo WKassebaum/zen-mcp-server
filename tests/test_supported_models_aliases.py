@@ -46,11 +46,9 @@ class TestSupportedModelsAliases:
             assert isinstance(config.aliases, list), f"{model_name} aliases must be a list"
 
         # Test specific aliases
-        # "mini" is now an alias for gpt-5-mini, not o4-mini
-        assert "mini" in provider.MODEL_CAPABILITIES["gpt-5-mini"].aliases
-        assert "o4mini" in provider.MODEL_CAPABILITIES["o4-mini"].aliases
-        # o4-mini is no longer in its own aliases (removed self-reference)
-        assert "o3mini" in provider.MODEL_CAPABILITIES["o3-mini"].aliases
+        assert "terra" in provider.MODEL_CAPABILITIES["gpt-6.1-terra"].aliases
+        assert "gpt6-luna" in provider.MODEL_CAPABILITIES["gpt-6-luna"].aliases
+        assert "gpt5.6-luna" in provider.MODEL_CAPABILITIES["gpt-5.6-luna"].aliases
         assert "sol" in provider.MODEL_CAPABILITIES["gpt-6.2-sol"].aliases
         assert "luna" in provider.MODEL_CAPABILITIES["gpt-6-luna"].aliases
         assert "gpt4.1" in provider.MODEL_CAPABILITIES["gpt-4.1"].aliases
@@ -58,8 +56,8 @@ class TestSupportedModelsAliases:
         assert "codex" in provider.MODEL_CAPABILITIES["gpt-5.6-sol"].aliases
 
         # Test alias resolution
-        assert provider._resolve_model_name("mini") == "gpt-5-mini"  # mini -> gpt-5-mini now
-        assert provider._resolve_model_name("o3mini") == "o3-mini"
+        assert provider._resolve_model_name("luna") == "gpt-6-luna"
+        assert provider._resolve_model_name("gpt5.6-luna") == "gpt-5.6-luna"
         assert provider._resolve_model_name("sol") == "gpt-6.2-sol"
         # bare aliases follow the current model; a versioned name still pins the older one
         assert provider._resolve_model_name("gpt-6") == "gpt-6.3-astra"
@@ -70,15 +68,15 @@ class TestSupportedModelsAliases:
         assert provider._resolve_model_name("gpt-6.1-sol") == "gpt-6.1-sol"
         assert provider._resolve_model_name("terra") == "gpt-6.1-terra"
         assert provider._resolve_model_name("gpt-5.6-terra") == "gpt-5.6-terra"
-        assert provider._resolve_model_name("o4mini") == "o4-mini"
+        assert provider._resolve_model_name("gpt6-luna") == "gpt-6-luna"
         assert provider._resolve_model_name("gpt4.1") == "gpt-4.1"  # gpt4.1 resolves to gpt-4.1
         assert provider._resolve_model_name("gpt5.2") == "gpt-5.2"
         assert provider._resolve_model_name("gpt5.1") == "gpt-5.1"
         assert provider._resolve_model_name("codex") == "gpt-5.6-sol"
 
         # Test case insensitive resolution
-        assert provider._resolve_model_name("Mini") == "gpt-5-mini"  # mini -> gpt-5-mini now
-        assert provider._resolve_model_name("O3MINI") == "o3-mini"
+        assert provider._resolve_model_name("Luna") == "gpt-6-luna"
+        assert provider._resolve_model_name("GPT5.6-LUNA") == "gpt-5.6-luna"
         assert provider._resolve_model_name("Gpt5.1") == "gpt-5.1"
 
     def test_xai_provider_aliases(self):
@@ -94,18 +92,20 @@ class TestSupportedModelsAliases:
         assert "grok" in provider.MODEL_CAPABILITIES["grok-4.7"].aliases
         assert "grok4" in provider.MODEL_CAPABILITIES["grok-4.7"].aliases
         assert "grok-4" in provider.MODEL_CAPABILITIES["grok-4.7"].aliases
-        assert "grokbuild" in provider.MODEL_CAPABILITIES["grok-build-0.1"].aliases
-        assert "grok-code-fast-1" in provider.MODEL_CAPABILITIES["grok-build-0.1"].aliases
+        assert "grok4.20-fast" in provider.MODEL_CAPABILITIES["grok-4.20-0309-non-reasoning"].aliases
+        assert (
+            "grok-4.20-beta-0309-non-reasoning" in provider.MODEL_CAPABILITIES["grok-4.20-0309-non-reasoning"].aliases
+        )
 
         # Test alias resolution
         assert provider._resolve_model_name("grok") == "grok-4.7"
         assert provider._resolve_model_name("grok4") == "grok-4.7"
-        assert provider._resolve_model_name("grokbuild") == "grok-build-0.1"
-        assert provider._resolve_model_name("grok-code-fast-1") == "grok-build-0.1"
+        assert provider._resolve_model_name("grok4.20-fast") == "grok-4.20-0309-non-reasoning"
+        assert provider._resolve_model_name("grok-4.20-beta-0309-non-reasoning") == "grok-4.20-0309-non-reasoning"
 
         # Test case insensitive resolution
         assert provider._resolve_model_name("Grok") == "grok-4.7"
-        assert provider._resolve_model_name("GROKBUILD") == "grok-build-0.1"
+        assert provider._resolve_model_name("GROK4.20-FAST") == "grok-4.20-0309-non-reasoning"
 
     def test_dial_provider_aliases(self):
         """Test DIAL provider's alias structure."""
@@ -146,10 +146,10 @@ class TestSupportedModelsAliases:
         # Test OpenAI
         openai_provider = OpenAIModelProvider("test-key")
         openai_models = openai_provider.list_models(respect_restrictions=False)
-        assert "o4-mini" in openai_models
-        assert "mini" in openai_models
-        assert "o3-mini" in openai_models
-        assert "o3mini" in openai_models
+        assert "gpt-6-luna" in openai_models
+        assert "luna" in openai_models
+        assert "gpt-4.1" in openai_models
+        assert "gpt4.1" in openai_models
 
         # Test XAI (grok-2*/grok-3* families pruned 2026-08-12 - all 404 upstream)
         xai_provider = XAIModelProvider("test-key")
@@ -188,10 +188,10 @@ class TestSupportedModelsAliases:
             lowercase=True,
             unique=True,
         )
-        assert "o4-mini" in openai_all
-        assert "mini" in openai_all
-        assert "o3-mini" in openai_all
-        assert "o3mini" in openai_all
+        assert "gpt-6-luna" in openai_all
+        assert "luna" in openai_all
+        assert "gpt-4.1" in openai_all
+        assert "gpt4.1" in openai_all
         # All should be lowercase
         assert all(model == model.lower() for model in openai_all)
 

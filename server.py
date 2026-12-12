@@ -1583,16 +1583,16 @@ async def handle_get_prompt(name: str, arguments: dict[str, Any] = None) -> GetP
     """
     Get prompt details and generate the actual prompt text.
 
-    This handler is called when a user invokes a prompt (e.g., /zen:thinkdeeper or /zen:chat:gpt5).
+    This handler is called when a user invokes a prompt (e.g., /zen:thinkdeeper or /zen:chat:gpt6).
     It generates the appropriate text that CLI will then use to call the
     underlying tool.
 
-    Supports structured prompt names like "chat:gpt5" where:
+    Supports structured prompt names like "chat:gpt6" where:
     - "chat" is the tool name
-    - "gpt5" is the model to use
+    - "gpt6" is the model to use
 
     Args:
-        name: The name of the prompt to execute (can include model like "chat:gpt5")
+        name: The name of the prompt to execute (can include model like "chat:gpt6")
         arguments: Optional arguments for the prompt (e.g., model, thinking_mode)
 
     Returns:
@@ -1726,12 +1726,12 @@ async def main():
     # Prepare dynamic instructions for the MCP client based on model mode
     if IS_AUTO_MODE:
         handshake_instructions = (
-            "When the user names a specific model (e.g. 'use chat with gpt5'), send that exact model in the tool call. "
+            "When the user names a specific model (e.g. 'use chat with gpt6'), send that exact model in the tool call. "
             "When no model is mentioned, first use the `listmodels` tool from ZEN to obtain available models to choose the best one from."
         )
     else:
         handshake_instructions = (
-            "When the user names a specific model (e.g. 'use chat with gpt5'), send that exact model in the tool call. "
+            "When the user names a specific model (e.g. 'use chat with gpt6'), send that exact model in the tool call. "
             f"When no model is mentioned, default to '{DEFAULT_MODEL}'."
         )
 

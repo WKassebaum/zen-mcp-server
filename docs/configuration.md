@@ -63,7 +63,7 @@ CUSTOM_MODEL_NAME=llama3.2                          # Default model
 
 **Default Model Selection:**
 ```env
-# Options: 'auto', 'pro', 'flash', 'sol', 'luna', 'gpt5.2', 'o3', 'o3-mini', 'o4-mini', etc.
+# Options: 'auto', 'pro', 'flash', 'astra', 'sol', 'luna', 'terra', 'gpt5.2', etc.
 DEFAULT_MODEL=auto  # Claude picks best model for each task (recommended)
 ```
 
@@ -83,9 +83,9 @@ DEFAULT_MODEL=auto  # Claude picks best model for each task (recommended)
 
   | Provider | Canonical Models | Notable Aliases |
   |----------|-----------------|-----------------|
-  | OpenAI | `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5-pro`, `gpt-5.5`, `gpt-5.2`, `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-4.1`, `o3`, `o3-mini`, `o4-mini` | `gpt-6`, `astra`, `sol`, `luna`, `terra`, `codex`, `gpt5.2`, `mini`, `nano`, `o3mini`, `o4mini` |
+  | OpenAI | `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5-pro`, `gpt-5.5`, `gpt-5.2`, `gpt-4.1` | `gpt-6`, `astra`, `sol`, `luna`, `terra`, `codex`, `gpt5.2` |
   | Gemini | `gemini-3.1-pro-preview`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-2.5-pro`, `gemini-2.5-flash` | `pro`, `gemini-pro`, `flash`, `flashlite`, `flash-2.5` |
-  | X.AI | `grok-4.7`, `grok-4.6`, `grok-4.5`, `grok-4.3`, `grok-4.20-0309-reasoning`, `grok-build-0.1` | `grok`, `grok4`, `grok-code`, `grokbuild` |
+  | X.AI | `grok-4.7`, `grok-4.6`, `grok-4.5`, `grok-4.3`, `grok-4.20-0309-reasoning` | `grok`, `grok4`, `grok-code` |
   | OpenRouter | See `conf/openrouter_models.json` for the continually evolving catalogue | e.g., `opus`, `sonnet`, `flash`, `pro`, `mistral` |
   | Custom | User-managed entries such as `llama3.2` | Define your own aliases per entry |
 
@@ -113,7 +113,7 @@ The `allow_code_generation` capability enables models to generate complete, prod
 
 ```json
 {
-  "model_name": "gpt-5",
+  "model_name": "gpt-6.2-sol",
   "allow_code_generation": true,
   ...
 }
@@ -140,9 +140,9 @@ The `allow_code_generation` capability enables models to generate complete, prod
 {
   "models": [
     {
-      "model_name": "gpt-5",
+      "model_name": "gpt-6.2-sol",
       "allow_code_generation": true,
-      "intelligence_score": 18,
+      "intelligence_score": 19,
       ...
     },
     {
@@ -187,7 +187,7 @@ Control which models can be used from each provider for cost control, compliance
 # Empty or unset = all models allowed (default)
 
 # OpenAI model restrictions
-OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-5-mini,o3-mini,o4-mini,mini
+OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-6.1-terra,gpt-4.1,luna
 
 # Gemini model restrictions  
 GOOGLE_ALLOWED_MODELS=flash,pro
@@ -204,14 +204,14 @@ OPENROUTER_ALLOWED_MODELS=opus,sonnet,mistral
 
 **Supported Model Names:** The names/aliases listed in the JSON manifests above are the authoritative source. Keep in mind:
 
-- Aliases are case-insensitive and defined per entry (for example, `mini` maps to `gpt-5-mini` by default, while `flash` maps to `gemini-3.8-flash`).
+- Aliases are case-insensitive and defined per entry (for example, `luna` maps to `gpt-6-luna` by default, while `flash` maps to `gemini-3.8-flash`).
 - When you override the manifest files you can add or remove aliases as needed; restriction policies (`*_ALLOWED_MODELS`) automatically pick up those changes.
 - Models omitted from a manifest fall back to generic capability detection (where supported) and may have limited feature metadata.
 
 **Example Configurations:**
 ```env
 # Cost control - only cheap models
-OPENAI_ALLOWED_MODELS=o4-mini
+OPENAI_ALLOWED_MODELS=gpt-6-luna
 GOOGLE_ALLOWED_MODELS=flash
 
 # High-performance setup
@@ -219,12 +219,12 @@ OPENAI_ALLOWED_MODELS=gpt-6.3-astra,gpt-6.2-sol
 GOOGLE_ALLOWED_MODELS=pro
 
 # Single model standardization
-OPENAI_ALLOWED_MODELS=o4-mini
+OPENAI_ALLOWED_MODELS=gpt-6.2-sol
 GOOGLE_ALLOWED_MODELS=pro
 
 # Balanced selection
 GOOGLE_ALLOWED_MODELS=flash,pro
-OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-5-mini,o4-mini
+OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-6.2-sol
 XAI_ALLOWED_MODELS=grok,grok-4.20-0309-non-reasoning
 ```
 
@@ -258,7 +258,7 @@ A named model that cannot take the media a call attaches itself is refused befor
 
 **Follow-ups re-attach earlier media.** A follow-up (`continuation_id` over MCP, any tool) sends the media that earlier turns of the conversation attached along with its own, each file once, without naming the files again. First-turn text files still come back as before. The call's own files come first: earlier media gets the token budget its own text files leave, oldest dropped first. An earlier file is left out when it no longer exists, when the model can't take its kind, or when it doesn't fit. The output metadata lists each one in `media_omitted` (`{name, reason}`), and `media_notice` summarizes them in one line (for example "Not re-sent: report.pdf (gpt-5.5 does not take pdf)").
 - **What travels:** each turn records the media its own model call attached (the request's files for simple tools, the expert call's for workflow tools, the proposal's for consensus). Workflow tools also keep sending their earlier steps' files.
-- **What is left out:** an earlier file is skipped, and the prompt says so, when it no longer exists (`[omitted: earlier report.pdf — file no longer exists]`), when the model cannot take its kind (`[omitted: earlier clip.mp4 — o3 does not take video]`), or when the token budget or the provider's request size runs out, oldest first (`[omitted: older recording.mp4 — over budget]`). The call proceeds. Media the call names itself is never left out: a model that cannot take it is refused, as above.
+- **What is left out:** an earlier file is skipped, and the prompt says so, when it no longer exists (`[omitted: earlier report.pdf — file no longer exists]`), when the model cannot take its kind (`[omitted: earlier clip.mp4 — gpt-5.5 does not take video]`), or when the token budget or the provider's request size runs out, oldest first (`[omitted: older recording.mp4 — over budget]`). The call proceeds. Media the call names itself is never left out: a model that cannot take it is refused, as above.
 - **Routing:** auto mode counts the earlier media too, so it picks a model that takes it, and it never hands earlier PDFs to Grok.
 - **Uploads:** a large Gemini file is re-sent through the upload cache below, not uploaded again.
 - The CLI's workflow commands resend their own files on every `--session/--continue` step. `zen chat` has no follow-ups.
@@ -318,7 +318,7 @@ DEFAULT_MODEL=auto
 GEMINI_API_KEY=your-gemini-key
 OPENAI_API_KEY=your-openai-key
 GOOGLE_ALLOWED_MODELS=flash,pro
-OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-5-mini,o4-mini
+OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-6.2-sol
 XAI_API_KEY=your-xai-key
 LOG_LEVEL=DEBUG
 CONVERSATION_TIMEOUT_HOURS=1
@@ -331,7 +331,7 @@ DEFAULT_MODEL=auto
 GEMINI_API_KEY=your-gemini-key
 OPENAI_API_KEY=your-openai-key
 GOOGLE_ALLOWED_MODELS=flash
-OPENAI_ALLOWED_MODELS=gpt-6-luna,o4-mini
+OPENAI_ALLOWED_MODELS=gpt-6-luna
 LOG_LEVEL=INFO
 CONVERSATION_TIMEOUT_HOURS=3
 ```

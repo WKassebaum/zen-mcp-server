@@ -20,7 +20,7 @@ MP4 = str(Path(__file__).parent / "fixtures" / "media" / "otter.mp4")
 
 
 def _sparse_video(tmp_path, size=2 * 1024 * 1024) -> str:
-    """A ~2 MB mp4: an 'ftyp' header and a hole. Far over o3's text budget if it were counted as text."""
+    """A ~2 MB mp4: an 'ftyp' header and a hole. Far over gpt-5.1's text budget if it were counted as text."""
     clip = tmp_path / "screen.mp4"
     with clip.open("wb") as handle:
         handle.write(b"\x00\x00\x00\x10ftypisom\x00\x00\x02\x00")
@@ -149,7 +149,7 @@ async def test_large_media_on_incapable_model_gets_media_error_not_too_large(tmp
                 "chat",
                 {
                     "prompt": "What happens in this recording?",
-                    "model": "o3",
+                    "model": "gpt-5.1",
                     "absolute_file_paths": [clip],
                     "working_directory_absolute_path": str(tmp_path),
                 },
@@ -165,14 +165,14 @@ async def test_text_files_are_still_size_checked_next_to_media(tmp_path):
     import server
 
     big = tmp_path / "huge.py"
-    big.write_text("x = 1\n" * 400_000)  # ~2.4 MB of text: over o3's file budget
+    big.write_text("x = 1\n" * 400_000)  # ~2.4 MB of text: over gpt-5.1's file budget
     with patch.object(ChatTool, "execute", return_value=[]) as execute:
         with pytest.raises(ToolExecutionError) as exc:
             await server.handle_call_tool(
                 "chat",
                 {
                     "prompt": "Review",
-                    "model": "o3",
+                    "model": "gpt-5.1",
                     "absolute_file_paths": [MP4, str(big)],
                     "working_directory_absolute_path": str(tmp_path),
                 },

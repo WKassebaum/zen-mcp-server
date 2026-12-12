@@ -1,4 +1,4 @@
-"""Integration test for ChatTool auto-mode using OpenAI o3/gpt models with cassette recording."""
+"""Integration test for ChatTool auto-mode using an OpenAI GPT-6 model with cassette recording."""
 
 from __future__ import annotations
 
@@ -17,14 +17,14 @@ from tools.chat import ChatTool
 # Directory for recorded HTTP interactions
 CASSETTE_DIR = Path(__file__).parent / "openai_cassettes"
 CASSETTE_DIR.mkdir(exist_ok=True)
-CASSETTE_PATH = CASSETTE_DIR / "chat_gpt5_moon_distance.json"
-CASSETTE_CONTINUATION_PATH = CASSETTE_DIR / "chat_gpt5_continuation.json"
+CASSETTE_PATH = CASSETTE_DIR / "chat_gpt6_luna_moon_distance.json"
+CASSETTE_CONTINUATION_PATH = CASSETTE_DIR / "chat_gpt6_luna_continuation.json"
 
 
 @pytest.mark.asyncio
 @pytest.mark.no_mock_provider
 async def test_chat_auto_mode_with_openai(monkeypatch, tmp_path):
-    """Ensure ChatTool in auto mode selects gpt-5 via OpenAI and returns a valid response."""
+    """Ensure ChatTool in auto mode selects gpt-6-luna via OpenAI and returns a valid response."""
     # Prepare environment so only OpenAI is available in auto mode
     env_updates = {
         "DEFAULT_MODEL": "auto",
@@ -35,7 +35,7 @@ async def test_chat_auto_mode_with_openai(monkeypatch, tmp_path):
 
     with monkeypatch.context() as m:
         m.setenv("DEFAULT_MODEL", env_updates["DEFAULT_MODEL"])
-        m.setenv("OPENAI_ALLOWED_MODELS", "gpt-5")
+        m.setenv("OPENAI_ALLOWED_MODELS", "gpt-6-luna")
         if env_updates["OPENAI_API_KEY"]:
             m.setenv("OPENAI_API_KEY", env_updates["OPENAI_API_KEY"])
         for key in keys_to_clear:
@@ -61,12 +61,12 @@ async def test_chat_auto_mode_with_openai(monkeypatch, tmp_path):
         # Inject HTTP transport (records or replays depending on cassette state)
         inject_transport(monkeypatch, CASSETTE_PATH)
 
-        # Execute ChatTool request targeting gpt-5 directly (server normally resolves auto→model)
+        # Execute ChatTool request targeting gpt-6-luna directly (server normally resolves auto→model)
         chat_tool = ChatTool()
         working_directory = str(tmp_path)
         arguments = {
-            "prompt": "Use chat with gpt5 and ask how far the moon is from earth.",
-            "model": "gpt-5",
+            "prompt": "Use chat with gpt-6-luna and ask how far the moon is from earth.",
+            "model": "gpt-6-luna",
             "temperature": 1.0,
             "working_directory_absolute_path": working_directory,
         }
@@ -80,7 +80,7 @@ async def test_chat_auto_mode_with_openai(monkeypatch, tmp_path):
     assert response_data["status"] in {"success", "continuation_available"}
     metadata = response_data.get("metadata", {})
     assert metadata.get("provider_used") == "openai"
-    assert metadata.get("model_used") in {"gpt-5", "gpt5"}
+    assert metadata.get("model_used") == "gpt-6-luna"
     assert "moon" in response_data["content"].lower()
 
     # Ensure cassette recorded for future replays
@@ -90,7 +90,7 @@ async def test_chat_auto_mode_with_openai(monkeypatch, tmp_path):
 @pytest.mark.asyncio
 @pytest.mark.no_mock_provider
 async def test_chat_openai_continuation(monkeypatch, tmp_path):
-    """Verify continuation_id workflow against gpt-5 using recorded OpenAI responses."""
+    """Verify continuation_id workflow against gpt-6-luna using recorded OpenAI responses."""
 
     env_updates = {
         "DEFAULT_MODEL": "auto",
@@ -108,7 +108,7 @@ async def test_chat_openai_continuation(monkeypatch, tmp_path):
 
     with monkeypatch.context() as m:
         m.setenv("DEFAULT_MODEL", env_updates["DEFAULT_MODEL"])
-        m.setenv("OPENAI_ALLOWED_MODELS", "gpt-5")
+        m.setenv("OPENAI_ALLOWED_MODELS", "gpt-6-luna")
         if recording_mode:
             m.setenv("OPENAI_API_KEY", env_updates["OPENAI_API_KEY"])
         else:
@@ -133,7 +133,7 @@ async def test_chat_openai_continuation(monkeypatch, tmp_path):
         # First message: obtain continuation_id
         first_args = {
             "prompt": "In one word, which sells better: iOS app or macOS app?",
-            "model": "gpt-5",
+            "model": "gpt-6-luna",
             "temperature": 1.0,
             "working_directory_absolute_path": working_directory,
         }
@@ -144,7 +144,7 @@ async def test_chat_openai_continuation(monkeypatch, tmp_path):
         assert first_data["status"] == "continuation_available"
         first_metadata = first_data.get("metadata", {})
         assert first_metadata.get("provider_used") == "openai"
-        assert first_metadata.get("model_used") in {"gpt-5", "gpt5"}
+        assert first_metadata.get("model_used") == "gpt-6-luna"
         continuation = first_data.get("continuation_offer")
         assert continuation is not None
         continuation_id = continuation.get("continuation_id")
@@ -153,7 +153,7 @@ async def test_chat_openai_continuation(monkeypatch, tmp_path):
         # Second message using continuation_id (reuse same tool instance for clarity)
         second_args = {
             "prompt": "In one word then, SwiftUI or ReactNative?",
-            "model": "gpt-5",
+            "model": "gpt-6-luna",
             "continuation_id": continuation_id,
             "temperature": 1.0,
             "working_directory_absolute_path": working_directory,
@@ -166,7 +166,7 @@ async def test_chat_openai_continuation(monkeypatch, tmp_path):
         assert second_data["status"] in {"success", "continuation_available"}
         second_metadata = second_data.get("metadata", {})
         assert second_metadata.get("provider_used") == "openai"
-        assert second_metadata.get("model_used") in {"gpt-5", "gpt5"}
+        assert second_metadata.get("model_used") == "gpt-6-luna"
         assert second_metadata.get("conversation_ready") is True
         assert second_data.get("continuation_offer") is not None
 

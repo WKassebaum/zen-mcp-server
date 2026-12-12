@@ -80,8 +80,8 @@ def test_gemini_alias_does_not_outrank_a_newer_model():
 
 
 def test_openai_fast_response_uses_the_small_allowed_model():
-    picks = _picks({"OPENAI_API_KEY": "test-key", "OPENAI_ALLOWED_MODELS": "gpt-5-nano,gpt-6-astra"})
-    assert picks[FAST] == "gpt-5-nano"
+    picks = _picks({"OPENAI_API_KEY": "test-key", "OPENAI_ALLOWED_MODELS": "gpt-6-luna,gpt-6-astra"})
+    assert picks[FAST] == "gpt-6-luna"
     assert picks[EXTENDED] == "gpt-6-astra"
 
 
@@ -95,7 +95,7 @@ def test_openai_fast_response_falls_back_to_the_lowest_ranked_model():
     "allowed,expected",
     [
         ("gpt-5.5-pro,gpt-5.6-terra", "gpt-5.6-terra"),
-        ("o3,gpt-4.1", "gpt-4.1"),
+        ("gpt-5.6-luna,gpt-4.1", "gpt-4.1"),  # gpt-5.6-luna ranks higher but is not on the BALANCED list
     ],
 )
 def test_openai_balanced_list_covers_terra_and_gpt_4_1(allowed, expected):
@@ -131,8 +131,9 @@ def test_anthropic_fast_response_falls_back_to_the_lowest_ranked_model():
         ("gpt-5.5,gpt-5.5-pro", "gpt-5.5"),  # same rank: the premium -pro model used to win the name tie-break
         ("gpt-6-sol,gpt-5.4-pro", "gpt-6-sol"),  # gpt-5.4-pro ranks lower but is premium
         ("gpt-5.5-pro", "gpt-5.5-pro"),  # nothing else allowed
-        ("gpt-5.5,o3", "gpt-5.5"),  # o3 scores 14, below the FAST_RESPONSE floor
-        ("gpt-5.5-pro,o3", "o3"),  # premium is skipped before the floor applies: o3 (14) beats the -pro model
+        ("gpt-5.5,gpt-4.1", "gpt-5.5"),  # gpt-4.1 scores 13, below the FAST_RESPONSE floor
+        # premium is skipped before the floor applies: gpt-4.1 (13) beats the -pro model
+        ("gpt-5.5-pro,gpt-4.1", "gpt-4.1"),
     ],
 )
 def test_openai_fast_response_fallback_skips_premium_and_below_floor_models(allowed, expected):
@@ -188,7 +189,7 @@ def test_openrouter_preference_matches_an_allowed_alias():
     provider = OpenRouterProvider(api_key="test-key")
     assert provider.get_preferred_model(FAST, ["sonnet", "luna"]) == "openai/gpt-6-luna"
     assert provider.get_preferred_model(EXTENDED, ["sonnet", "opus"]) == "anthropic/claude-opus-5.5"
-    assert provider.get_preferred_model(BALANCED, ["mistral", "devstral"]) is None  # the registry ranks these
+    assert provider.get_preferred_model(BALANCED, ["mistral", "deepseek"]) is None  # the registry ranks these
 
 
 # ---------------------------------------------------------------------------
@@ -200,8 +201,8 @@ def test_openrouter_preference_matches_an_allowed_alias():
 @pytest.mark.parametrize(
     "allowed,expected",
     [
-        # o3-pro ranks below Sonnet 5.5 and clears the floor, but it is a premium model
-        ("anthropic/claude-sonnet-5.5,openai/o3-pro", "anthropic/claude-sonnet-5.5"),
+        # gpt-5.2-pro ranks below Sonnet 5.5 and clears the floor, but it is a premium model
+        ("anthropic/claude-sonnet-5.5,openai/gpt-5.2-pro", "anthropic/claude-sonnet-5.5"),
         # Fable 5 ranks below gpt-6-sol but costs 5x as much ($10/$50 against $2/$10)
         ("anthropic/claude-fable-5,openai/gpt-6-sol", "openai/gpt-6-sol"),
         # same rank (111): gpt-6-astra used to win on the name tie-break
@@ -214,9 +215,9 @@ def test_openrouter_chat_skips_premium_models(allowed, expected):
 
 
 def test_fast_response_takes_the_lowest_ranked_model_when_none_reaches_the_floor():
-    picks = _picks({"OPENROUTER_API_KEY": "test-key", "OPENROUTER_ALLOWED_MODELS": "flash-2.5,gpt5nano"})
+    picks = _picks({"OPENROUTER_API_KEY": "test-key", "OPENROUTER_ALLOWED_MODELS": "flash-lite,gpt5nano"})
     assert picks[FAST] == "openai/gpt-5-nano"
-    assert picks[EXTENDED] == "google/gemini-2.5-flash"
+    assert picks[EXTENDED] == "google/gemini-3.5-flash-lite"
 
 
 def test_custom_endpoint_keeps_every_category_ahead_of_openrouter():

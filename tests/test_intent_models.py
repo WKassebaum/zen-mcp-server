@@ -140,7 +140,7 @@ def test_frontier_ties_break_by_provider_priority():
 
 
 def test_an_allow_list_limits_frontier():
-    with _configured({**THREE_KEYS, "OPENAI_ALLOWED_MODELS": "gpt-6-luna,o3"}):
+    with _configured({**THREE_KEYS, "OPENAI_ALLOWED_MODELS": "gpt-6-luna,gpt-4.1"}):
         model = ModelProviderRegistry.resolve_model_intent("frontier", BALANCED)
     assert model not in ("gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol")
     assert model == "grok-4.7"  # 110: the best model left once OpenAI's 111s are not allowed

@@ -20,12 +20,12 @@ class TestModelRestrictionService:
             service = ModelRestrictionService()
 
             # Should allow all models
-            assert service.is_allowed(ProviderType.OPENAI, "o3")
-            assert service.is_allowed(ProviderType.OPENAI, "o3-mini")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
             assert service.is_allowed(ProviderType.GOOGLE, "gemini-2.5-pro")
             assert service.is_allowed(ProviderType.GOOGLE, "gemini-2.5-flash")
             assert service.is_allowed(ProviderType.OPENROUTER, "anthropic/claude-opus-4")
-            assert service.is_allowed(ProviderType.OPENROUTER, "openai/o3")
+            assert service.is_allowed(ProviderType.OPENROUTER, "openai/gpt-6.2-sol")
 
             # Should have no restrictions
             assert not service.has_restrictions(ProviderType.OPENAI)
@@ -34,13 +34,13 @@ class TestModelRestrictionService:
 
     def test_load_single_model_restriction(self):
         """Test loading a single allowed model."""
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3-mini"}):
+        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna"}):
             service = ModelRestrictionService()
 
-            # Should only allow o3-mini
-            assert service.is_allowed(ProviderType.OPENAI, "o3-mini")
-            assert not service.is_allowed(ProviderType.OPENAI, "o3")
-            assert not service.is_allowed(ProviderType.OPENAI, "o4-mini")
+            # Should only allow gpt-6-luna
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
+            assert not service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
+            assert not service.is_allowed(ProviderType.OPENAI, "gpt-4.1")
 
             # Google and OpenRouter should have no restrictions
             assert service.is_allowed(ProviderType.GOOGLE, "gemini-2.5-pro")
@@ -48,7 +48,9 @@ class TestModelRestrictionService:
 
     def test_load_multiple_models_restriction(self):
         """Test loading multiple allowed models."""
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3-mini,o4-mini", "GOOGLE_ALLOWED_MODELS": "flash,pro"}):
+        with patch.dict(
+            os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna,gpt-4.1", "GOOGLE_ALLOWED_MODELS": "flash,pro"}
+        ):
             # Instantiate providers so alias resolution for allow-lists is available
             openai_provider = OpenAIModelProvider(api_key="test-key")
             gemini_provider = GeminiModelProvider(api_key="test-key")
@@ -67,9 +69,9 @@ class TestModelRestrictionService:
                 service = ModelRestrictionService()
 
                 # Check OpenAI models
-                assert service.is_allowed(ProviderType.OPENAI, "o3-mini")
-                assert service.is_allowed(ProviderType.OPENAI, "o4-mini")
-                assert not service.is_allowed(ProviderType.OPENAI, "o3")
+                assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
+                assert service.is_allowed(ProviderType.OPENAI, "gpt-4.1")
+                assert not service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
 
                 # Check Google models
                 assert service.is_allowed(ProviderType.GOOGLE, "flash")
@@ -78,14 +80,14 @@ class TestModelRestrictionService:
 
     def test_case_insensitive_and_whitespace_handling(self):
         """Test that model names are case-insensitive and whitespace is trimmed."""
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": " O3-MINI , o4-Mini "}):
+        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": " GPT-6-LUNA , Gpt-4.1 "}):
             service = ModelRestrictionService()
 
             # Should work with any case
-            assert service.is_allowed(ProviderType.OPENAI, "o3-mini")
-            assert service.is_allowed(ProviderType.OPENAI, "O3-MINI")
-            assert service.is_allowed(ProviderType.OPENAI, "o4-mini")
-            assert service.is_allowed(ProviderType.OPENAI, "O4-Mini")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
+            assert service.is_allowed(ProviderType.OPENAI, "GPT-6-LUNA")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-4.1")
+            assert service.is_allowed(ProviderType.OPENAI, "Gpt-4.1")
 
     def test_empty_string_allows_all(self):
         """Test that empty string allows all models (same as unset)."""
@@ -93,9 +95,9 @@ class TestModelRestrictionService:
             service = ModelRestrictionService()
 
             # OpenAI should allow all models (empty string = no restrictions)
-            assert service.is_allowed(ProviderType.OPENAI, "o3")
-            assert service.is_allowed(ProviderType.OPENAI, "o3-mini")
-            assert service.is_allowed(ProviderType.OPENAI, "o4-mini")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-4.1")
 
             # Google should only allow flash (and its resolved name)
             assert service.is_allowed(ProviderType.GOOGLE, "flash")
@@ -105,28 +107,30 @@ class TestModelRestrictionService:
 
     def test_filter_models(self):
         """Test filtering a list of models based on restrictions."""
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3-mini,o4-mini"}):
+        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna,gpt-4.1"}):
             service = ModelRestrictionService()
 
-            models = ["o3", "o3-mini", "o4-mini", "o3-pro"]
+            models = ["gpt-6-sol", "gpt-6-luna", "gpt-4.1", "gpt-5.5-pro"]
             filtered = service.filter_models(ProviderType.OPENAI, models)
 
-            assert filtered == ["o3-mini", "o4-mini"]
+            assert filtered == ["gpt-6-luna", "gpt-4.1"]
 
     def test_get_allowed_models(self):
         """Test getting the set of allowed models."""
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3-mini,o4-mini"}):
+        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna,gpt-4.1"}):
             service = ModelRestrictionService()
 
             allowed = service.get_allowed_models(ProviderType.OPENAI)
-            assert allowed == {"o3-mini", "o4-mini"}
+            assert allowed == {"gpt-6-luna", "gpt-4.1"}
 
             # No restrictions for Google
             assert service.get_allowed_models(ProviderType.GOOGLE) is None
 
     def test_shorthand_names_in_restrictions(self):
         """Test that shorthand names work in restrictions."""
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o4mini,o3mini", "GOOGLE_ALLOWED_MODELS": "flash,pro"}):
+        with patch.dict(
+            os.environ, {"OPENAI_ALLOWED_MODELS": "gpt4.1,gpt6-luna", "GOOGLE_ALLOWED_MODELS": "flash,pro"}
+        ):
             # Instantiate providers so the registry can resolve aliases
             OpenAIModelProvider(api_key="test-key")
             GeminiModelProvider(api_key="test-key")
@@ -134,40 +138,40 @@ class TestModelRestrictionService:
             service = ModelRestrictionService()
 
             # When providers check models, they pass both resolved and original names
-            # OpenAI: 'o4mini' shorthand allows o4-mini
-            assert service.is_allowed(ProviderType.OPENAI, "o4-mini", "o4mini")  # How providers actually call it
-            assert service.is_allowed(ProviderType.OPENAI, "o4-mini")  # Canonical should also be allowed
+            # OpenAI: 'gpt4.1' shorthand allows gpt-4.1
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-4.1", "gpt4.1")  # How providers actually call it
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-4.1")  # Canonical should also be allowed
 
-            # OpenAI: o3-mini allowed directly
-            assert service.is_allowed(ProviderType.OPENAI, "o3-mini")
-            assert not service.is_allowed(ProviderType.OPENAI, "o3")
+            # OpenAI: gpt-6-luna allowed directly
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
+            assert not service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
 
             # Google should allow both models via shorthands
             assert service.is_allowed(ProviderType.GOOGLE, "gemini-3.6-flash", "flash")
             assert service.is_allowed(ProviderType.GOOGLE, "gemini-3.1-pro-preview", "pro")
 
             # Also test that full names work when specified in restrictions
-            assert service.is_allowed(ProviderType.OPENAI, "o3-mini", "o3mini")  # Even with shorthand
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna", "gpt6-luna")  # Even with shorthand
 
     def test_validation_against_known_models(self, caplog):
         """Test validation warnings for unknown models."""
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3-mini,o4-mimi"}):  # Note the typo: o4-mimi
+        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna,gpt-6-lnua"}):  # Note the typo: gpt-6-lnua
             service = ModelRestrictionService()
 
             # Create mock provider with known models
             mock_provider = MagicMock()
             mock_provider.MODEL_CAPABILITIES = {
-                "o3": {"context_window": 200000},
-                "o3-mini": {"context_window": 200000},
-                "o4-mini": {"context_window": 200000},
+                "gpt-6-sol": {"context_window": 200000},
+                "gpt-6-luna": {"context_window": 200000},
+                "gpt-4.1": {"context_window": 200000},
             }
-            mock_provider.list_models.return_value = ["o3", "o3-mini", "o4-mini"]
+            mock_provider.list_models.return_value = ["gpt-6-sol", "gpt-6-luna", "gpt-4.1"]
 
             provider_instances = {ProviderType.OPENAI: mock_provider}
             service.validate_against_known_models(provider_instances)
 
             # Should have logged a warning about the typo
-            assert "o4-mimi" in caplog.text
+            assert "gpt-6-lnua" in caplog.text
             assert "not a recognized" in caplog.text
 
     def test_openrouter_model_restrictions(self):
@@ -184,7 +188,7 @@ class TestModelRestrictionService:
             assert not service.is_allowed(ProviderType.OPENROUTER, "mistral-large")
 
             # Other providers should have no restrictions
-            assert service.is_allowed(ProviderType.OPENAI, "o3")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
             assert service.is_allowed(ProviderType.GOOGLE, "pro")
 
             # Should have restrictions for OpenRouter
@@ -207,7 +211,7 @@ class TestModelRestrictionService:
         with patch.dict(
             os.environ,
             {
-                "OPENAI_ALLOWED_MODELS": "o3-mini",
+                "OPENAI_ALLOWED_MODELS": "gpt-6-luna",
                 "GOOGLE_ALLOWED_MODELS": "flash",
                 "OPENROUTER_ALLOWED_MODELS": "opus,sonnet",
             },
@@ -215,8 +219,8 @@ class TestModelRestrictionService:
             service = ModelRestrictionService()
 
             # OpenAI restrictions
-            assert service.is_allowed(ProviderType.OPENAI, "o3-mini")
-            assert not service.is_allowed(ProviderType.OPENAI, "o3")
+            assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
+            assert not service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
 
             # Google restrictions
             assert service.is_allowed(ProviderType.GOOGLE, "flash")
@@ -236,7 +240,7 @@ class TestModelRestrictionService:
 class TestProviderIntegration:
     """Test integration with actual providers."""
 
-    @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3-mini"})
+    @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna"})
     def test_openai_provider_respects_restrictions(self):
         """Test that OpenAI provider respects restrictions."""
         # Clear any cached restriction service
@@ -247,14 +251,14 @@ class TestProviderIntegration:
         provider = OpenAIModelProvider(api_key="test-key")
 
         # Should validate allowed model
-        assert provider.validate_model_name("o3-mini")
+        assert provider.validate_model_name("gpt-6-luna")
 
         # Should not validate disallowed model
-        assert not provider.validate_model_name("o3")
+        assert not provider.validate_model_name("gpt-6-sol")
 
         # get_capabilities should raise for disallowed model
         with pytest.raises(ValueError) as exc_info:
-            provider.get_capabilities("o3")
+            provider.get_capabilities("gpt-6-sol")
         assert "not allowed by restriction policy" in str(exc_info.value)
 
     @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "gemini-3.6-flash,flash"})
@@ -435,7 +439,7 @@ class TestCustomProviderOpenRouterRestrictions:
 class TestRegistryIntegration:
     """Test integration with ModelProviderRegistry."""
 
-    @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "mini", "GOOGLE_ALLOWED_MODELS": "flash"})
+    @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "terra", "GOOGLE_ALLOWED_MODELS": "flash"})
     def test_registry_with_shorthand_restrictions(self):
         """Test that registry handles shorthand restrictions correctly."""
         # Clear cached restriction service
@@ -453,7 +457,7 @@ class TestRegistryIntegration:
         ModelProviderRegistry.get_available_models(respect_restrictions=True)
 
         # Currently, this will be empty because get_available_models doesn't
-        # recognize that "mini" allows "o4-mini"
+        # recognize that "terra" allows "gpt-6.1-terra"
         # This is a known limitation that should be documented
 
     @patch("providers.registry.ModelProviderRegistry.get_provider")
@@ -464,8 +468,8 @@ class TestRegistryIntegration:
         # Mock providers
         mock_openai = MagicMock()
         mock_openai.MODEL_CAPABILITIES = {
-            "o3": {"context_window": 200000},
-            "o3-mini": {"context_window": 200000},
+            "gpt-6-sol": {"context_window": 200000},
+            "gpt-6-luna": {"context_window": 200000},
         }
         mock_openai.get_provider_type.return_value = ProviderType.OPENAI
 
@@ -566,7 +570,9 @@ class TestRegistryIntegration:
             ProviderType.GOOGLE: type(mock_gemini),
         }
 
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3-mini", "GOOGLE_ALLOWED_MODELS": "gemini-2.5-flash"}):
+        with patch.dict(
+            os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna", "GOOGLE_ALLOWED_MODELS": "gemini-2.5-flash"}
+        ):
             # Clear cached restriction service
             import utils.model_restrictions
 
@@ -575,8 +581,8 @@ class TestRegistryIntegration:
             available = ModelProviderRegistry.get_available_models(respect_restrictions=True)
 
             # Should only include allowed models
-            assert "o3-mini" in available
-            assert "o3" not in available
+            assert "gpt-6-luna" in available
+            assert "gpt-6-sol" not in available
             assert "gemini-2.5-flash" in available
             assert "gemini-2.5-pro" not in available
 
@@ -584,7 +590,7 @@ class TestRegistryIntegration:
 class TestShorthandRestrictions:
     """Test that shorthand model names work correctly in restrictions."""
 
-    @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "mini", "GOOGLE_ALLOWED_MODELS": "flash"})
+    @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "terra", "GOOGLE_ALLOWED_MODELS": "flash"})
     def test_providers_validate_shorthands_correctly(self):
         """Test that providers correctly validate shorthand names."""
         # Clear cached restriction service
@@ -606,17 +612,17 @@ class TestShorthandRestrictions:
             return mapping.get(provider_type)
 
         with patch.object(ModelProviderRegistry, "get_provider", side_effect=registry_side_effect):
-            assert openai_provider.validate_model_name("mini")  # Should work with shorthand
-            assert openai_provider.validate_model_name("gpt-5-mini")  # Canonical resolved from shorthand
-            assert not openai_provider.validate_model_name("o4-mini")  # Unrelated model still blocked
-            assert not openai_provider.validate_model_name("o3-mini")
+            assert openai_provider.validate_model_name("terra")  # Should work with shorthand
+            assert openai_provider.validate_model_name("gpt-6.1-terra")  # Canonical resolved from shorthand
+            assert not openai_provider.validate_model_name("gpt-4.1")  # Unrelated model still blocked
+            assert not openai_provider.validate_model_name("gpt-6-luna")
 
             # Test Gemini provider
             assert gemini_provider.validate_model_name("flash")  # Should work with shorthand
             assert gemini_provider.validate_model_name("gemini-3.8-flash")  # Canonical allowed
             assert not gemini_provider.validate_model_name("pro")  # Not allowed
 
-    @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3mini,mini,o4-mini"})
+    @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt6-luna,terra,gpt-4.1"})
     def test_multiple_shorthands_for_same_model(self):
         """Test that multiple shorthands work correctly."""
         # Clear cached restriction service
@@ -627,20 +633,20 @@ class TestShorthandRestrictions:
         openai_provider = OpenAIModelProvider(api_key="test-key")
 
         # Both shorthands should work
-        assert openai_provider.validate_model_name("mini")  # mini -> o4-mini
-        assert openai_provider.validate_model_name("o3mini")  # o3mini -> o3-mini
+        assert openai_provider.validate_model_name("terra")  # terra -> gpt-6.1-terra
+        assert openai_provider.validate_model_name("gpt6-luna")  # gpt6-luna -> gpt-6-luna
 
         # Resolved names should be allowed when their shorthands are present
-        assert openai_provider.validate_model_name("o4-mini")  # Explicitly allowed
-        assert openai_provider.validate_model_name("o3-mini")  # Allowed via shorthand
+        assert openai_provider.validate_model_name("gpt-4.1")  # Explicitly allowed
+        assert openai_provider.validate_model_name("gpt-6-luna")  # Allowed via shorthand
 
         # Other models should not work
-        assert not openai_provider.validate_model_name("o3")
-        assert not openai_provider.validate_model_name("o3-pro")
+        assert not openai_provider.validate_model_name("gpt-6-sol")
+        assert not openai_provider.validate_model_name("gpt-5.5-pro")
 
     @patch.dict(
         os.environ,
-        {"OPENAI_ALLOWED_MODELS": "mini,o4-mini", "GOOGLE_ALLOWED_MODELS": "flash,gemini-3.6-flash"},
+        {"OPENAI_ALLOWED_MODELS": "terra,gpt-4.1", "GOOGLE_ALLOWED_MODELS": "flash,gemini-3.6-flash"},
     )
     def test_both_shorthand_and_full_name_allowed(self):
         """Test that we can allow both shorthand and full names."""
@@ -649,10 +655,10 @@ class TestShorthandRestrictions:
 
         utils.model_restrictions._restriction_service = None
 
-        # OpenAI - both mini and o4-mini are allowed
+        # OpenAI - both terra and gpt-4.1 are allowed
         openai_provider = OpenAIModelProvider(api_key="test-key")
-        assert openai_provider.validate_model_name("mini")
-        assert openai_provider.validate_model_name("o4-mini")
+        assert openai_provider.validate_model_name("terra")
+        assert openai_provider.validate_model_name("gpt-4.1")
 
         # Gemini - both flash and full name are allowed
         gemini_provider = GeminiModelProvider(api_key="test-key")
@@ -672,9 +678,9 @@ class TestAutoModeWithRestrictions:
         # Mock providers
         mock_openai = MagicMock()
         mock_openai.MODEL_CAPABILITIES = {
-            "o3": {"context_window": 200000},
-            "o3-mini": {"context_window": 200000},
-            "o4-mini": {"context_window": 200000},
+            "gpt-6-sol": {"context_window": 200000},
+            "gpt-6-luna": {"context_window": 200000},
+            "gpt-4.1": {"context_window": 200000},
         }
         mock_openai.get_provider_type.return_value = ProviderType.OPENAI
 
@@ -733,20 +739,20 @@ class TestAutoModeWithRestrictions:
         registry = ModelProviderRegistry()
         registry._providers = {ProviderType.OPENAI: type(mock_openai)}
 
-        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o4-mini"}):
+        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-4.1"}):
             # Clear cached restriction service
             import utils.model_restrictions
 
             utils.model_restrictions._restriction_service = None
 
-            # Should pick o4-mini instead of o3-mini for fast response
+            # Should pick gpt-4.1 instead of gpt-6-luna for fast response
             model = ModelProviderRegistry.get_preferred_fallback_model(ToolModelCategory.FAST_RESPONSE)
-            assert model == "o4-mini"
+            assert model == "gpt-4.1"
 
     def test_fallback_with_shorthand_restrictions(self, monkeypatch):
         """Test fallback model selection with shorthand restrictions."""
         # Use monkeypatch to set environment variables with automatic cleanup
-        monkeypatch.setenv("OPENAI_ALLOWED_MODELS", "mini")
+        monkeypatch.setenv("OPENAI_ALLOWED_MODELS", "terra")
         monkeypatch.setenv("GEMINI_API_KEY", "")
         monkeypatch.setenv("OPENAI_API_KEY", "test-key")
 
@@ -771,14 +777,13 @@ class TestAutoModeWithRestrictions:
             ModelProviderRegistry.register_provider(ProviderType.OPENAI, OpenAIModelProvider)
             ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
-            # Even with "mini" restriction, fallback should work if provider handles it correctly
+            # Even with "terra" restriction, fallback should work if provider handles it correctly
             # This tests the real-world scenario
             model = ModelProviderRegistry.get_preferred_fallback_model(ToolModelCategory.FAST_RESPONSE)
 
             # The fallback will depend on how get_available_models handles aliases
-            # When "mini" is allowed, it's returned as the allowed model
-            # "mini" is now an alias for gpt-5-mini, but the list shows "mini" itself
-            assert model in ["mini", "gpt-5-mini", "o4-mini", "gemini-2.5-flash"]
+            # When "terra" is allowed, the alias or its canonical gpt-6.1-terra is returned
+            assert model in ["terra", "gpt-6.1-terra"]
         finally:
             # Restore original registry state
             registry = ModelProviderRegistry()

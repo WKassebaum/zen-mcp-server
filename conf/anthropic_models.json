@@ -326,30 +326,6 @@
       "max_image_size_mb": 20.0
     },
     {
-      "model_name": "claude-sonnet-4-5-20250929",
-      "friendly_name": "Anthropic (Claude Sonnet 4.5)",
-      "aliases": [
-        "sonnet-4.5",
-        "claude-sonnet-4.5",
-        "sonnet4.5",
-        "claude-sonnet-4-5"
-      ],
-      "intelligence_score": 15,
-      "description": "Claude Sonnet 4.5 - Previous best coding model with 30-hour autonomous operation, 200K context, 64K output",
-      "context_window": 200000,
-      "max_output_tokens": 64000,
-      "supports_extended_thinking": true,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_pdf": true,
-      "supports_temperature": true,
-      "allow_code_generation": true,
-      "max_image_size_mb": 20.0
-    },
-    {
       "model_name": "claude-haiku-5-5",
       "friendly_name": "Anthropic (Claude Haiku 5.5)",
       "aliases": [

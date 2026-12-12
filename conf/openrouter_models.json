@@ -519,42 +519,6 @@
       "intelligence_score": 13
     },
     {
-      "model_name": "google/gemini-2.5-pro",
-      "aliases": [],
-      "context_window": 1048576,
-      "max_output_tokens": 65536,
-      "supports_extended_thinking": true,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "allow_code_generation": true,
-      "description": "Google's Gemini 2.5 Pro via OpenRouter with vision (legacy; prefer gemini-3.1-pro-preview)",
-      "supports_pdf": true,
-      "supports_audio": true,
-      "supports_video": true,
-      "intelligence_score": 16
-    },
-    {
-      "model_name": "google/gemini-2.5-flash",
-      "aliases": [
-        "flash-2.5",
-        "flash2.5",
-        "gemini-flash-2.5"
-      ],
-      "context_window": 1048576,
-      "max_output_tokens": 65536,
-      "supports_extended_thinking": true,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 15.0,
-      "description": "Google's Gemini 2.5 Flash via OpenRouter with vision (legacy; prefer gemini-3.6-flash)",
-      "supports_pdf": true,
-      "supports_video": true,
-      "intelligence_score": 10
-    },
-    {
       "model_name": "mistralai/mistral-large-2512",
       "aliases": [
         "mistral-large",
@@ -570,25 +534,6 @@
       "max_image_size_mb": 20.0,
       "description": "Mistral Large 3 (Dec 2025) - 41B active / 675B total MoE, multimodal, Apache 2.0",
       "intelligence_score": 14,
-      "allow_code_generation": true
-    },
-    {
-      "model_name": "mistralai/devstral-2512",
-      "aliases": [
-        "devstral",
-        "devstral-2",
-        "mistral-code"
-      ],
-      "context_window": 262144,
-      "max_output_tokens": 32000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": false,
-      "max_image_size_mb": 0.0,
-      "description": "Devstral 2 (Dec 2025) - 123B coding specialist, 256K context, agentic workflows",
-      "supports_pdf": true,
-      "intelligence_score": 15,
       "allow_code_generation": true
     },
     {
@@ -608,100 +553,6 @@
       "max_image_size_mb": 0.0,
       "description": "DeepSeek R1 with thinking mode - advanced reasoning capabilities (text-only)",
       "intelligence_score": 15
-    },
-    {
-      "model_name": "openai/o3",
-      "aliases": [
-        "o3"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "pdf_tokens_per_page": 1500,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o3 model - well-rounded and powerful across domains with vision",
-      "supports_pdf": true,
-      "intelligence_score": 14
-    },
-    {
-      "model_name": "openai/o3-mini",
-      "aliases": [
-        "o3-mini",
-        "o3mini"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o3-mini model - balanced performance and speed with vision",
-      "intelligence_score": 12
-    },
-    {
-      "model_name": "openai/o3-mini-high",
-      "aliases": [
-        "o3-mini-high",
-        "o3mini-high"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o3-mini with high reasoning effort - optimized for complex problems with vision",
-      "intelligence_score": 13
-    },
-    {
-      "model_name": "openai/o3-pro",
-      "aliases": [
-        "o3pro"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o3-pro model - professional-grade reasoning and analysis with vision",
-      "premium": true,
-      "supports_pdf": true,
-      "intelligence_score": 15
-    },
-    {
-      "model_name": "openai/o4-mini",
-      "aliases": [
-        "o4-mini",
-        "o4mini"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "pdf_tokens_per_page": 2500,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o4-mini model - optimized for shorter contexts with rapid reasoning and vision",
-      "supports_pdf": true,
-      "intelligence_score": 11
     },
     {
       "model_name": "openai/gpt-6.3-astra",
@@ -1019,28 +870,6 @@
       "intelligence_score": 16
     },
     {
-      "model_name": "openai/gpt-5-pro",
-      "aliases": [
-        "gpt5pro"
-      ],
-      "context_window": 400000,
-      "max_output_tokens": 272000,
-      "supports_extended_thinking": true,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "use_openai_response_api": true,
-      "default_reasoning_effort": "high",
-      "allow_code_generation": true,
-      "description": "GPT-5 Pro - Advanced reasoning model with highest quality responses (text+image input, text output only)",
-      "premium": true,
-      "supports_pdf": true,
-      "intelligence_score": 18
-    },
-    {
       "model_name": "openai/gpt-5-mini",
       "aliases": [
         "gpt5mini"
@@ -1132,27 +961,6 @@
       "temperature_constraint": "range",
       "description": "Grok 4.5 (released 2026-07-08) - Older SpaceXAI flagship, superseded by Grok 4.6/4.7; best-in-class agentic tool calling at release, $2/$6 per 1M tokens, 500K context, text+image input (via OpenRouter)",
       "intelligence_score": 18,
-      "allow_code_generation": true
-    },
-    {
-      "model_name": "x-ai/grok-build-0.1",
-      "aliases": [
-        "grok-build",
-        "grokbuild",
-        "grok-code-fast-1",
-        "grok-code-fast"
-      ],
-      "context_window": 256000,
-      "max_output_tokens": 256000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": true,
-      "temperature_constraint": "range",
-      "description": "Grok Build 0.1 - Speed/cost-optimized agentic coding model (renamed successor to grok-code-fast-1), $1/$2 per 1M tokens, 256K context, text+image input (via OpenRouter)",
-      "intelligence_score": 15,
       "allow_code_generation": true
     },
     {

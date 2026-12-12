@@ -206,7 +206,9 @@ class TestConsensusCommand:
         with patch("tools.consensus.ConsensusTool.execute", new_callable=AsyncMock) as mock_execute:
             mock_execute.return_value = {"content": "Consensus reached"}
 
-            self.runner.invoke(cli, ["consensus", "Should we use microservices?", "--models", "gemini-pro,o3"])
+            self.runner.invoke(
+                cli, ["consensus", "Should we use microservices?", "--models", "gemini-pro,gpt-6.3-astra"]
+            )
 
             call_args = mock_execute.call_args[0][0]
             assert call_args["step"] == "Should we use microservices?"

@@ -141,8 +141,8 @@ def _catalog(name):
 
 def test_openai_page_rates_are_set_only_where_measured():
     rates = {model: entry.get("pdf_tokens_per_page") for model, entry in _catalog("openai_models.json").items()}
-    measured_1025 = ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5", "gpt-5.4", "gpt-5.2", "o4-mini"]
-    measured_323 = ["gpt-5", "gpt-5.1", "o3", "gpt-4.1"]
+    measured_1025 = ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5", "gpt-5.4", "gpt-5.2"]
+    measured_323 = ["gpt-5.1", "gpt-4.1"]
     assert {model: rates[model] for model in measured_1025} == dict.fromkeys(measured_1025, 2_500)
     assert {model: rates[model] for model in measured_323} == dict.fromkeys(measured_323, 1_500)
     unset = sorted(model for model, rate in rates.items() if rate is None)

@@ -110,18 +110,35 @@ rm tests/openai_cassettes/<cassette_name>.json
 
 ### Step 2: Run the Test with Real API Key
 
-```bash
-# Make sure you have a valid API key in .env
-export OPENAI_API_KEY="your-real-key"
+Every test not marked `integration` runs with dummy API keys and no network (`tests/conftest.py`, `tests/network_guard.py`). So a plain `pytest` run never records: a unit test with a missing cassette skips instead. Integration tests (`@pytest.mark.integration`) record with the keys from the environment:
 
-# Run the specific test
-python -m pytest tests/test_responses_api_output_text.py -v
+```bash
+python -m pytest tests/test_consensus_integration.py -m integration -v
+```
+
+To record a cassette for a unit test, mark it `integration` for that one run with a throwaway plugin. Keep the plugin outside the repo:
+
+```python
+# /tmp/record_plugin.py
+import pytest
+
+TARGETS = {"test_chat_auto_mode_with_openai"}  # the test names to record
+
+
+def pytest_collection_modifyitems(config, items):
+    for item in items:
+        if item.name in TARGETS:
+            item.add_marker(pytest.mark.integration)
+```
+
+```bash
+PYTHONPATH=/tmp python -m pytest tests/test_chat_openai_integration.py -p record_plugin -m integration -v
 ```
 
 The test will:
 1. Detect the missing cassette
 2. Make a real API call
-3. Record the interaction
+3. Record the interaction (`tests/pii_sanitizer.py` blanks keys, organization and project IDs, and cookies)
 4. Save it as a new cassette
 
 ### Step 3: Verify the Cassette Works in Replay Mode
@@ -233,33 +250,14 @@ Some integration tests maintain cassettes for multiple model variants to ensure 
 
 ### Consensus Tool Cassettes
 
-The `test_consensus_integration.py` test uses parameterized fixtures to test both `gpt-5` and `gpt-5.2` models:
+The `test_consensus_integration.py` test is parameterized over OpenAI models through the `CONSENSUS_CASSETTES` dictionary. Today it covers only `gpt-5.2` (`tests/openai_cassettes/consensus_step1_gpt52_for.json`); the `gpt-5` case and its cassette were removed when OpenAI retired `gpt-5` in December 2026. To cover another model, add a cassette path to the dictionary and a value to `@pytest.mark.parametrize`.
 
-- `tests/openai_cassettes/consensus_step1_gpt5_for.json` - Cassette for gpt-5 model
-- `tests/openai_cassettes/consensus_step1_gpt52_for.json` - Cassette for gpt-5.2 model
-
-**When updating consensus cassettes:**
-
-1. Both cassettes should be updated if the test logic changes
-2. If only one model's behavior changes, update only that cassette
-3. The test uses `@pytest.mark.parametrize` to run against both models
-4. Each cassette path is mapped in the `CONSENSUS_CASSETTES` dictionary
-
-**To re-record a specific model's cassette:**
+**To re-record the cassette:**
 
 ```bash
-# Delete the specific cassette
-rm tests/openai_cassettes/consensus_step1_gpt5_for.json
-
-# Run the test with real API key (it will record for gpt-5)
-OPENAI_API_KEY="your-real-key" python -m pytest tests/test_consensus_integration.py::test_consensus_multi_model_consultations[gpt-5] -v
-
-# Or for gpt-5.2
 rm tests/openai_cassettes/consensus_step1_gpt52_for.json
-OPENAI_API_KEY="your-real-key" python -m pytest tests/test_consensus_integration.py::test_consensus_multi_model_consultations[gpt-5.2] -v
+python -m pytest "tests/test_consensus_integration.py::test_consensus_multi_model_consultations[gpt-5.2]" -m integration -v
 ```
-
-This dual-coverage approach ensures that both model families continue to work correctly as the codebase evolves.
 
 ## Related Files
 

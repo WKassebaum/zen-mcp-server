@@ -110,7 +110,7 @@ def test_a_pdf_panel_leaves_out_grok():
 
 
 def test_an_allow_list_narrows_a_provider_to_its_allowed_top_model():
-    with _configured({**FOUR_KEYS, "OPENAI_ALLOWED_MODELS": "gpt-5.5,o3", "XAI_ALLOWED_MODELS": "grok-4.6"}):
+    with _configured({**FOUR_KEYS, "OPENAI_ALLOWED_MODELS": "gpt-5.5,gpt-4.1", "XAI_ALLOWED_MODELS": "grok-4.6"}):
         assert ModelProviderRegistry.frontier_panel() == [
             "grok-4.6",
             "gemini-3.1-pro-preview",
@@ -192,13 +192,13 @@ async def test_no_models_becomes_the_neutral_panel(models):
 async def test_frontier_expands_where_it_stands_and_skips_a_member_named_again():
     tool = ConsensusTool()
     models = [
-        {"model": "o3", "stance": "against"},
+        {"model": "gpt-5.5", "stance": "against"},
         {"model": "frontier", "stance": "for"},
         {"model": "gpt-6.3-astra", "stance": "for"},  # also on the panel: listed once
     ]
     await _step_one(tool, models=models)
     assert [(m["model"], m["stance"]) for m in tool.models_to_consult] == [
-        ("o3", "against"),
+        ("gpt-5.5", "against"),
         ("grok-4.7", "for"),
         ("gemini-3.1-pro-preview", "for"),
         ("gpt-6.3-astra", "for"),
@@ -321,9 +321,9 @@ def _run_cli(*args: str):
 
 
 def test_cli_consults_every_named_model():
-    result, consulted = _run_cli("--models", "gpt-5.5,flash,o3")
+    result, consulted = _run_cli("--models", "gpt-5.5,flash,gpt-4.1")
     assert result.exit_code == 0, result.output
-    assert consulted == ["gpt-5.5", "flash", "o3"]
+    assert consulted == ["gpt-5.5", "flash", "gpt-4.1"]
     for name in consulted:
         assert f"verdict of {name}" in result.output
 

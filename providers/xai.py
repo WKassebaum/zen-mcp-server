@@ -63,7 +63,7 @@ class XAIModelProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider):
 
     def _responses_reasoning(self, capabilities: Optional[ModelCapabilities]) -> Optional[dict]:
         """No ``reasoning``: Grok's text requests (Chat Completions) send no effort either, so a request with a
-        PDF runs at xAI's own default effort too. grok-4.20-0309-non-reasoning and grok-build-0.1 also answer 400
+        PDF runs at xAI's own default effort too. grok-4.20-0309-non-reasoning also answers 400
         "does not support parameter reasoningEffort" when it is sent."""
         return None
 
@@ -111,7 +111,6 @@ class XAIModelProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider):
                 [
                     "grok-4.7",
                     "grok-4.6",
-                    "grok-build-0.1",
                     "grok-4.5",
                     "grok-4.20-0309-non-reasoning",
                     "grok-4.3",

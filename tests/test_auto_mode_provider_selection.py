@@ -208,7 +208,7 @@ class TestAutoModeProviderSelection:
             # Set up environment with restrictions
             os.environ["GEMINI_API_KEY"] = "test-key"
             os.environ["OPENAI_API_KEY"] = "test-key"
-            os.environ["OPENAI_ALLOWED_MODELS"] = "o4-mini"  # Only allow o4-mini
+            os.environ["OPENAI_ALLOWED_MODELS"] = "gpt-4.1"  # Only allow gpt-4.1
 
             # Clear restriction service to pick up new restrictions
             import utils.model_restrictions
@@ -226,12 +226,12 @@ class TestAutoModeProviderSelection:
             available_models = ModelProviderRegistry.get_available_models(respect_restrictions=True)
 
             # Should include allowed OpenAI model
-            assert "o4-mini" in available_models
-            assert available_models["o4-mini"] == ProviderType.OPENAI
+            assert "gpt-4.1" in available_models
+            assert available_models["gpt-4.1"] == ProviderType.OPENAI
 
             # Should NOT include restricted OpenAI models
-            assert "o3" not in available_models
-            assert "o3-mini" not in available_models
+            assert "gpt-6-sol" not in available_models
+            assert "gpt-6-luna" not in available_models
 
             # Should include all Gemini models (no restrictions)
             assert "gemini-2.5-flash" in available_models
@@ -275,7 +275,7 @@ class TestAutoModeProviderSelection:
             assert gemini_provider.get_provider_type() == ProviderType.GOOGLE
 
             # OpenAI models
-            openai_provider = ModelProviderRegistry.get_provider_for_model("o3")
+            openai_provider = ModelProviderRegistry.get_provider_for_model("gpt-6-sol")
             assert openai_provider is not None
             assert openai_provider.get_provider_type() == ProviderType.OPENAI
 
@@ -323,10 +323,10 @@ class TestAutoModeProviderSelection:
             test_cases = [
                 ("flash", ProviderType.GOOGLE, "gemini-3.8-flash"),
                 ("pro", ProviderType.GOOGLE, "gemini-3.1-pro-preview"),
-                ("mini", ProviderType.OPENAI, "gpt-5-mini"),  # "mini" now resolves to gpt-5-mini
-                ("o3mini", ProviderType.OPENAI, "o3-mini"),
+                ("luna", ProviderType.OPENAI, "gpt-6-luna"),
+                ("gpt4.1", ProviderType.OPENAI, "gpt-4.1"),
                 ("grok", ProviderType.XAI, "grok-4.7"),
-                ("grokbuild", ProviderType.XAI, "grok-build-0.1"),
+                ("grok4.20-fast", ProviderType.XAI, "grok-4.20-0309-non-reasoning"),
             ]
 
             for alias, expected_provider_type, expected_resolved_name in test_cases:

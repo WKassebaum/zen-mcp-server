@@ -88,8 +88,8 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
   "prompt": "Should we migrate from REST to GraphQL?",
   "models": [
     {"model": "gemini-2.5-pro", "stance": "for"},
-    {"model": "o3", "stance": "against"},
-    {"model": "gpt-5", "stance": "neutral"}
+    {"model": "gpt-6.3-astra", "stance": "against"},
+    {"model": "gpt-6.2-sol", "stance": "neutral"}
   ]
 }
 ```
@@ -127,7 +127,7 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
   "total_steps": 2,
   "relevant_files": ["/path/to/auth.py", "/path/to/session.py"],
   "review_type": "security",
-  "model": "o3"
+  "model": "gpt-6.3-astra"
 }
 ```
 
@@ -196,8 +196,8 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
 
 **Deep Analysis & Complex Reasoning:**
 - `gemini-2.5-pro` - Gemini's most capable (1M token context)
-- `gpt-5-pro` - OpenAI's reasoning model (400K context)
-- `o3` - Strong logical reasoning
+- `gpt-6.3-astra` - OpenAI's flagship reasoning model (1.05M context)
+- `gpt-6.2-sol` - Strong logical reasoning at a lower price
 
 **Automatic Selection:**
 - `auto` - Let Zen choose optimal model (default)
@@ -207,9 +207,9 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
 | Task Type | Recommended Model | Why |
 |-----------|------------------|-----|
 | Quick validation | `flash` | Speed optimized |
-| Code review | `gemini-2.5-pro` or `o3` | Deep analysis |
-| Debugging | `gemini-2.5-pro` or `gpt-5-pro` | Extended context |
-| Security audit | `o3` or `gpt-5-pro` | Precision reasoning |
+| Code review | `gemini-2.5-pro` or `gpt-6.3-astra` | Deep analysis |
+| Debugging | `gemini-2.5-pro` or `gpt-6.3-astra` | Extended context |
+| Security audit | `gpt-6.3-astra` or `gpt-5.5-pro` | Precision reasoning |
 | Architecture planning | `gemini-2.5-pro` | Large context window |
 | Consensus decisions | Multiple models | Diverse perspectives |
 
@@ -298,7 +298,7 @@ When context resets mid-task:
 
 ### Model Usage
 1. **Start with Fast Models** - Use `flash` for initial exploration
-2. **Escalate When Needed** - Switch to `pro` or `o3` for complex analysis
+2. **Escalate When Needed** - Switch to `pro` or `gpt-6.3-astra` for complex analysis
 3. **Multi-Model for Critical Decisions** - Use `consensus` for important choices
 4. **Check Available Models** - Use `listmodels` to see configured providers
 
@@ -387,7 +387,7 @@ Solution: Sessions expire after 3-6 hours. Start new workflow.
 
 ### Model Not Available
 ```
-Error: "Model 'o3' not configured"
+Error: "Model 'gpt-6.3-astra' not configured"
 Solution: Check available models with mcp__zen__listmodels
 Use --model auto to let Zen choose
 ```
@@ -418,7 +418,7 @@ mcp__zen__chat with prompt="question" model="flash"
 
 **Multi-Model Consensus:**
 ```
-mcp__zen__consensus with prompt="decision?" models=[{"model":"gemini-pro"},{"model":"o3"}]
+mcp__zen__consensus with prompt="decision?" models=[{"model":"gemini-pro"},{"model":"gpt-6.3-astra"}]
 ```
 
 **Start Debug Investigation:**
@@ -433,7 +433,7 @@ mcp__zen__debug with continuation_id="xxx" step="findings from investigation" st
 
 **Code Review:**
 ```
-mcp__zen__codereview with step="review strategy" relevant_files=["/path/to/files"] step_number=1 model="o3"
+mcp__zen__codereview with step="review strategy" relevant_files=["/path/to/files"] step_number=1 model="gpt-6.3-astra"
 ```
 
 **CLI Bridge:**

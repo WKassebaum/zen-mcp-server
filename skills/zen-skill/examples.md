@@ -96,8 +96,8 @@ Evaluate technical feasibility, team readiness, and ROI.""",
     findings="Starting consensus workflow for microservices migration decision",
     models=[
         {"model": "gemini-2.5-pro", "stance": "neutral"},
-        {"model": "gpt-5", "stance": "for"},
-        {"model": "o3", "stance": "against"}
+        {"model": "gpt-6.2-sol", "stance": "for"},
+        {"model": "gpt-6.3-astra", "stance": "against"}
     ],
     relevant_files=[
         "/Users/wrk/projects/api/architecture.md",
@@ -118,7 +118,7 @@ Context:
 - Budget: 2 engineers can dedicate 3mo to migration
 
 Evaluate technical feasibility, team readiness, and ROI." \
-  --models gemini-2.5-pro,gpt-5,o3 \
+  --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra \
   -f architecture.md -f deployment.yaml
 ```
 
@@ -268,7 +268,7 @@ Starting with password and token handling.""",
     total_steps=2,
     next_step_required=True,
     findings="Beginning systematic security review of authentication module",
-    model="o3",
+    model="gpt-6.3-astra",
     relevant_files=[
         "/Users/wrk/projects/api/src/auth/password.py",
         "/Users/wrk/projects/api/src/auth/tokens.py",
@@ -284,7 +284,7 @@ Starting with password and token handling.""",
 **Why This Works:**
 - ✅ Specific review type (security)
 - ✅ Clear focus areas documented
-- ✅ Uses o3 model for precision security analysis
+- ✅ Uses gpt-6.3-astra model for precision security analysis
 - ✅ Includes all relevant authentication files
 - ✅ Multi-step workflow for thorough coverage
 
@@ -414,7 +414,7 @@ Database: PostgreSQL with test fixtures""",
     total_steps=2,
     next_step_required=True,
     findings="Identifying test scenarios for payment processing with focus on edge cases and security",
-    model="gpt-5",
+    model="gpt-6.2-sol",
     relevant_files=[
         "/Users/wrk/projects/api/src/payments/processor.py",
         "/Users/wrk/projects/api/src/payments/models.py"
@@ -427,7 +427,7 @@ Database: PostgreSQL with test fixtures""",
 - ✅ Framework and database context provided
 - ✅ Includes security and edge case requirements
 - ✅ Focus on real-world failure modes
-- ✅ Uses gpt-5 for code generation capability
+- ✅ Uses gpt-6.2-sol for code generation capability
 
 ## Example 9: Pre-Commit Validation
 
@@ -448,7 +448,7 @@ Validate: breaking changes, test coverage, security implications""",
     total_steps=3,
     next_step_required=True,
     findings="Reviewing authentication refactoring for breaking changes and security impact",
-    model="o3",
+    model="gpt-6.3-astra",
     path="/Users/wrk/projects/api",
     confidence="exploring",
     include_staged=True,
@@ -460,7 +460,7 @@ Validate: breaking changes, test coverage, security implications""",
 - ✅ Clear description of changes
 - ✅ Specifies validation criteria
 - ✅ Includes both staged and unstaged changes
-- ✅ Uses o3 for precision analysis
+- ✅ Uses gpt-6.3-astra for precision analysis
 - ✅ Multi-step workflow for thorough validation
 
 ## Example 10: Security Audit
@@ -486,7 +486,7 @@ Application: FastAPI REST API with PostgreSQL""",
     total_steps=2,
     next_step_required=True,
     findings="Starting OWASP Top 10 security audit",
-    model="o3",
+    model="gpt-6.3-astra",
     relevant_files=[
         "/Users/wrk/projects/api/src/",
         "/Users/wrk/projects/api/middleware/",
@@ -503,7 +503,7 @@ Application: FastAPI REST API with PostgreSQL""",
 - ✅ Specific focus areas (OWASP Top 10)
 - ✅ Application context provided
 - ✅ Appropriate threat level set
-- ✅ Uses o3 for security precision
+- ✅ Uses gpt-6.3-astra for security precision
 
 ## Common Anti-Patterns to Avoid
 
@@ -549,7 +549,7 @@ mcp__zen__secaudit(
 ```python
 # Using precision model for security analysis
 mcp__zen__secaudit(
-    model="o3",  # Precision model for security work
+    model="gpt-6.3-astra",  # Precision model for security work
     # ... rest of parameters
 )
 ```
@@ -691,8 +691,8 @@ mcp__zen__consensus(
     step="Evaluate migration from PostgreSQL to MongoDB",
     models=[
         {"model": "gemini-2.5-pro", "stance": "neutral"},
-        {"model": "gpt-5", "stance": "for"},
-        {"model": "o3", "stance": "against"}
+        {"model": "gpt-6.2-sol", "stance": "for"},
+        {"model": "gpt-6.3-astra", "stance": "against"}
     ]
 )
 ```
@@ -723,7 +723,7 @@ mcp__zen__consensus(
 - Code generation tasks
 - When speed > depth
 
-**Deep Models (gemini-2.5-pro, gpt-5, o3):**
+**Deep Models (gemini-2.5-pro, gpt-6.2-sol, gpt-6.3-astra):**
 - Architecture decisions
 - Security analysis
 - Complex debugging

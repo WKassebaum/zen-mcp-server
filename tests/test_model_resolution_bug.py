@@ -102,19 +102,25 @@ class TestModelResolutionBug:
             assert result["status"] == "success"
 
     def test_bug_reproduction_with_malformed_model_name(self):
-        """Test what happens when 'gemini-2.5-pro' (malformed) is passed to OpenRouter."""
+        """Test what happens when a native Gemini name without the 'google/' prefix is passed to OpenRouter.
+
+        The bug was reported with 'gemini-2.5-pro'; google/gemini-2.5-pro left OpenRouter's catalog on 2026-12-11,
+        so the same shape is checked with the current Gemini Pro.
+        """
         provider = OpenRouterProvider("test_key")
 
-        # This should NOT resolve because 'gemini-2.5-pro' is not in the OpenRouter registry
-        resolved = provider._resolve_model_name("gemini-2.5-pro")
+        # This should NOT resolve because 'gemini-3.1-pro-preview' is not in the OpenRouter registry
+        resolved = provider._resolve_model_name("gemini-3.1-pro-preview")
 
-        # The bug: this returns "gemini-2.5-pro" as-is instead of resolving to proper name
+        # The bug: this returns the name as-is instead of resolving to proper name
         # This is what causes the OpenRouter API to fail
-        assert resolved == "gemini-2.5-pro", f"Expected fallback to 'gemini-2.5-pro', got '{resolved}'"
+        assert resolved == "gemini-3.1-pro-preview", f"Expected fallback to 'gemini-3.1-pro-preview', got '{resolved}'"
 
         # Verify the registry doesn't have this malformed name
-        config = provider._registry.resolve("gemini-2.5-pro")
-        assert config is None, "Registry should not contain 'gemini-2.5-pro' - only 'google/gemini-2.5-pro'"
+        config = provider._registry.resolve("gemini-3.1-pro-preview")
+        assert (
+            config is None
+        ), "Registry should not contain 'gemini-3.1-pro-preview' - only 'google/gemini-3.1-pro-preview'"
 
 
 if __name__ == "__main__":

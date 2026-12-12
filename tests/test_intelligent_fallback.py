@@ -137,7 +137,7 @@ class TestIntelligentFallback:
                 initial_context={},
             )
 
-            # This should use o4-mini for token calculations since OpenAI is available
+            # This should use OpenAI's balanced pick for token calculations since OpenAI is available
             with patch("utils.model_context.ModelContext") as mock_context_class:
                 mock_context_instance = Mock()
                 mock_context_class.return_value = mock_context_instance

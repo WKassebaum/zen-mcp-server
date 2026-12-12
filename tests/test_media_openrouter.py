@@ -535,17 +535,26 @@ def test_no_grok_model_takes_media_through_openrouter():
     assert grok and not any(grok.values())
 
 
+# Rates measured on a native model that has since left its catalog while OpenRouter still serves the same model.
+# openai/gpt-5: measured on native gpt-5 on 2026-10-03; OpenAI retired the native model in 2026-12.
+RETIRED_NATIVE_TWIN_RATES = {
+    "openai/gpt-5": {"pdf_tokens_per_page": 1500},
+}
+
+
 def test_openrouter_media_rates_mirror_the_native_catalogs():
     native = {
         prefix + entry["model_name"]: entry
         for prefix, filename in NATIVE_TWINS.items()
         for entry in _catalog(filename)["models"]
     }
+    assert not set(RETIRED_NATIVE_TWIN_RATES) & set(native), "a native twin is back: compare against it instead"
+    expected = {**native, **RETIRED_NATIVE_TWIN_RATES}
     mismatches = [
-        (entry["model_name"], field, entry.get(field), (native.get(entry["model_name"]) or {}).get(field))
+        (entry["model_name"], field, entry.get(field), (expected.get(entry["model_name"]) or {}).get(field))
         for entry in _catalog("openrouter_models.json")["models"]
         for field in RATE_FIELDS
-        if entry.get(field) != (native.get(entry["model_name"]) or {}).get(field)
+        if entry.get(field) != (expected.get(entry["model_name"]) or {}).get(field)
     ]
     assert mismatches == []
 
@@ -559,10 +568,10 @@ def test_mirrored_rates_reach_the_capabilities():
         return SimpleNamespace(capabilities=provider.get_capabilities(model), provider=provider)
 
     assert pdf_tokens_per_page(context("openai/gpt-5.5")) == 2_500
-    assert pdf_tokens_per_page(context("openai/o3")) == 1_500
+    assert pdf_tokens_per_page(context("openai/gpt-5")) == 1_500
     assert pdf_tokens_per_page(context("openai/gpt-6-sol")) == 4_000  # unmeasured here: the provider's rate
     assert video_tokens_per_second(context("google/gemini-3.8-flash")) == 160
-    assert video_tokens_per_second(context("google/gemini-2.5-pro")) == 400  # Gemini 2.5 keeps the global rate
+    assert video_tokens_per_second(context("moonshotai/kimi-k3")) == 400  # unmeasured here: the global rate
 
 
 def test_readme_describes_the_media_fields_like_the_native_catalogs():

@@ -17,12 +17,12 @@ from tools.chat import ChatTool
 
 CASSETTE_DIR = Path(__file__).parent / "openai_cassettes"
 CASSETTE_DIR.mkdir(exist_ok=True)
-OPENAI_CASSETTE_PATH = CASSETTE_DIR / "chat_cross_step2_gpt5_reminder.json"
+OPENAI_CASSETTE_PATH = CASSETTE_DIR / "chat_cross_step2_gpt6_luna_reminder.json"
 
 GEMINI_CASSETTE_DIR = Path(__file__).parent / "gemini_cassettes"
 GEMINI_CASSETTE_DIR.mkdir(exist_ok=True)
-GEMINI_REPLAY_ID = "chat_cross/step1_gemini25_flash_number/mldev"
-GEMINI_REPLAY_PATH = GEMINI_CASSETTE_DIR / "chat_cross" / "step1_gemini25_flash_number" / "mldev.json"
+GEMINI_REPLAY_ID = "chat_cross/step1_gemini38_flash_number/mldev"
+GEMINI_REPLAY_PATH = GEMINI_CASSETTE_DIR / "chat_cross" / "step1_gemini38_flash_number" / "mldev.json"
 
 FIXED_THREAD_ID = uuid.UUID("dbadc23e-c0f4-4853-982f-6c5bc722b5de")
 
@@ -86,8 +86,8 @@ async def test_chat_cross_model_continuation(monkeypatch, tmp_path):
     # Step 1 – Gemini picks a number
     with monkeypatch.context() as m:
         m.setenv("DEFAULT_MODEL", env_updates["DEFAULT_MODEL"])
-        m.setenv("GOOGLE_ALLOWED_MODELS", "gemini-2.5-flash")
-        m.setenv("OPENAI_ALLOWED_MODELS", "gpt-5")
+        m.setenv("GOOGLE_ALLOWED_MODELS", "gemini-3.8-flash")
+        m.setenv("OPENAI_ALLOWED_MODELS", "gpt-6-luna")
         if recording_mode:
             m.setenv("OPENAI_API_KEY", env_updates["OPENAI_API_KEY"])
             m.setenv("GEMINI_API_KEY", env_updates["GEMINI_API_KEY"])
@@ -119,7 +119,7 @@ async def test_chat_cross_model_continuation(monkeypatch, tmp_path):
 
         step1_args = {
             "prompt": "Pick a number between 1 and 10 and respond with JUST that number.",
-            "model": "gemini-2.5-flash",
+            "model": "gemini-3.8-flash",
             "temperature": 0.2,
             "working_directory_absolute_path": working_directory,
         }
@@ -140,7 +140,7 @@ async def test_chat_cross_model_continuation(monkeypatch, tmp_path):
         assert 1 <= int(chosen_number) <= 10
 
         # Ensure replay is flushed for Gemini recordings
-        gemini_provider = ModelProviderRegistry.get_provider_for_model("gemini-2.5-flash")
+        gemini_provider = ModelProviderRegistry.get_provider_for_model("gemini-3.8-flash")
         if gemini_provider is not None:
             try:
                 client = gemini_provider.client
@@ -152,7 +152,7 @@ async def test_chat_cross_model_continuation(monkeypatch, tmp_path):
 
     assert GEMINI_REPLAY_PATH.exists()
 
-    # Step 2 – gpt-5 recalls the number via continuation
+    # Step 2 – gpt-6-luna recalls the number via continuation
     with monkeypatch.context() as m:
         if recording_mode:
             m.setenv("OPENAI_API_KEY", env_updates["OPENAI_API_KEY"])
@@ -164,8 +164,8 @@ async def test_chat_cross_model_continuation(monkeypatch, tmp_path):
             m.setenv("GOOGLE_GENAI_CLIENT_MODE", "replay")
 
         m.setenv("DEFAULT_MODEL", env_updates["DEFAULT_MODEL"])
-        m.setenv("GOOGLE_ALLOWED_MODELS", "gemini-2.5-flash")
-        m.setenv("OPENAI_ALLOWED_MODELS", "gpt-5")
+        m.setenv("GOOGLE_ALLOWED_MODELS", "gemini-3.8-flash")
+        m.setenv("OPENAI_ALLOWED_MODELS", "gpt-6-luna")
         m.setenv("GOOGLE_GENAI_REPLAYS_DIRECTORY", str(GEMINI_CASSETTE_DIR))
         m.setenv("GOOGLE_GENAI_REPLAY_ID", GEMINI_REPLAY_ID)
         for key in keys_to_clear:
@@ -183,7 +183,7 @@ async def test_chat_cross_model_continuation(monkeypatch, tmp_path):
         chat_tool = ChatTool()
         step2_args = {
             "prompt": "Remind me, what number did you pick, respond with JUST that number.",
-            "model": "gpt-5",
+            "model": "gpt-6-luna",
             "continuation_id": continuation_id,
             "temperature": 0.2,
             "working_directory_absolute_path": working_directory,

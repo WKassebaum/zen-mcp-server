@@ -56,7 +56,7 @@ CONSENSUS_WORKFLOW_FIELD_DESCRIPTIONS = {
         "(also the default when models is empty); 'fast', 'balanced' and 'auto' each pick one model. "
         "At least two models once 'frontier' is expanded. "
         "Each entry may include model, stance (for/against/neutral), and stance_prompt. "
-        "Each (model, stance) pair must be unique, e.g. [{'model':'gpt5','stance':'for'}, {'model':'pro','stance':'against'}]."
+        "Each (model, stance) pair must be unique, e.g. [{'model':'gpt6','stance':'for'}, {'model':'pro','stance':'against'}]."
     ),
     "current_model_index": "0-based index of the next model to consult (managed internally).",
     "model_responses": "Internal log of responses gathered so far.",

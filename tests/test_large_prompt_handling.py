@@ -206,7 +206,7 @@ class TestLargePromptHandling:
         try:
             # Set up environment for real provider resolution
             os.environ["OPENAI_API_KEY"] = "sk-test-key-large-focus-test-not-real"
-            os.environ["DEFAULT_MODEL"] = "o3-mini"
+            os.environ["DEFAULT_MODEL"] = "gpt-5.5"
 
             # Clear other provider keys to isolate to OpenAI
             for key in ["GEMINI_API_KEY", "XAI_API_KEY", "OPENROUTER_API_KEY"]:
@@ -232,7 +232,7 @@ class TestLargePromptHandling:
                     "files_checked": ["/some/file.py"],
                     "focus_on": large_prompt,
                     "prompt": "Test code review for validation purposes",
-                    "model": "o3-mini",
+                    "model": "gpt-5.5",
                 }
 
                 try:

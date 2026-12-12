@@ -157,10 +157,10 @@ class TestModelEnumeration:
         "model_name,should_exist",
         [
             ("flash", False),  # Gemini - not available without API key
-            ("o3", False),  # OpenAI - not available without API key
+            ("gpt-6-sol", False),  # OpenAI - not available without API key
             ("grok", False),  # X.AI - not available without API key
             ("gemini-2.5-flash", False),  # Full Gemini name - not available without API key
-            ("o4-mini", False),  # OpenAI variant - not available without API key
+            ("gpt-6-luna", False),  # OpenAI variant - not available without API key
             ("grok-4.1-fast", False),  # X.AI variant - not available without API key
         ],
     )

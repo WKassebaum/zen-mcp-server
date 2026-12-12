@@ -41,7 +41,7 @@ Use zen chat to validate: "Is Redis appropriate for our session storage?"
 
 **Multi-Model Consensus:**
 ```
-Use zen consensus with gemini-pro and o3 to decide: REST vs GraphQL migration
+Use zen consensus with gemini-pro and gpt-6.3-astra to decide: REST vs GraphQL migration
 ```
 
 **Systematic Debugging:**
@@ -59,7 +59,7 @@ Use zen codereview for security audit of auth module
 
 - `flash` - Fast responses (default)
 - `gemini-2.5-pro` - Deep analysis
-- `o3` - Strong reasoning
+- `gpt-6.3-astra` - Strong reasoning
 - `auto` - Let Zen choose
 
 ### Workflow Protocol
@@ -107,7 +107,7 @@ mcp__zen__debug: continuation_id="xxx" step="Investigation results" step_number=
 
 **Get consensus:**
 ```
-mcp__zen__consensus: prompt="Decision?" models=[{"model":"gemini-pro"},{"model":"o3"}]
+mcp__zen__consensus: prompt="Decision?" models=[{"model":"gemini-pro"},{"model":"gpt-6.3-astra"}]
 ```
 
 **Quick validation:**

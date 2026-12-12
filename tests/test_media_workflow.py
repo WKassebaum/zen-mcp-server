@@ -69,7 +69,7 @@ async def test_expert_analysis_receives_media(gemini_encodes_media):
 async def test_workflow_rejects_incapable_model_before_expert_call():
     with patch("providers.registry.ModelProviderRegistry.find_media_capable_models", return_value=["gemini-3.8-flash"]):
         with pytest.raises(ToolExecutionError, match="cannot take video"):
-            await AnalyzeTool().execute(_args("o3", ModelContext("o3")))
+            await AnalyzeTool().execute(_args("gpt-5.1", ModelContext("gpt-5.1")))
 
 
 @pytest.mark.asyncio
@@ -77,7 +77,9 @@ async def test_intermediate_step_rejects_incapable_model():
     # Step 1 of 3 embeds no files and calls no model, but must still refuse media the model cannot read.
     with patch.object(OpenAIModelProvider, "generate_content") as generate:
         with pytest.raises(ToolExecutionError, match="cannot take video"):
-            await AnalyzeTool().execute(_args("o3", ModelContext("o3"), next_step_required=True, total_steps=3))
+            await AnalyzeTool().execute(
+                _args("gpt-5.1", ModelContext("gpt-5.1"), next_step_required=True, total_steps=3)
+            )
     generate.assert_not_called()
 
 
@@ -166,7 +168,7 @@ def test_auto_mode_routing_sees_a_bare_string_path():
 
 @pytest.mark.asyncio
 async def test_bare_string_relevant_files_reaches_media_validation():
-    arguments = _args("o3", ModelContext("o3"))
+    arguments = _args("gpt-5.1", ModelContext("gpt-5.1"))
     arguments["relevant_files"] = MP4  # a bare string, not a list
     with patch.object(OpenAIModelProvider, "generate_content") as generate:
         with pytest.raises(ToolExecutionError, match="cannot take video"):
@@ -209,7 +211,7 @@ async def test_debug_expert_call_attaches_and_announces_media_once(tmp_path, gem
 async def test_debug_rejects_incapable_model_before_any_call():
     with patch.object(OpenAIModelProvider, "generate_content") as generate:
         with pytest.raises(ToolExecutionError, match="cannot take video"):
-            await DebugIssueTool().execute(_args("o3", ModelContext("o3")))
+            await DebugIssueTool().execute(_args("gpt-5.1", ModelContext("gpt-5.1")))
     generate.assert_not_called()
 
 
@@ -237,7 +239,7 @@ async def test_expert_call_without_media_passes_none(tmp_path):
 @pytest.mark.asyncio
 async def test_request_that_calls_no_model_is_not_refused():
     # use_assistant_model=False: no expert call, so nothing is sent and there is nothing to refuse
-    arguments = _args("o3", ModelContext("o3"))
+    arguments = _args("gpt-5.1", ModelContext("gpt-5.1"))
     arguments["use_assistant_model"] = False
     with patch.object(OpenAIModelProvider, "generate_content") as generate:
         result = await AnalyzeTool().execute(arguments)
@@ -256,10 +258,10 @@ async def test_new_workflow_does_not_inherit_a_previous_runs_media(gemini_encode
     source = tmp_path / "module.py"
     source.write_text("def answer():\n    return 42\n")
     reply = ModelResponse(
-        content='{"status": "analysis_complete"}', usage={}, model_name="o3", provider=ProviderType.OPENAI
+        content='{"status": "analysis_complete"}', usage={}, model_name="gpt-5.1", provider=ProviderType.OPENAI
     )
     with patch.object(OpenAIModelProvider, "generate_content", return_value=reply) as generate:
-        await tool.execute(_args("o3", ModelContext("o3"), relevant_files=(str(source),)))
+        await tool.execute(_args("gpt-5.1", ModelContext("gpt-5.1"), relevant_files=(str(source),)))
     assert not generate.call_args.kwargs.get("media")
     assert _announced(generate.call_args.kwargs["prompt"]) == []
     assert tool.consolidated_findings.relevant_files == {str(source)}

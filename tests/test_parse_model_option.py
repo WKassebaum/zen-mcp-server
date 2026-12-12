@@ -32,8 +32,8 @@ class TestParseModelOption:
 
     def test_consensus_stance_parsed_as_option(self):
         """Test that consensus stances are parsed as options."""
-        model, option = parse_model_option("o3:for")
-        assert model == "o3"
+        model, option = parse_model_option("gpt-6-luna:for")
+        assert model == "gpt-6-luna"
         assert option == "for"
 
         model, option = parse_model_option("gemini-2.5-pro:against")

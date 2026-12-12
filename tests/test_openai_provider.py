@@ -43,16 +43,18 @@ class TestOpenAIProvider:
         provider = OpenAIModelProvider("test-key")
 
         # Test valid models
-        assert provider.validate_model_name("o3") is True
-        assert provider.validate_model_name("o3-mini") is True
+        assert provider.validate_model_name("gpt-6.3-astra") is True
+        assert provider.validate_model_name("gpt-6-luna") is True
         assert provider.validate_model_name("gpt-6-sol") is True
         # o3-pro was pruned 2026-09-26: the OpenAI API no longer serves it
         assert provider.validate_model_name("o3-pro") is False
-        assert provider.validate_model_name("o4-mini") is True
-        assert provider.validate_model_name("o4-mini") is True
-        assert provider.validate_model_name("gpt-5") is True
-        assert provider.validate_model_name("gpt-5-mini") is True
+        assert provider.validate_model_name("gpt-6.1-terra") is True
+        assert provider.validate_model_name("gpt-4.1") is True
+        assert provider.validate_model_name("gpt-5.1") is True
         assert provider.validate_model_name("gpt-5.2") is True
+        # Pruned 2026-12-11: every call 404s upstream ("has been deprecated" / "model_not_found")
+        for pruned in ("gpt-5", "gpt-5-mini", "gpt-5-nano", "o3", "o3-mini", "o4-mini"):
+            assert provider.validate_model_name(pruned) is False, pruned
         # The native Codex models were shut down 2026-07-23 (model_not_found) and pruned
         # from the native catalog; OpenRouter still serves openai/gpt-5.1-codex(-mini).
         assert provider.validate_model_name("gpt-5.1-codex") is False
@@ -60,18 +62,21 @@ class TestOpenAIProvider:
         assert provider.validate_model_name("gpt-5-codex") is False
 
         # Test valid aliases
-        assert provider.validate_model_name("mini") is True
-        assert provider.validate_model_name("o3mini") is True
-        assert provider.validate_model_name("o4mini") is True
-        assert provider.validate_model_name("o4mini") is True
-        assert provider.validate_model_name("gpt5") is True
-        assert provider.validate_model_name("gpt5-mini") is True
-        assert provider.validate_model_name("gpt5mini") is True
+        assert provider.validate_model_name("luna") is True
+        assert provider.validate_model_name("terra") is True
+        assert provider.validate_model_name("sol") is True
+        assert provider.validate_model_name("gpt4.1") is True
+        assert provider.validate_model_name("gpt6") is True
+        assert provider.validate_model_name("gpt6-luna") is True
+        assert provider.validate_model_name("gpt6.1-terra") is True
         assert provider.validate_model_name("gpt5.2") is True
         assert provider.validate_model_name("gpt5.1") is True
         assert provider.validate_model_name("codex") is True  # now served by gpt-5.6-sol
         assert provider.validate_model_name("gpt5.1-codex") is False
         assert provider.validate_model_name("codex-mini") is False
+        # The pruned models' aliases went with them; none was moved onto another model
+        for pruned_alias in ("mini", "nano", "o3mini", "o4mini", "gpt5", "gpt5-mini", "gpt5mini", "gpt5nano"):
+            assert provider.validate_model_name(pruned_alias) is False, pruned_alias
 
         # Test invalid model
         assert provider.validate_model_name("invalid-model") is False
@@ -83,86 +88,37 @@ class TestOpenAIProvider:
         provider = OpenAIModelProvider("test-key")
 
         # Test shorthand resolution
-        assert provider._resolve_model_name("mini") == "gpt-5-mini"  # "mini" now resolves to gpt-5-mini
-        assert provider._resolve_model_name("o3mini") == "o3-mini"
-        assert provider._resolve_model_name("o4mini") == "o4-mini"
-        assert provider._resolve_model_name("o4mini") == "o4-mini"
-        assert provider._resolve_model_name("gpt5") == "gpt-5"
-        assert provider._resolve_model_name("gpt5-mini") == "gpt-5-mini"
-        assert provider._resolve_model_name("gpt5mini") == "gpt-5-mini"
+        assert provider._resolve_model_name("luna") == "gpt-6-luna"
+        assert provider._resolve_model_name("terra") == "gpt-6.1-terra"
+        assert provider._resolve_model_name("sol") == "gpt-6.2-sol"
+        assert provider._resolve_model_name("gpt4.1") == "gpt-4.1"
+        assert provider._resolve_model_name("gpt6") == "gpt-6.3-astra"
+        assert provider._resolve_model_name("gpt6-luna") == "gpt-6-luna"
+        assert provider._resolve_model_name("gpt6.1-terra") == "gpt-6.1-terra"
         assert provider._resolve_model_name("gpt5.2") == "gpt-5.2"
         assert provider._resolve_model_name("gpt5.1") == "gpt-5.1"
         assert provider._resolve_model_name("codex") == "gpt-5.6-sol"
 
         # Test full name passthrough
-        assert provider._resolve_model_name("o3") == "o3"
-        assert provider._resolve_model_name("o3-mini") == "o3-mini"
+        assert provider._resolve_model_name("gpt-6.3-astra") == "gpt-6.3-astra"
+        assert provider._resolve_model_name("gpt-6-luna") == "gpt-6-luna"
         assert provider._resolve_model_name("gpt-5.5-pro") == "gpt-5.5-pro"
-        assert provider._resolve_model_name("o4-mini") == "o4-mini"
-        assert provider._resolve_model_name("o4-mini") == "o4-mini"
-        assert provider._resolve_model_name("gpt-5") == "gpt-5"
-        assert provider._resolve_model_name("gpt-5-mini") == "gpt-5-mini"
+        assert provider._resolve_model_name("gpt-6.1-terra") == "gpt-6.1-terra"
+        assert provider._resolve_model_name("gpt-4.1") == "gpt-4.1"
+        assert provider._resolve_model_name("gpt-6.2-sol") == "gpt-6.2-sol"
+        assert provider._resolve_model_name("gpt-5.6-luna") == "gpt-5.6-luna"
         assert provider._resolve_model_name("gpt-5.2") == "gpt-5.2"
         assert provider._resolve_model_name("gpt-5.1") == "gpt-5.1"
-
-    def test_get_capabilities_o3(self):
-        """Test getting model capabilities for O3."""
-        provider = OpenAIModelProvider("test-key")
-
-        capabilities = provider.get_capabilities("o3")
-        assert capabilities.model_name == "o3"  # Should NOT be resolved in capabilities
-        assert capabilities.friendly_name == "OpenAI (O3)"
-        assert capabilities.context_window == 200_000
-        assert capabilities.provider == ProviderType.OPENAI
-        assert not capabilities.supports_extended_thinking
-        assert capabilities.supports_system_prompts is True
-        assert capabilities.supports_streaming is True
-        assert capabilities.supports_function_calling is True
-
-        # Test temperature constraint (O3 has fixed temperature)
-        assert capabilities.temperature_constraint.value == 1.0
 
     def test_get_capabilities_with_alias(self):
         """Test getting model capabilities with alias resolves correctly."""
         provider = OpenAIModelProvider("test-key")
 
-        capabilities = provider.get_capabilities("mini")
-        assert capabilities.model_name == "gpt-5-mini"  # "mini" now resolves to gpt-5-mini
-        assert capabilities.friendly_name == "OpenAI (GPT-5-mini)"
-        assert capabilities.context_window == 400_000
+        capabilities = provider.get_capabilities("luna")
+        assert capabilities.model_name == "gpt-6-luna"
+        assert capabilities.friendly_name == "OpenAI (GPT-6 Luna)"
+        assert capabilities.context_window == 1_050_000
         assert capabilities.provider == ProviderType.OPENAI
-
-    def test_get_capabilities_gpt5(self):
-        """Test getting model capabilities for GPT-5."""
-        provider = OpenAIModelProvider("test-key")
-
-        capabilities = provider.get_capabilities("gpt-5")
-        assert capabilities.model_name == "gpt-5"
-        assert capabilities.friendly_name == "OpenAI (GPT-5)"
-        assert capabilities.context_window == 400_000
-        assert capabilities.max_output_tokens == 128_000
-        assert capabilities.provider == ProviderType.OPENAI
-        assert capabilities.supports_extended_thinking is True
-        assert capabilities.supports_system_prompts is True
-        assert capabilities.supports_streaming is False
-        assert capabilities.supports_function_calling is True
-        assert capabilities.supports_temperature is True
-
-    def test_get_capabilities_gpt5_mini(self):
-        """Test getting model capabilities for GPT-5-mini."""
-        provider = OpenAIModelProvider("test-key")
-
-        capabilities = provider.get_capabilities("gpt-5-mini")
-        assert capabilities.model_name == "gpt-5-mini"
-        assert capabilities.friendly_name == "OpenAI (GPT-5-mini)"
-        assert capabilities.context_window == 400_000
-        assert capabilities.max_output_tokens == 128_000
-        assert capabilities.provider == ProviderType.OPENAI
-        assert capabilities.supports_extended_thinking is True
-        assert capabilities.supports_system_prompts is True
-        assert capabilities.supports_streaming is False
-        assert capabilities.supports_function_calling is True
-        assert capabilities.supports_temperature is True
 
     def test_get_capabilities_gpt52(self):
         """Test GPT-5.2 capabilities reflect new metadata."""
@@ -187,17 +143,18 @@ class TestOpenAIProvider:
         shut_down = {"gpt-5-codex", "gpt-5.1-codex", "gpt-5.1-codex-mini"}
 
         assert shut_down.isdisjoint(provider.MODEL_CAPABILITIES)
-        # Codex IDs listed first: if any route list still named one, it would win over gpt-5
-        allowed = ["gpt-5.1-codex", "gpt-5-codex", "gpt-5.1-codex-mini", "gpt-5"]
+        # Codex IDs listed first: if any route list still named one, it would win over gpt-5.2
+        # (gpt-5.2 is on all three route lists, near the end of each)
+        allowed = ["gpt-5.1-codex", "gpt-5-codex", "gpt-5.1-codex-mini", "gpt-5.2"]
         for category in ToolModelCategory:
-            assert provider.get_preferred_model(category, allowed) == "gpt-5"
+            assert provider.get_preferred_model(category, allowed) == "gpt-5.2"
 
     @patch("providers.openai_compatible.OpenAI")
     def test_generate_content_resolves_alias_before_api_call(self, mock_openai_class):
         """Test that generate_content resolves aliases before making API calls.
 
         This is the CRITICAL test that was missing - verifying that aliases
-        like 'mini' get resolved to 'o4-mini' before being sent to OpenAI API.
+        like 'gpt4.1' get resolved to 'gpt-4.1' before being sent to OpenAI API.
         """
         # Set up mock OpenAI client
         mock_client = MagicMock()
@@ -234,7 +191,7 @@ class TestOpenAIProvider:
         # CRITICAL ASSERTION: The API should receive "gpt-4.1", not "gpt4.1"
         assert call_kwargs["model"] == "gpt-4.1", f"Expected 'gpt-4.1' but API received '{call_kwargs['model']}'"
 
-        # Verify other parameters (gpt-4.1 supports temperature unlike O3/O4 models)
+        # Verify other parameters (gpt-4.1 supports temperature unlike the fixed-temperature reasoning models)
         assert call_kwargs["temperature"] == 1.0
         assert len(call_kwargs["messages"]) == 1
         assert call_kwargs["messages"][0]["role"] == "user"
@@ -262,17 +219,17 @@ class TestOpenAIProvider:
 
         provider = OpenAIModelProvider("test-key")
 
-        # Test o3mini -> o3-mini
-        mock_response.model = "o3-mini"
-        provider.generate_content(prompt="Test", model_name="o3mini", temperature=1.0)
+        # Test gpt5.4 -> gpt-5.4 (a Chat Completions model)
+        mock_response.model = "gpt-5.4"
+        provider.generate_content(prompt="Test", model_name="gpt5.4", temperature=1.0)
         call_kwargs = mock_client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "o3-mini"
+        assert call_kwargs["model"] == "gpt-5.4"
 
-        # Test o4mini -> o4-mini
-        mock_response.model = "o4-mini"
-        provider.generate_content(prompt="Test", model_name="o4mini", temperature=1.0)
+        # Test gpt5.6-luna -> gpt-5.6-luna (a Chat Completions model)
+        mock_response.model = "gpt-5.6-luna"
+        provider.generate_content(prompt="Test", model_name="gpt5.6-luna", temperature=1.0)
         call_kwargs = mock_client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "o4-mini"
+        assert call_kwargs["model"] == "gpt-5.6-luna"
 
     @patch("providers.openai_compatible.OpenAI")
     def test_generate_content_no_alias_passthrough(self, mock_openai_class):
@@ -284,7 +241,7 @@ class TestOpenAIProvider:
         mock_response.choices = [MagicMock()]
         mock_response.choices[0].message.content = "Test response"
         mock_response.choices[0].finish_reason = "stop"
-        mock_response.model = "o3-mini"
+        mock_response.model = "gpt-5.5"
         mock_response.usage = MagicMock()
         mock_response.usage.prompt_tokens = 10
         mock_response.usage.completion_tokens = 5
@@ -293,31 +250,32 @@ class TestOpenAIProvider:
 
         provider = OpenAIModelProvider("test-key")
 
-        # Test full model name passes through unchanged (use o3-mini, a chat-completions model)
-        provider.generate_content(prompt="Test", model_name="o3-mini", temperature=1.0)
+        # Test full model name passes through unchanged (use gpt-5.5, a chat-completions model)
+        provider.generate_content(prompt="Test", model_name="gpt-5.5", temperature=1.0)
         call_kwargs = mock_client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "o3-mini"  # Should be unchanged
+        assert call_kwargs["model"] == "gpt-5.5"  # Should be unchanged
 
     def test_extended_thinking_capabilities(self):
         """Thinking-mode support should be reflected via ModelCapabilities."""
         provider = OpenAIModelProvider("test-key")
 
         supported_aliases = [
-            "gpt-5",
-            "gpt-5-mini",
-            "gpt-5-nano",
-            "gpt5",
-            "gpt5-mini",
-            "gpt5mini",
-            "gpt5-nano",
-            "gpt5nano",
-            "nano",
-            "mini",  # resolves to gpt-5-mini
+            "gpt-6-luna",
+            "gpt-6.1-terra",
+            "gpt-5.1",
+            "gpt6-luna",
+            "gpt6.1-terra",
+            "gpt5.1",
+            "gpt5.2",
+            "luna",  # resolves to gpt-6-luna
+            "terra",  # resolves to gpt-6.1-terra
+            "sol",  # resolves to gpt-6.2-sol
         ]
         for alias in supported_aliases:
             assert provider.get_capabilities(alias).supports_extended_thinking is True
 
-        unsupported_aliases = ["o3", "o3-mini", "o4-mini"]
+        # gpt-4.1 is the only native OpenAI model without extended thinking
+        unsupported_aliases = ["gpt-4.1", "gpt4.1"]
         for alias in unsupported_aliases:
             assert provider.get_capabilities(alias).supports_extended_thinking is False
 
@@ -371,7 +329,7 @@ class TestOpenAIProvider:
         mock_response.choices = [MagicMock()]
         mock_response.choices[0].message.content = "Test response"
         mock_response.choices[0].finish_reason = "stop"
-        mock_response.model = "o3-mini"
+        mock_response.model = "gpt-5.5"
         mock_response.id = "test-id"
         mock_response.created = 1234567890
         mock_response.usage = MagicMock()
@@ -382,12 +340,12 @@ class TestOpenAIProvider:
 
         provider = OpenAIModelProvider("test-key")
 
-        # Generate content with o3-mini (a chat-completions model)
-        result = provider.generate_content(prompt="Test prompt", model_name="o3-mini", temperature=1.0)
+        # Generate content with gpt-5.5 (a chat-completions model)
+        result = provider.generate_content(prompt="Test prompt", model_name="gpt-5.5", temperature=1.0)
 
         # Verify chat.completions.create was called
         mock_client.chat.completions.create.assert_called_once()
 
         # Verify the response
         assert result.content == "Test response"
-        assert result.model_name == "o3-mini"
+        assert result.model_name == "gpt-5.5"

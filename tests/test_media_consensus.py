@@ -15,7 +15,7 @@ from utils.media import MediaKind
 
 PDF = str(Path(__file__).parent / "fixtures" / "media" / "zebra.pdf")
 # OpenAI models read PDFs (live-probed 2026-10-03) but no OpenAI encoder takes video, so a video is what
-# makes o3 an incapable consensus model in the refusal tests below.
+# makes gpt-5.1 an incapable consensus model in the refusal tests below.
 VIDEO = str(Path(__file__).parent / "fixtures" / "media" / "otter.mp4")
 
 
@@ -40,9 +40,9 @@ async def test_consensus_preflight_names_incapable_models():
         patch.object(GeminiModelProvider, "generate_content") as generate,
     ):
         with pytest.raises(ToolExecutionError) as exc:
-            await ConsensusTool().execute(_step1(["gemini-3.8-flash", "o3"], media=VIDEO))
+            await ConsensusTool().execute(_step1(["gemini-3.8-flash", "gpt-5.1"], media=VIDEO))
     generate.assert_not_called()  # no model was consulted, not even the capable one
-    assert "o3" in str(exc.value)
+    assert "gpt-5.1" in str(exc.value)
     assert "gemini-3.8-flash cannot" not in str(exc.value)
 
 
@@ -62,11 +62,11 @@ async def test_consensus_sends_media_to_capable_model():
 async def test_consensus_preflight_refusal_is_a_readable_tool_error():
     with patch.object(OpenAIModelProvider, "generate_content") as generate:
         with pytest.raises(ToolExecutionError) as exc:
-            await ConsensusTool().execute(_step1(["o3", "gemini-3.8-flash"], media=VIDEO))  # Gemini takes video
+            await ConsensusTool().execute(_step1(["gpt-5.1", "gemini-3.8-flash"], media=VIDEO))  # Gemini takes video
     generate.assert_not_called()
     payload = json.loads(str(exc.value))
     assert payload["status"] == "error"
-    assert payload["content"].startswith("These consensus models cannot take the attached video input: o3.")
+    assert payload["content"].startswith("These consensus models cannot take the attached video input: gpt-5.1.")
 
 
 @pytest.mark.asyncio
@@ -75,9 +75,9 @@ async def test_consult_model_refuses_media_for_an_incapable_model():
     tool = ConsensusTool()
     tool._current_arguments = {}
     tool.initial_prompt = "Should we ship this spec?"
-    request = tool.get_workflow_request_model()(**_step1(["o3"], media=VIDEO))
+    request = tool.get_workflow_request_model()(**_step1(["gpt-5.1"], media=VIDEO))
     with patch.object(OpenAIModelProvider, "generate_content") as generate:
-        result = await tool._consult_model({"model": "o3", "stance": "neutral"}, request)
+        result = await tool._consult_model({"model": "gpt-5.1", "stance": "neutral"}, request)
     generate.assert_not_called()
     assert result["status"] == "error"
     assert "cannot take video input (otter.mp4)" in result["error"]
@@ -107,7 +107,7 @@ async def test_preflight_leaves_unavailable_models_to_their_usual_error_entry():
 
 @pytest.mark.asyncio
 async def test_consensus_sends_pdf_to_an_openai_model():
-    reply = ModelResponse(content="Ship it.", usage={}, model_name="o3", provider=ProviderType.OPENAI)
+    reply = ModelResponse(content="Ship it.", usage={}, model_name="gpt-5.1", provider=ProviderType.OPENAI)
     with patch.object(OpenAIModelProvider, "generate_content", return_value=reply) as generate:
-        await ConsensusTool().execute(_step1(["o3", "gpt-5.5"]))
+        await ConsensusTool().execute(_step1(["gpt-5.1", "gpt-5.5"]))
     assert [m.name for m in generate.call_args.kwargs["media"]] == ["zebra.pdf"]

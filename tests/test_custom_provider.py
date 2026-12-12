@@ -60,7 +60,7 @@ class TestCustomProvider:
 
             # OpenRouter-backed models should be handled by the OpenRouter provider
             with pytest.raises(ValueError):
-                provider.get_capabilities("o3")
+                provider.get_capabilities("luna")
 
             # Test with a custom model from the local registry
             capabilities = provider.get_capabilities("local-llama")

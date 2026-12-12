@@ -48,13 +48,17 @@ class TestXAIProvider:
         assert provider.validate_model_name("grok-4") is True  # alias on grok-4.7
         assert provider.validate_model_name("grok4") is True
         assert provider.validate_model_name("grok") is True
-        assert provider.validate_model_name("grok-build-0.1") is True
-        assert provider.validate_model_name("grokbuild") is True  # alias on grok-build-0.1
-        assert provider.validate_model_name("grok-code-fast-1") is True  # renamed slug, aliased upstream
+        assert provider.validate_model_name("grok-4.20-0309-non-reasoning") is True
+        assert provider.validate_model_name("grok4.20-fast") is True  # alias on grok-4.20-0309-non-reasoning
+        assert provider.validate_model_name("grok-4-0709") is True  # retired slug, aliased onto grok-4.3
 
         # Retired families are no longer advertised (pruned 2026-08-12; all 404 upstream)
         assert provider.validate_model_name("grok-3-fast") is False
         assert provider.validate_model_name("grok-2") is False
+
+        # grok-build-0.1 pruned 2026-12-11 (404 natively); its aliases went with it
+        for pruned in ("grok-build-0.1", "grok-build", "grokbuild", "grok-code-fast-1", "grok-code-fast"):
+            assert provider.validate_model_name(pruned) is False, pruned
 
         # Test invalid model
         assert provider.validate_model_name("invalid-model") is False
@@ -68,21 +72,21 @@ class TestXAIProvider:
         # Test shorthand resolution
         assert provider._resolve_model_name("grok") == "grok-4.7"
         assert provider._resolve_model_name("grok4") == "grok-4.7"
-        # grok-build aliases resolve to grok-build-0.1
-        assert provider._resolve_model_name("grokbuild") == "grok-build-0.1"
-        assert provider._resolve_model_name("grok-build") == "grok-build-0.1"
+        # grok-4.20 non-reasoning aliases resolve to grok-4.20-0309-non-reasoning
+        assert provider._resolve_model_name("grok4.20-fast") == "grok-4.20-0309-non-reasoning"
+        assert provider._resolve_model_name("grok-4.20-non-reasoning") == "grok-4.20-0309-non-reasoning"
 
         # Family/retired slugs alias onto current SOTA
         assert provider._resolve_model_name("grok-4") == "grok-4.7"
 
     def test_get_capabilities_renamed_slug_alias(self):
-        """grok-code-fast-1 was renamed to grok-build-0.1; the old slug still resolves."""
+        """The grok-4.20 beta slug was renamed upstream; the old slug still resolves to the current model."""
         provider = XAIModelProvider("test-key")
 
-        capabilities = provider.get_capabilities("grok-code-fast-1")
-        assert capabilities.model_name == "grok-build-0.1"
-        assert capabilities.friendly_name == "X.AI (Grok Build 0.1)"
-        assert capabilities.context_window == 256_000
+        capabilities = provider.get_capabilities("grok-4.20-beta-0309-non-reasoning")
+        assert capabilities.model_name == "grok-4.20-0309-non-reasoning"
+        assert capabilities.friendly_name == "X.AI (Grok 4.20 Non-Reasoning)"
+        assert capabilities.context_window == 1_000_000
         assert capabilities.provider == ProviderType.XAI
         assert not capabilities.supports_extended_thinking
         assert capabilities.supports_system_prompts is True
@@ -123,8 +127,8 @@ class TestXAIProvider:
         assert capabilities.model_name == "grok-4.7"  # Should resolve to full name
         assert capabilities.context_window == 500_000
 
-        capabilities_build = provider.get_capabilities("grokbuild")
-        assert capabilities_build.model_name == "grok-build-0.1"  # Should resolve to full name
+        capabilities_fast = provider.get_capabilities("grok4.20-fast")
+        assert capabilities_fast.model_name == "grok-4.20-0309-non-reasoning"  # Should resolve to full name
 
     def test_unsupported_model_capabilities(self):
         """Test error handling for unsupported models."""
@@ -143,7 +147,7 @@ class TestXAIProvider:
             assert provider.get_capabilities(alias).supports_extended_thinking is True
 
         # Non-reasoning SKUs report no extended thinking
-        non_thinking_aliases = ["grok-build-0.1", "grokbuild", "grok4.20-fast"]
+        non_thinking_aliases = ["grok-4.20-0309-non-reasoning", "grok-4.20-non-reasoning", "grok4.20-fast"]
         for alias in non_thinking_aliases:
             assert provider.get_capabilities(alias).supports_extended_thinking is False
 
@@ -152,7 +156,7 @@ class TestXAIProvider:
         provider = XAIModelProvider("test-key")
         assert provider.get_provider_type() == ProviderType.XAI
 
-    @patch.dict(os.environ, {"XAI_ALLOWED_MODELS": "grok-build-0.1"})
+    @patch.dict(os.environ, {"XAI_ALLOWED_MODELS": "grok-4.20-0309-non-reasoning"})
     def test_model_restrictions(self):
         """Test model restrictions functionality."""
         # Clear cached restriction service
@@ -164,18 +168,22 @@ class TestXAIProvider:
 
         provider = XAIModelProvider("test-key")
 
-        # grok-build-0.1 should be allowed
-        assert provider.validate_model_name("grok-build-0.1") is True
-        assert provider.validate_model_name("grokbuild") is True  # alias for grok-build-0.1
-        assert provider.validate_model_name("grok-code-fast-1") is True  # also alias for grok-build-0.1
+        # grok-4.20-0309-non-reasoning should be allowed
+        assert provider.validate_model_name("grok-4.20-0309-non-reasoning") is True
+        assert provider.validate_model_name("grok4.20-fast") is True  # alias for grok-4.20-0309-non-reasoning
+        # also an alias for grok-4.20-0309-non-reasoning (renamed beta slug)
+        assert provider.validate_model_name("grok-4.20-beta-0309-non-reasoning") is True
 
         # grok should be blocked (resolves to grok-4.7 which is not allowed)
         assert provider.validate_model_name("grok") is False
 
+        # The reasoning sibling should be blocked too
+        assert provider.validate_model_name("grok-4.20-0309-reasoning") is False
+
         # grok-4.3 should be blocked by restrictions
         assert provider.validate_model_name("grok-4.3") is False
 
-    @patch.dict(os.environ, {"XAI_ALLOWED_MODELS": "grok,grok-build-0.1"})
+    @patch.dict(os.environ, {"XAI_ALLOWED_MODELS": "grok,grok-4.20-0309-non-reasoning"})
     def test_multiple_model_restrictions(self):
         """Restrictions should allow a mix of aliases and canonical names."""
         # Clear cached restriction service
@@ -190,16 +198,16 @@ class TestXAIProvider:
         # Shorthand "grok" should be allowed (alias itself is in the allow-list)
         assert provider.validate_model_name("grok") is True
 
-        # "grok-build-0.1" should be allowed (explicitly listed)
-        assert provider.validate_model_name("grok-build-0.1") is True
+        # "grok-4.20-0309-non-reasoning" should be allowed (explicitly listed)
+        assert provider.validate_model_name("grok-4.20-0309-non-reasoning") is True
 
-        # Shorthand "grokbuild" should be allowed (resolves to grok-build-0.1)
-        assert provider.validate_model_name("grokbuild") is True
+        # Shorthand "grok4.20-fast" should be allowed (resolves to grok-4.20-0309-non-reasoning)
+        assert provider.validate_model_name("grok4.20-fast") is True
 
         # grok-4.3 should not be allowed (not in restriction list)
         assert provider.validate_model_name("grok-4.3") is False
 
-    @patch.dict(os.environ, {"XAI_ALLOWED_MODELS": "grok,grok-build-0.1,grok-4.3"})
+    @patch.dict(os.environ, {"XAI_ALLOWED_MODELS": "grok,grok-4.20-0309-non-reasoning,grok-4.3"})
     def test_both_shorthand_and_full_name_allowed(self):
         """Test that aliases and canonical names can be allowed together."""
         # Clear cached restriction service
@@ -212,7 +220,7 @@ class TestXAIProvider:
         # Shorthand "grok" and full name "grok-4.3" both allowed
         assert provider.validate_model_name("grok") is True  # Alias in allow-list (resolves to grok-4.7)
         assert provider.validate_model_name("grok-4.3") is True
-        assert provider.validate_model_name("grok-build-0.1") is True
+        assert provider.validate_model_name("grok-4.20-0309-non-reasoning") is True
 
         # grok-4.5 should not be allowed
         assert provider.validate_model_name("grok-4.5") is False
@@ -228,7 +236,7 @@ class TestXAIProvider:
         provider = XAIModelProvider("test-key")
 
         assert provider.validate_model_name("grok-4.3") is True
-        assert provider.validate_model_name("grok-build-0.1") is True
+        assert provider.validate_model_name("grok-4.20-0309-non-reasoning") is True
         assert provider.validate_model_name("grok") is True
         assert provider.validate_model_name("grok4") is True
 
@@ -237,8 +245,8 @@ class TestXAIProvider:
         provider = XAIModelProvider("test-key")
         assert provider.FRIENDLY_NAME == "X.AI"
 
-        capabilities = provider.get_capabilities("grok-build-0.1")
-        assert capabilities.friendly_name == "X.AI (Grok Build 0.1)"
+        capabilities = provider.get_capabilities("grok-4.20-0309-non-reasoning")
+        assert capabilities.friendly_name == "X.AI (Grok 4.20 Non-Reasoning)"
 
     def test_supported_models_structure(self):
         """Test that MODEL_CAPABILITIES has the correct structure."""
@@ -249,11 +257,14 @@ class TestXAIProvider:
         assert "grok-4.6" in provider.MODEL_CAPABILITIES
         assert "grok-4.5" in provider.MODEL_CAPABILITIES
         assert "grok-4.3" in provider.MODEL_CAPABILITIES
-        assert "grok-build-0.1" in provider.MODEL_CAPABILITIES
+        assert "grok-4.20-0309-reasoning" in provider.MODEL_CAPABILITIES
+        assert "grok-4.20-0309-non-reasoning" in provider.MODEL_CAPABILITIES
 
         # Retired families pruned 2026-08-12
         assert "grok-3-fast" not in provider.MODEL_CAPABILITIES
         assert "grok-2" not in provider.MODEL_CAPABILITIES
+        # grok-build-0.1 pruned 2026-12-11 (404 natively)
+        assert "grok-build-0.1" not in provider.MODEL_CAPABILITIES
 
         # Check model configs have required fields
         from providers.shared import ModelCapabilities
@@ -286,12 +297,17 @@ class TestXAIProvider:
         assert grok45_config.context_window == 500_000
         assert "grok" not in grok45_config.aliases
 
-        # grok-code-fast-1 was renamed upstream to grok-build-0.1; old slugs alias onto it
-        grokbuild_config = provider.MODEL_CAPABILITIES["grok-build-0.1"]
-        assert grokbuild_config.context_window == 256_000
-        assert grokbuild_config.supports_extended_thinking is False
-        assert "grokbuild" in grokbuild_config.aliases
-        assert "grok-code-fast-1" in grokbuild_config.aliases
+        # The grok-4.20 beta slug was renamed upstream; the old slug aliases onto the current model
+        non_reasoning_config = provider.MODEL_CAPABILITIES["grok-4.20-0309-non-reasoning"]
+        assert non_reasoning_config.context_window == 1_000_000
+        assert non_reasoning_config.supports_extended_thinking is False
+        assert "grok4.20-fast" in non_reasoning_config.aliases
+        assert "grok-4.20-beta-0309-non-reasoning" in non_reasoning_config.aliases
+
+        # grok-build-0.1's aliases went with it: no live model carries them
+        pruned_aliases = {"grok-build", "grokbuild", "grok-code-fast-1", "grok-code-fast", "grok-code-fast-1-0825"}
+        for config in provider.MODEL_CAPABILITIES.values():
+            assert pruned_aliases.isdisjoint(config.aliases), config.model_name
 
     @patch("providers.openai_compatible.OpenAI")
     def test_generate_content_resolves_alias_before_api_call(self, mock_openai_class):
@@ -377,8 +393,8 @@ class TestXAIProvider:
         call_kwargs = mock_client.chat.completions.create.call_args[1]
         assert call_kwargs["model"] == "grok-4.7"
 
-        # Test renamed grok-code-fast-1 slug -> grok-build-0.1
-        mock_response.model = "grok-build-0.1"
-        provider.generate_content(prompt="Test", model_name="grok-code-fast-1", temperature=0.7)
+        # Test renamed grok-4.20 beta slug -> grok-4.20-0309-non-reasoning
+        mock_response.model = "grok-4.20-0309-non-reasoning"
+        provider.generate_content(prompt="Test", model_name="grok-4.20-beta-0309-non-reasoning", temperature=0.7)
         call_kwargs = mock_client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "grok-build-0.1"
+        assert call_kwargs["model"] == "grok-4.20-0309-non-reasoning"

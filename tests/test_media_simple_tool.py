@@ -71,9 +71,9 @@ async def test_incapable_model_fails_before_any_api_call(tmp_path):
                     "prompt": "What is shown?",
                     "absolute_file_paths": [MP4],
                     "working_directory_absolute_path": str(tmp_path),
-                    "model": "o3",
-                    "_model_context": ModelContext("o3"),
-                    "_resolved_model_name": "o3",
+                    "model": "gpt-5.1",
+                    "_model_context": ModelContext("gpt-5.1"),
+                    "_resolved_model_name": "gpt-5.1",
                 }
             )
     generate.assert_not_called()
@@ -102,13 +102,13 @@ async def test_follow_up_on_incapable_model_omits_first_turn_media(tmp_path, gem
     import server
 
     thread_id = await _first_turn(server, tmp_path)
-    reply = ModelResponse(content="Summary.", usage={}, model_name="o3", provider=ProviderType.OPENAI)
+    reply = ModelResponse(content="Summary.", usage={}, model_name="gpt-5.1", provider=ProviderType.OPENAI)
     with patch.object(OpenAIModelProvider, "generate_content", return_value=reply) as generate:
         await server.handle_call_tool(
             "chat",
             {
                 "prompt": "Now summarise it",
-                "model": "o3",
+                "model": "gpt-5.1",
                 "continuation_id": thread_id,
                 "working_directory_absolute_path": str(tmp_path),
             },
@@ -116,7 +116,7 @@ async def test_follow_up_on_incapable_model_omits_first_turn_media(tmp_path, gem
     generate.assert_called_once()
     assert generate.call_args.kwargs.get("media") is None
     prompt = generate.call_args.kwargs["prompt"]
-    assert "[omitted: earlier otter.mp4 — o3 does not take video]" in prompt
+    assert "[omitted: earlier otter.mp4 — gpt-5.1 does not take video]" in prompt
     assert "do not describe their contents from memory" in prompt
     assert "--- MEDIA FILE:" not in prompt
 

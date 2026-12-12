@@ -92,11 +92,22 @@ def test_a_named_grok_model_takes_its_pdf(every_grok_model_takes_pdf):
         tool._validate_media_support(media, ModelContext("grok-4.7"))
 
 
-def test_a_refused_named_model_suggests_no_grok_model(every_grok_model_takes_pdf):
+@pytest.fixture
+def openrouter_registered(monkeypatch):
+    """OpenRouter on a dummy key. Since o3-mini was pruned (2026-12-11) no native catalog model is left unflagged
+    for PDF, so the refused named model below comes from the OpenRouter catalog."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    ModelProviderRegistry.register_provider(ProviderType.OPENROUTER, OpenRouterProvider)
+    yield
+    ModelProviderRegistry.unregister_provider(ProviderType.OPENROUTER)
+
+
+def test_a_refused_named_model_suggests_no_grok_model(every_grok_model_takes_pdf, openrouter_registered):
     tool = ChatTool()
     media = tool._media_from_paths([PDF])
     with pytest.raises(ToolExecutionError) as exc:
-        tool._validate_media_support(media, ModelContext("o3-mini"))  # o3-mini is not flagged for PDF
+        # openai/gpt-5-mini is not flagged for PDF (flaky in the 2026-10-04 probe, tests/media_probe_matrix.py)
+        tool._validate_media_support(media, ModelContext("openai/gpt-5-mini"))
     payload = json.loads(str(exc.value))
     assert payload["metadata"]["capable_models"]
     assert _grok_models(payload["metadata"]["capable_models"]) == []

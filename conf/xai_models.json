@@ -174,31 +174,6 @@
       "supports_temperature": true,
       "allow_code_generation": true,
       "max_image_size_mb": 20.0
-    },
-    {
-      "model_name": "grok-build-0.1",
-      "friendly_name": "X.AI (Grok Build 0.1)",
-      "aliases": [
-        "grok-build",
-        "grokbuild",
-        "grok-code-fast-1",
-        "grok-code-fast",
-        "grok-code-fast-1-0825"
-      ],
-      "intelligence_score": 15,
-      "description": "Grok Build 0.1 - Speed/cost-optimized agentic coding model (the renamed successor to grok-code-fast-1, whose slugs alias here upstream). 256K context, text+image input, $1/$2 per 1M tokens (doubles above 200K prompt tokens).",
-      "context_window": 256000,
-      "max_output_tokens": 256000,
-      "supports_extended_thinking": false,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_pdf": true,
-      "supports_images": true,
-      "supports_temperature": true,
-      "allow_code_generation": true,
-      "max_image_size_mb": 20.0
     }
   ]
 }

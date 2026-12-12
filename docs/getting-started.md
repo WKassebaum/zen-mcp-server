@@ -394,7 +394,7 @@ Versions 0.2.1 and newer currently ignore values above ~60 seconds for some tran
 "Use zen to list available models"
 "Chat with zen about the best approach for API design"
 "Use zen thinkdeep with gemini pro about scaling strategies"  
-"Debug this error with o3: [paste error]"
+"Debug this error with gpt-6.3-astra: [paste error]"
 ```
 
 **Note**: Codex CLI provides excellent MCP integration with automatic environment variable configuration when using the setup script.
@@ -413,14 +413,14 @@ Versions 0.2.1 and newer currently ignore values above ~60 seconds for some tran
 **Specify the model:**
 ```
 "Use zen with gemini pro to review this complex algorithm"
-"Debug with o3 using zen for logical analysis"
+"Debug with gpt-6.3-astra using zen for logical analysis"
 "Get flash to quickly format this code via zen"
 ```
 
 **Multi-model workflows:**
 ```
-"Use zen to get consensus from pro and o3 on this architecture"
-"Code review with gemini, then precommit validation with o3"
+"Use zen to get consensus from pro and gpt-6.3-astra on this architecture"
+"Code review with gemini, then precommit validation with gpt-6.3-astra"
 "Analyze with flash, then deep dive with pro if issues found"
 ```
 
@@ -514,7 +514,7 @@ zen debug "OAuth tokens expire after 2 minutes" \
 
 # Get multi-model consensus
 zen consensus "Should we migrate to microservices or stay monolithic?" \
-  --models gemini-2.5-pro,gpt-5,o3 \
+  --models gemini-2.5-pro,gpt-6.2-sol,gpt-6.3-astra \
   -f docs/architecture.md
 
 # Code review
@@ -704,7 +704,7 @@ DEFAULT_MODEL=auto
 GEMINI_API_KEY=your-key
 OPENAI_API_KEY=your-key
 GOOGLE_ALLOWED_MODELS=flash,pro
-OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-5-mini,o4-mini
+OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-6.2-sol
 ```
 
 ### Cost-Optimized Setup

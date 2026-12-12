@@ -287,9 +287,9 @@ class TestAutoModeErrorMessages:
                 with patch.object(ModelProviderRegistry, "get_available_models") as mock_get_available:
                     # Mock OpenAI models available
                     mock_get_available.return_value = {
-                        "o3": ProviderType.OPENAI,
-                        "o3-mini": ProviderType.OPENAI,
-                        "o4-mini": ProviderType.OPENAI,
+                        "gpt-6.2-sol": ProviderType.OPENAI,
+                        "gpt-6-luna": ProviderType.OPENAI,
+                        "gpt-4.1": ProviderType.OPENAI,
                     }
 
                     # Mock the provider lookup to return None for all models
@@ -373,7 +373,7 @@ class TestEffectiveAutoMode:
 
     def test_unavailable_model_triggers_auto_mode(self):
         """Test when DEFAULT_MODEL is set but not available."""
-        with patch("config.DEFAULT_MODEL", "o3"):
+        with patch("config.DEFAULT_MODEL", "gpt-6.2-sol"):
             with patch("config.IS_AUTO_MODE", False):
                 with patch.object(ModelProviderRegistry, "get_provider_for_model") as mock_get_provider:
                     mock_get_provider.return_value = None  # Model not available
@@ -464,7 +464,7 @@ class TestSchemaGeneration:
 
     def test_schema_with_unavailable_default_model(self):
         """Test schema when DEFAULT_MODEL is set but unavailable."""
-        with patch("config.DEFAULT_MODEL", "o3"):
+        with patch("config.DEFAULT_MODEL", "gpt-6.2-sol"):
             with patch("config.IS_AUTO_MODE", False):
                 with patch.object(ModelProviderRegistry, "get_provider_for_model") as mock_get_provider:
                     mock_get_provider.return_value = None  # Model not available
@@ -495,7 +495,7 @@ class TestUnavailableModelFallback:
     @pytest.mark.asyncio
     async def test_unavailable_default_model_fallback(self):
         """Test that unavailable DEFAULT_MODEL triggers auto mode behavior."""
-        with patch("config.DEFAULT_MODEL", "o3"):  # Set DEFAULT_MODEL to a specific model
+        with patch("config.DEFAULT_MODEL", "gpt-6.2-sol"):  # Set DEFAULT_MODEL to a specific model
             with patch("config.IS_AUTO_MODE", False):  # Not in auto mode
                 with patch.object(ModelProviderRegistry, "get_provider_for_model") as mock_get_provider:
                     # Model is not available (no provider)

@@ -19,17 +19,17 @@ Zen MCP enables multi-model AI collaboration across all your projects. Add this 
 Debugging_Stuck:
   Pattern: "stuck for >5 minutes", "can't figure out", "mysterious error"
   Action: Use mcp__zen__debug with systematic investigation
-  Model: gemini-2.5-pro or o3
+  Model: gemini-2.5-pro or gpt-6.3-astra
 
 Architecture_Decisions:
   Pattern: "should we use", "architecture decision", "technology choice"
   Action: Use mcp__zen__consensus with multiple models
-  Models: gemini-2.5-pro, o3, gpt-5
+  Models: gemini-2.5-pro, gpt-6.3-astra, gpt-6.2-sol
 
 Security_Reviews:
   Pattern: "security", "authentication", "authorization", "vulnerability"
   Action: Use mcp__zen__codereview or mcp__zen__secaudit
-  Model: o3 (for precision)
+  Model: gpt-6.3-astra (for precision)
 
 Code_Quality:
   Pattern: "review this", "check code quality", "before commit"
@@ -52,9 +52,9 @@ Low_Confidence:
 Task_Based_Selection:
   Quick_Questions: flash (< 2s response)
   Deep_Analysis: gemini-2.5-pro (1M context)
-  Logical_Reasoning: o3 (strong reasoning)
+  Logical_Reasoning: gpt-6.3-astra (strong reasoning)
   Large_Codebase: gemini-2.5-pro (1M context)
-  Security_Audit: o3 (precision)
+  Security_Audit: gpt-6.3-astra (precision)
   Multi_Perspective: consensus with multiple models
 
 Performance_Optimization:
@@ -97,19 +97,19 @@ Consensus:
   Tool: mcp__zen__consensus
   When: Critical decisions, architecture choices, technology selection
   Steps: 1-2
-  Model: Multiple (gemini-pro, o3, gpt-5)
+  Model: Multiple (gemini-pro, gpt-6.3-astra, gpt-6.2-sol)
 
 Debugging:
   Tool: mcp__zen__debug
   When: Complex bugs, mysterious errors, root cause analysis
   Steps: 2-5
-  Model: gemini-2.5-pro or o3
+  Model: gemini-2.5-pro or gpt-6.3-astra
 
 Code_Review:
   Tool: mcp__zen__codereview
   When: Quality check, security audit, pre-commit validation
   Steps: 2-3
-  Model: gemini-2.5-pro or o3
+  Model: gemini-2.5-pro or gpt-6.3-astra
 
 Planning:
   Tool: mcp__zen__planner
@@ -302,7 +302,7 @@ mcp__zen__debug:
 # Multi-model consensus
 mcp__zen__consensus:
   prompt: "Decision question"
-  models: [{"model": "gemini-pro"}, {"model": "o3"}]
+  models: [{"model": "gemini-pro"}, {"model": "gpt-6.3-astra"}]
 
 # CLI bridge
 mcp__zen__clink:

@@ -58,10 +58,10 @@ class TestOpenRouterProvider:
         provider = OpenRouterProvider(api_key="test-key")
 
         # Test with a model in the registry (using alias)
-        caps = provider.get_capabilities("o3")
+        caps = provider.get_capabilities("luna")
         assert caps.provider == ProviderType.OPENROUTER
-        assert caps.model_name == "openai/o3"  # Resolved name
-        assert caps.friendly_name == "OpenRouter (openai/o3)"
+        assert caps.model_name == "openai/gpt-6-luna"  # Resolved name
+        assert caps.friendly_name == "OpenRouter (openai/gpt-6-luna)"
 
         # Test with a model not in registry - should raise error
         with pytest.raises(ValueError, match="Unsupported model 'unknown-model' for provider openrouter"):
@@ -84,11 +84,11 @@ class TestOpenRouterProvider:
         assert provider._resolve_model_name("opus4.1") == "anthropic/claude-opus-4.1"
         assert provider._resolve_model_name("sonnet") == "anthropic/claude-sonnet-5.5"
         assert provider._resolve_model_name("sonnet4.5") == "anthropic/claude-sonnet-4.5"
-        assert provider._resolve_model_name("o3") == "openai/o3"
-        assert provider._resolve_model_name("o3-mini") == "openai/o3-mini"
-        assert provider._resolve_model_name("o3mini") == "openai/o3-mini"
-        assert provider._resolve_model_name("o4-mini") == "openai/o4-mini"
-        assert provider._resolve_model_name("o4-mini") == "openai/o4-mini"
+        assert provider._resolve_model_name("luna") == "openai/gpt-6-luna"
+        assert provider._resolve_model_name("gpt-6-luna") == "openai/gpt-6-luna"
+        assert provider._resolve_model_name("gpt6-luna") == "openai/gpt-6-luna"
+        assert provider._resolve_model_name("gpt5mini") == "openai/gpt-5-mini"
+        assert provider._resolve_model_name("gpt5nano") == "openai/gpt-5-nano"
         assert provider._resolve_model_name("haiku") == "anthropic/claude-haiku-5.5"
         assert provider._resolve_model_name("haiku-4.5") == "anthropic/claude-haiku-4.5"
         assert provider._resolve_model_name("fable") == "anthropic/claude-fable-5.2"
@@ -110,12 +110,16 @@ class TestOpenRouterProvider:
         # Test case-insensitive
         assert provider._resolve_model_name("OPUS") == "anthropic/claude-opus-5.5"
         assert provider._resolve_model_name("SONNET") == "anthropic/claude-sonnet-5.5"
-        assert provider._resolve_model_name("O3") == "openai/o3"
+        assert provider._resolve_model_name("LUNA") == "openai/gpt-6-luna"
         assert provider._resolve_model_name("Mistral") == "mistralai/mistral-large-2512"
 
         # Test direct model names (should pass through unchanged)
         assert provider._resolve_model_name("anthropic/claude-opus-4-6") == "anthropic/claude-opus-4-6"
-        assert provider._resolve_model_name("openai/o3") == "openai/o3"
+        assert provider._resolve_model_name("openai/gpt-6-luna") == "openai/gpt-6-luna"
+
+        # Aliases of the models pruned 2026-12-11 went with them: they no longer resolve
+        for pruned_alias in ("o3", "o3-mini", "o4-mini", "o3pro", "gpt5pro", "devstral", "grok-build", "flash-2.5"):
+            assert provider._resolve_model_name(pruned_alias) == pruned_alias, pruned_alias
 
         # Test unknown models pass through
         assert provider._resolve_model_name("unknown-model") == "unknown-model"
@@ -175,10 +179,10 @@ class TestOpenRouterAutoMode:
 
         mock_registry = Mock()
         model_names = [
-            "google/gemini-2.5-flash",
-            "google/gemini-2.5-pro",
-            "openai/o3",
-            "openai/o3-mini",
+            "google/gemini-3.5-flash",
+            "google/gemini-3.1-pro-preview",
+            "openai/gpt-6.2-sol",
+            "openai/gpt-6-luna",
             "anthropic/claude-opus-4-6",
             "anthropic/claude-sonnet-4.1",
         ]
@@ -217,7 +221,7 @@ class TestOpenRouterAutoMode:
         os.environ.pop("OPENAI_API_KEY", None)
         os.environ["OPENROUTER_API_KEY"] = "test-openrouter-key"
         os.environ.pop("OPENROUTER_ALLOWED_MODELS", None)
-        os.environ["OPENROUTER_ALLOWED_MODELS"] = "anthropic/claude-opus-4-6,google/gemini-2.5-flash"
+        os.environ["OPENROUTER_ALLOWED_MODELS"] = "anthropic/claude-opus-4-6,google/gemini-3.5-flash"
         os.environ["DEFAULT_MODEL"] = "auto"
 
         # Force reload to pick up new environment variable
@@ -227,8 +231,8 @@ class TestOpenRouterAutoMode:
 
         mock_registry = Mock()
         mock_models = [
-            "google/gemini-2.5-flash",
-            "google/gemini-2.5-pro",
+            "google/gemini-3.5-flash",
+            "google/gemini-3.1-pro-preview",
             "anthropic/claude-opus-4-6",
             "anthropic/claude-sonnet-4.1",
         ]
@@ -249,7 +253,7 @@ class TestOpenRouterAutoMode:
 
         assert len(available_models) > 0, "Should have some allowed models"
 
-        expected_allowed = {"google/gemini-2.5-flash", "anthropic/claude-opus-4-6"}
+        expected_allowed = {"google/gemini-3.5-flash", "anthropic/claude-opus-4-6"}
 
         assert (
             set(available_models.keys()) == expected_allowed
@@ -302,13 +306,13 @@ class TestOpenRouterRegistry:
         models = registry.list_models()
         assert len(models) > 0
         assert "anthropic/claude-opus-4-6" in models
-        assert "openai/o3" in models
+        assert "openai/gpt-6-luna" in models
 
         # Should have loaded aliases
         aliases = registry.list_aliases()
         assert len(aliases) > 0
         assert "opus" in aliases
-        assert "o3" in aliases
+        assert "luna" in aliases
         assert "sonnet" in aliases
 
     def test_registry_capabilities(self):

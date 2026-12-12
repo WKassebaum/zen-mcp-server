@@ -202,7 +202,7 @@ async def test_deleted_earlier_file_is_omitted_with_a_note(tmp_path):
 async def test_follow_up_to_a_model_without_video_omits_the_earlier_video(tmp_path):
     first = _pdf(tmp_path, "a.pdf")
     thread_id, _ = await _chat(tmp_path, files=[MP4, first])
-    reply = _reply("o3", ProviderType.OPENAI)
+    reply = _reply("gpt-5.1", ProviderType.OPENAI)
     with patch.object(OpenAIModelProvider, "generate_content", return_value=reply) as generate:
         import server
 
@@ -210,14 +210,14 @@ async def test_follow_up_to_a_model_without_video_omits_the_earlier_video(tmp_pa
             "chat",
             {
                 "prompt": "Summarise it",
-                "model": "o3",
+                "model": "gpt-5.1",
                 "continuation_id": thread_id,
                 "working_directory_absolute_path": str(tmp_path),
             },
         )
     assert generate.called  # the call proceeds
-    assert _names(generate.call_args) == ["a.pdf"]  # o3 reads PDFs
-    assert "[omitted: earlier otter.mp4 — o3 does not take video]" in generate.call_args.kwargs["prompt"]
+    assert _names(generate.call_args) == ["a.pdf"]  # gpt-5.1 reads PDFs
+    assert "[omitted: earlier otter.mp4 — gpt-5.1 does not take video]" in generate.call_args.kwargs["prompt"]
 
 
 @pytest.mark.asyncio
@@ -228,7 +228,7 @@ async def test_this_calls_own_media_is_still_refused(tmp_path):
     with patch("providers.registry.ModelProviderRegistry.find_media_capable_models", return_value=[GEMINI]):
         with pytest.raises(ToolExecutionError, match=r"cannot take video input \(otter.mp4\)"):
             await _chat(
-                tmp_path, files=[MP4], model="o3", continuation_id=thread_id, provider_class=OpenAIModelProvider
+                tmp_path, files=[MP4], model="gpt-5.1", continuation_id=thread_id, provider_class=OpenAIModelProvider
             )
 
 
@@ -754,7 +754,7 @@ async def test_simple_tool_counts_its_prompt_against_the_inline_cap(tmp_path):
     exact = base64_size(Path(first).stat().st_size) + base64_size(Path(second).stat().st_size)
     with patch.object(OpenAIModelProvider, "MEDIA_REQUEST_MAX_BYTES", exact + 1_000_000 + 64):
         _, generate = await _chat(
-            tmp_path, files=[second], model="o3", continuation_id=thread_id, provider_class=OpenAIModelProvider
+            tmp_path, files=[second], model="gpt-5.1", continuation_id=thread_id, provider_class=OpenAIModelProvider
         )
     # The media fits the cap less 1 MB, but not once the prompt and system prompt (far over 64 bytes) count too
     assert _names(generate.call_args) == ["b.pdf"]

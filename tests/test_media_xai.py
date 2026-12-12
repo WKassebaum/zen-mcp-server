@@ -31,7 +31,6 @@ GROK_MODELS = [
     "grok-4.3",
     "grok-4.20-0309-reasoning",
     "grok-4.20-0309-non-reasoning",
-    "grok-build-0.1",
 ]
 
 
@@ -94,8 +93,8 @@ def test_grok_with_a_pdf_uses_the_responses_endpoint():
 
 @pytest.mark.parametrize("model", GROK_MODELS)
 def test_no_grok_model_gets_a_reasoning_parameter(model):
-    # Text-only Grok requests (Chat Completions) send no effort either; grok-build-0.1 and the non-reasoning
-    # model answer 400 "does not support parameter reasoningEffort" when it is sent.
+    # Text-only Grok requests (Chat Completions) send no effort either; the non-reasoning model answers 400
+    # "does not support parameter reasoningEffort" when it is sent.
     provider = _provider()
     provider.generate_content("What code?", model, media=_media())
     request = _responses_request(provider)

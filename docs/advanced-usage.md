@@ -25,8 +25,8 @@ This section focuses on **advanced model usage patterns** for power users:
 Regardless of your default configuration, you can specify models per request:
 - "Use **pro** for deep security analysis of auth.py"
 - "Use **flash** to quickly format this code"
-- "Use **o3** to debug this logic error"
-- "Review with **o4-mini** for balanced analysis"
+- "Use **astra** to debug this logic error"
+- "Review with **sol** for balanced analysis"
 - "Use **gpt4.1** for comprehensive codebase analysis"
 
 **Claude's Auto Mode Decision Matrix:**
@@ -36,14 +36,11 @@ Regardless of your default configuration, you can specify models per request:
 | **`pro`** (Gemini 3.1 Pro) | Google | 1M tokens | Extended thinking (up to 32K tokens), deep analysis | Complex architecture, security reviews, deep debugging |
 | **`flash`** (Gemini 3.8 Flash) | Google | 1M tokens | Ultra-fast responses with thinking | Quick checks, formatting, simple analysis |
 | **`flashlite`** (Gemini 3.5 Flash-Lite) | Google | 1M tokens | Lightweight, lowest-cost Gemini | Fast, high-volume text processing |
-| **`o3`** | OpenAI | 200K tokens | Strong logical reasoning | Debugging logic errors, systematic analysis |
-| **`o3-mini`** | OpenAI | 200K tokens | Balanced speed/quality | Moderate complexity tasks |
-| **`o4-mini`** | OpenAI | 200K tokens | Latest reasoning model | Optimized for shorter contexts |
+| **`astra`** (GPT-6.3 Astra) | OpenAI | 1.05M tokens | OpenAI flagship, configurable reasoning effort, vision | Debugging logic errors, systematic analysis |
+| **`sol`** (GPT-6.2 Sol) | OpenAI | 1.05M tokens | Near-flagship coding at a quarter of the price | Moderate to complex tasks |
+| **`luna`** (GPT-6 Luna) | OpenAI | 1.05M tokens | Fast, low-cost GPT-6 tier | Quick checks, high-volume tasks |
 | **`gpt4.1`** | OpenAI | 1M tokens | Latest GPT-4 with extended context | Large codebase analysis, comprehensive reviews |
 | **`gpt5.2`** (GPT-5.2) | OpenAI | 400K tokens | Flagship reasoning model with configurable thinking effort | Complex problems, balanced agent/coding flows |
-| **`gpt5`** (GPT-5) | OpenAI | 400K tokens | Advanced model with reasoning support | Complex problems requiring advanced reasoning |
-| **`gpt5-mini`** (GPT-5 Mini) | OpenAI | 400K tokens | Efficient variant with reasoning | Balanced performance and capability |
-| **`gpt5-nano`** (GPT-5 Nano) | OpenAI | 400K tokens | Fastest, cheapest GPT-5 variant | Summarization and classification tasks |
 | **`grok`** (Grok 4.7) | X.AI | 500K tokens | Latest flagship Grok model with reasoning, vision | Complex analysis, reasoning tasks |
 | **`grok-4.20-non-reasoning`** (Grok 4.20 Non-Reasoning) | X.AI | 1M tokens | Direct responses without thinking, with vision | Fast responses and light tasks |
 | **`llama`** (Llama 3.2) | Custom/Local | 128K tokens | Local inference, privacy | On-device analysis, cost-free processing |
@@ -58,14 +55,10 @@ cloud models (expensive/powerful) AND local models (free/private) in the same co
   - **Flash 3.8** (`flash`): Latest fast model with thinking support (32K thinking tokens)
   - **Flash-Lite 3.5** (`flashlite`): Lightweight, lowest-cost model with thinking support (24K thinking tokens)
   - **Flash 2.5** (`flash-2.5`): Older fast model with thinking support (24K thinking tokens)
-- **O3/O4 Models**: Excellent reasoning, systematic analysis, 200K context
+- **GPT-6 Models** (`astra`, `sol`, `luna`): Configurable reasoning effort, vision, 1.05M context
 - **GPT-4.1**: Extended context window (1M tokens), general capabilities
 - **GPT-5.2 Series**: Latest flagship reasoning models, 400K context
   - **GPT-5.2**: Flagship model with configurable thinking effort and vision
-- **GPT-5 Series**: Advanced reasoning models, 400K context
-  - **GPT-5**: Full-featured with reasoning support and vision
-  - **GPT-5 Mini**: Balanced efficiency and capability
-  - **GPT-5 Nano**: Optimized for fast, low-cost tasks
 - **Grok-4 / Grok-4.1-fast-reasoning**: Extended thinking support, vision capabilities (256K / 2M context)
 
 ## Model Usage Restrictions
@@ -78,15 +71,15 @@ cloud models (expensive/powerful) AND local models (free/private) in the same co
 ```env
 # Development: Allow experimentation
 GOOGLE_ALLOWED_MODELS=flash,pro
-OPENAI_ALLOWED_MODELS=o4-mini,o3-mini
+OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-6.2-sol
 
 # Production: Cost-optimized  
 GOOGLE_ALLOWED_MODELS=flash
-OPENAI_ALLOWED_MODELS=o4-mini
+OPENAI_ALLOWED_MODELS=gpt-6-luna
 
 # High-performance: Quality over cost
 GOOGLE_ALLOWED_MODELS=pro
-OPENAI_ALLOWED_MODELS=o3,o4-mini
+OPENAI_ALLOWED_MODELS=gpt-6.3-astra,gpt-6.2-sol
 ```
 
 **Important Notes:**
@@ -139,11 +132,11 @@ These only apply to models that support customizing token usage for extended thi
 
 **Examples by scenario:**
 ```
-# Quick style check with o3
+# Quick style check with flash
 "Use flash to review formatting in utils.py"
 
-# Security audit with o3
-"Get o3 to do a security review of auth/ with thinking mode high"
+# Security audit with gpt-6.3-astra
+"Get gpt-6.3-astra to do a security review of auth/ with thinking mode high"
 
 # Complex debugging, letting claude pick the best model
 "Use zen to debug this race condition with max thinking mode"
@@ -161,7 +154,7 @@ All tools that work with files support **both individual files and entire direct
 **`analyze`** - Analyze files or directories
 - `files`: List of file paths or directories (required)
 - `question`: What to analyze (required)  
-- `model`: auto|pro|flash|flashlite|o3|o3-mini|o4-mini|gpt4.1|gpt5.2|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `analysis_type`: architecture|performance|security|quality|general
 - `output_format`: summary|detailed|actionable
 - `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
@@ -170,13 +163,13 @@ All tools that work with files support **both individual files and entire direct
 ```
 "Analyze the src/ directory for architectural patterns" (auto mode picks best model)
 "Use flash to quickly analyze main.py and tests/ to understand test coverage" 
-"Use o3 for logical analysis of the algorithm in backend/core.py"
+"Use gpt-6.3-astra for logical analysis of the algorithm in backend/core.py"
 "Use pro for deep analysis of the entire backend/ directory structure"
 ```
 
 **`codereview`** - Review code files or directories
 - `files`: List of file paths or directories (required)
-- `model`: auto|pro|flash|flashlite|o3|o3-mini|o4-mini|gpt4.1|gpt5.2|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `review_type`: full|security|performance|quick
 - `focus_on`: Specific aspects to focus on
 - `standards`: Coding standards to enforce
@@ -186,13 +179,13 @@ All tools that work with files support **both individual files and entire direct
 ```
 "Review the entire api/ directory for security issues" (auto mode picks best model)
 "Use pro to review auth/ for deep security analysis"
-"Use o3 to review logic in algorithms/ for correctness"
+"Use gpt-6.3-astra to review logic in algorithms/ for correctness"
 "Use flash to quickly review src/ with focus on performance, only show critical issues"
 ```
 
 **`debug`** - Debug with file context
 - `error_description`: Description of the issue (required)
-- `model`: auto|pro|flash|flashlite|o3|o3-mini|o4-mini|gpt4.1|gpt5.2|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `error_context`: Stack trace or logs
 - `files`: Files or directories related to the issue
 - `runtime_info`: Environment details
@@ -202,13 +195,13 @@ All tools that work with files support **both individual files and entire direct
 
 ```
 "Debug this logic error with context from backend/" (auto mode picks best model)
-"Use o3 to debug this algorithm correctness issue"
+"Use gpt-6.3-astra to debug this algorithm correctness issue"
 "Use pro to debug this complex architecture problem"
 ```
 
 **`thinkdeep`** - Extended analysis with file context
 - `current_analysis`: Your current thinking (required)
-- `model`: auto|pro|flash|flashlite|o3|o3-mini|o4-mini|gpt4.1|gpt5.2|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `problem_context`: Additional context
 - `focus_areas`: Specific aspects to focus on
 - `files`: Files or directories for context
@@ -218,20 +211,20 @@ All tools that work with files support **both individual files and entire direct
 ```
 "Think deeper about my design with reference to src/models/" (auto mode picks best model)
 "Use pro to think deeper about this architecture with extended thinking"
-"Use o3 to think deeper about the logical flow in this algorithm"
+"Use gpt-6.3-astra to think deeper about the logical flow in this algorithm"
 ```
 
 **`testgen`** - Comprehensive test generation with edge case coverage
 - `files`: Code files or directories to generate tests for (required)
 - `prompt`: Description of what to test, testing objectives, and scope (required)
-- `model`: auto|pro|flash|flashlite|o3|o3-mini|o4-mini|gpt4.1|gpt5.2|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `test_examples`: Optional existing test files as style/pattern reference
 - `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
 
 ```
 "Generate tests for User.login() method with edge cases" (auto mode picks best model)
 "Use pro to generate comprehensive tests for src/payment.py with max thinking mode"
-"Use o3 to generate tests for algorithm correctness in sort_functions.py"
+"Use gpt-6.3-astra to generate tests for algorithm correctness in sort_functions.py"
 "Generate tests following patterns from tests/unit/ for new auth module"
 ```
 
@@ -239,7 +232,7 @@ All tools that work with files support **both individual files and entire direct
 - `files`: Code files or directories to analyze for refactoring opportunities (required)
 - `prompt`: Description of refactoring goals, context, and specific areas of focus (required)
 - `refactor_type`: codesmells|decompose|modernize|organization (required)
-- `model`: auto|pro|flash|flashlite|o3|o3-mini|o4-mini|gpt4.1|gpt5.2|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `focus_areas`: Specific areas to focus on (e.g., 'performance', 'readability', 'maintainability', 'security')
 - `style_guide_examples`: Optional existing code files to use as style/pattern reference
 - `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
@@ -273,7 +266,7 @@ Even when Claude's context resets or compacts, conversations can continue seamle
 ```
 Session 1: "Design a RAG system with gemini pro"
 [Claude's context resets]
-Session 2: "Continue our RAG discussion with o3"
+Session 2: "Continue our RAG discussion with gpt-6.3-astra"
 → O3 receives the full history and reminds Claude of everything discussed
 ```
 
@@ -285,7 +278,7 @@ Session 2: "Continue our RAG discussion with o3"
 
 ### Design → Review → Implement
 ```
-Think hard about designing and developing a fun calculator app in swift. Review your design plans with o3, taking in
+Think hard about designing and developing a fun calculator app in swift. Review your design plans with gpt-6.3-astra, taking in
 their suggestions but keep the feature-set realistic and doable without adding bloat. Begin implementing and in between
 implementation, get a codereview done by Gemini Pro and chat with Flash if you need to for creative directions.   
 ```
@@ -293,7 +286,7 @@ implementation, get a codereview done by Gemini Pro and chat with Flash if you n
 ### Code → Review → Fix
 ```
 Implement a new screen where the locations taken from the database display on a map, with pins falling from
-the top and landing with animation. Once done, codereview with gemini pro and o3 both and ask them to critique your
+the top and landing with animation. Once done, codereview with gemini pro and gpt-6.3-astra both and ask them to critique your
 work. Fix medium to critical bugs / concerns / issues and show me the final product
 ```
 

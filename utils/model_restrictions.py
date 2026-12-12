@@ -14,7 +14,7 @@ Environment Variables:
 - DIAL_ALLOWED_MODELS: Comma-separated list of allowed DIAL models
 
 Example:
-    OPENAI_ALLOWED_MODELS=o3-mini,o4-mini
+    OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-6.2-sol
     GOOGLE_ALLOWED_MODELS=flash
     XAI_ALLOWED_MODELS=grok-4,grok-4.1-fast-reasoning
     OPENROUTER_ALLOWED_MODELS=opus,sonnet,mistral

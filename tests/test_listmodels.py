@@ -119,7 +119,7 @@ class TestListModelsTool:
             assert "X.AI (Grok) ✅" in content
 
             # Check models are listed
-            assert "`o3`" in content
+            assert "`gpt-6-luna`" in content
             assert "`grok`" in content
 
             # Check summary

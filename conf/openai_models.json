@@ -429,29 +429,6 @@
       "temperature_constraint": "fixed"
     },
     {
-      "model_name": "gpt-5",
-      "friendly_name": "OpenAI (GPT-5)",
-      "aliases": [
-        "gpt5",
-        "gpt-5"
-      ],
-      "intelligence_score": 16,
-      "description": "GPT-5 (400K context, 128K output) - Advanced model with reasoning support",
-      "context_window": 400000,
-      "max_output_tokens": 128000,
-      "supports_extended_thinking": true,
-      "supports_system_prompts": true,
-      "supports_streaming": false,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_pdf": true,
-      "pdf_tokens_per_page": 1500,
-      "supports_temperature": true,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed"
-    },
-    {
       "model_name": "gpt-5.2-pro",
       "friendly_name": "OpenAI (GPT-5.2 Pro)",
       "aliases": [
@@ -481,50 +458,6 @@
       "temperature_constraint": "fixed"
     },
     {
-      "model_name": "gpt-5-mini",
-      "friendly_name": "OpenAI (GPT-5-mini)",
-      "aliases": [
-        "gpt5-mini",
-        "gpt5mini",
-        "mini"
-      ],
-      "intelligence_score": 15,
-      "description": "GPT-5-mini (400K context, 128K output) - Efficient variant with reasoning support",
-      "context_window": 400000,
-      "max_output_tokens": 128000,
-      "supports_extended_thinking": true,
-      "supports_system_prompts": true,
-      "supports_streaming": false,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_temperature": true,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed"
-    },
-    {
-      "model_name": "gpt-5-nano",
-      "friendly_name": "OpenAI (GPT-5 nano)",
-      "aliases": [
-        "gpt5nano",
-        "gpt5-nano",
-        "nano"
-      ],
-      "intelligence_score": 13,
-      "description": "GPT-5 nano (400K context) - Fastest, cheapest version of GPT-5 for summarization and classification tasks",
-      "context_window": 400000,
-      "max_output_tokens": 128000,
-      "supports_extended_thinking": true,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_temperature": true,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed"
-    },
-    {
       "model_name": "gpt-5.1",
       "friendly_name": "OpenAI (GPT-5.1)",
       "aliases": [
@@ -546,67 +479,6 @@
       "supports_temperature": true,
       "max_image_size_mb": 20.0,
       "allow_code_generation": true,
-      "temperature_constraint": "fixed"
-    },
-    {
-      "model_name": "o3",
-      "friendly_name": "OpenAI (O3)",
-      "intelligence_score": 14,
-      "description": "Strong reasoning (200K context) - Logical problems, code generation, systematic analysis. LEGACY - snapshots scheduled for API removal 2026-12-11.",
-      "context_window": 200000,
-      "max_output_tokens": 65536,
-      "supports_extended_thinking": false,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_pdf": true,
-      "pdf_tokens_per_page": 1500,
-      "supports_temperature": false,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed",
-      "aliases": []
-    },
-    {
-      "model_name": "o3-mini",
-      "friendly_name": "OpenAI (O3-mini)",
-      "aliases": [
-        "o3mini"
-      ],
-      "intelligence_score": 12,
-      "description": "Fast O3 variant (200K context) - Balanced performance/speed, moderate complexity. LEGACY - API shutdown 2026-10-23.",
-      "context_window": 200000,
-      "max_output_tokens": 65536,
-      "supports_extended_thinking": false,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_temperature": false,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed"
-    },
-    {
-      "model_name": "o4-mini",
-      "friendly_name": "OpenAI (O4-mini)",
-      "aliases": [
-        "o4mini"
-      ],
-      "intelligence_score": 11,
-      "description": "Reasoning model (200K context) - Optimized for shorter contexts, rapid reasoning. LEGACY - API shutdown 2026-10-23.",
-      "context_window": 200000,
-      "supports_extended_thinking": false,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_pdf": true,
-      "pdf_tokens_per_page": 2500,
-      "supports_temperature": false,
-      "max_image_size_mb": 20.0,
       "temperature_constraint": "fixed"
     },
     {

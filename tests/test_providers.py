@@ -179,41 +179,20 @@ class TestOpenAIProvider:
         assert provider.organization == "test-org"
         assert provider.get_provider_type() == ProviderType.OPENAI
 
-    def test_get_capabilities_o3(self):
-        """Test getting O3 model capabilities"""
-        provider = OpenAIModelProvider(api_key="test-key")
-
-        capabilities = provider.get_capabilities("o3-mini")
-
-        assert capabilities.provider == ProviderType.OPENAI
-        assert capabilities.model_name == "o3-mini"
-        assert capabilities.context_window == 200_000
-        assert not capabilities.supports_extended_thinking
-
-    def test_get_capabilities_o4_mini(self):
-        """Test getting O4-mini model capabilities"""
-        provider = OpenAIModelProvider(api_key="test-key")
-
-        capabilities = provider.get_capabilities("o4-mini")
-
-        assert capabilities.provider == ProviderType.OPENAI
-        assert capabilities.model_name == "o4-mini"
-        assert capabilities.context_window == 200_000
-        assert not capabilities.supports_extended_thinking
-        # Check temperature constraint is fixed at 1.0
-        assert capabilities.temperature_constraint.value == 1.0
-
     def test_validate_model_names(self):
         """Test model name validation"""
         provider = OpenAIModelProvider(api_key="test-key")
 
-        assert provider.validate_model_name("o3")
-        assert provider.validate_model_name("o3mini")
-        assert provider.validate_model_name("o3-mini")  # Backwards compatibility
-        assert provider.validate_model_name("o4-mini")
-        assert provider.validate_model_name("o4mini")
-        assert provider.validate_model_name("o4-mini")
+        assert provider.validate_model_name("gpt-6-luna")
+        assert provider.validate_model_name("luna")
+        assert provider.validate_model_name("gpt6-luna")
+        assert provider.validate_model_name("gpt-4.1")
+        assert provider.validate_model_name("gpt4.1")
+        assert provider.validate_model_name("gpt-6.1-terra")
         assert provider.validate_model_name("gpt-5.2")
+        # The o-series, gpt-5, gpt-5-mini and gpt-5-nano were pruned 2026-12-11 (404 upstream), aliases included
+        for pruned in ("o3", "o3mini", "o3-mini", "o4-mini", "o4mini", "gpt-5", "gpt-5-mini", "mini", "nano"):
+            assert not provider.validate_model_name(pruned), pruned
         # Native Codex models were shut down 2026-07-23 and pruned from the catalog
         assert not provider.validate_model_name("gpt-5.1-codex")
         assert not provider.validate_model_name("gpt-5.1-codex-mini")
@@ -224,7 +203,8 @@ class TestOpenAIProvider:
         """OpenAI catalogue exposes extended thinking capability via ModelCapabilities."""
         provider = OpenAIModelProvider(api_key="test-key")
 
-        aliases = ["o3", "o3mini", "o3-mini", "o4-mini", "o4mini"]
+        # gpt-4.1 is the only native OpenAI model without extended thinking
+        aliases = ["gpt-4.1", "gpt4.1"]
         for alias in aliases:
             assert not provider.get_capabilities(alias).supports_extended_thinking
 

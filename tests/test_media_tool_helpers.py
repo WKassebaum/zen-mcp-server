@@ -40,7 +40,7 @@ def test_validate_media_support_names_capable_models():
     media = tool._media_from_paths([MP4])
     with patch("providers.registry.ModelProviderRegistry.find_media_capable_models", return_value=["gemini-3.8-flash"]):
         with pytest.raises(ToolExecutionError) as exc:
-            tool._validate_media_support(media, _context("o3", {}, set()))
+            tool._validate_media_support(media, _context("gpt-5.1", {}, set()))
     payload = _error(exc)
     assert "cannot take video input (otter.mp4)" in payload["content"]
     assert "gemini-3.8-flash" in payload["content"]
@@ -80,11 +80,11 @@ def _thread_with_media(*paths):
 def test_plan_omits_earlier_media_the_model_cannot_take():
     # Earlier media is never refused: the model gets a note instead (only media the call names is refused)
     tool = ChatTool()
-    plan = tool._plan_call_media([], _thread_with_media(MP4), _context("o3", {}, set()), 100_000)
+    plan = tool._plan_call_media([], _thread_with_media(MP4), _context("gpt-5.1", {}, set()), 100_000)
     assert plan.attachments == () and plan.own == ()
-    assert plan.omitted == ("[omitted: earlier otter.mp4 — o3 does not take video]",)
+    assert plan.omitted == ("[omitted: earlier otter.mp4 — gpt-5.1 does not take video]",)
     section = plan.prompt_section()
-    assert "[omitted: earlier otter.mp4 — o3 does not take video]" in section
+    assert "[omitted: earlier otter.mp4 — gpt-5.1 does not take video]" in section
     assert "do not describe their contents from memory" in section
 
 

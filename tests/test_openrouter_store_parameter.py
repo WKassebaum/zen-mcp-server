@@ -38,7 +38,7 @@ class MockOpenRouterProvider(OpenAICompatibleProvider):
         return True
 
     def list_models(self, **kwargs):
-        return ["openai/gpt-5-pro", "openai/gpt-5.1-codex"]
+        return ["openai/gpt-6.2-sol", "openai/gpt-5.1-codex"]
 
 
 class MockOpenAIProvider(OpenAICompatibleProvider):
@@ -98,7 +98,7 @@ class TestStoreParameterHandling(unittest.TestCase):
 
             # Call the method that builds completion_params
             provider._generate_with_responses_endpoint(
-                model_name="openai/gpt-5-pro",
+                model_name="openai/gpt-6.2-sol",
                 messages=[{"role": "user", "content": "test"}],
                 temperature=0.7,
             )

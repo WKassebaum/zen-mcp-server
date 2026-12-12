@@ -143,7 +143,7 @@ def gemini_anthropic_openai_keys():
 def test_pdf_refusal_suggests_current_flagships_not_older_opus(gemini_anthropic_openai_keys):
     capable = ModelProviderRegistry.find_media_capable_models(PDF)
     media = classify_media([ZEBRA_PDF])[1]
-    message = format_media_error("o3-mini", PDF, media, capable)
+    message = format_media_error("openai/gpt-5-mini", PDF, media, capable)  # not flagged for PDF
 
     assert len(capable) == 5
     assert "claude-fable-5-2" in capable

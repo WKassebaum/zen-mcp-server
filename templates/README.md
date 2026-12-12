@@ -157,7 +157,7 @@ After copying a template, add your project-specific information:
 
 **Project Rules:**
 - Always use `mcp__zen__secaudit` before committing auth changes
-- Use `o3` model for security-critical code reviews
+- Use `gpt-6.3-astra` model for security-critical code reviews
 - Run `mcp__zen__precommit` on all changes to `/auth/` directory
 ```
 
@@ -169,7 +169,7 @@ Adjust triggers to match your workflow:
 ## Custom Auto-Trigger Patterns
 
 **For this project, always use Zen when:**
-- Modifying authentication code → `codereview` with `o3`
+- Modifying authentication code → `codereview` with `gpt-6.3-astra`
 - Adding new API endpoints → `precommit` validation
 - Refactoring database models → `analyze` + `consensus`
 - Security-related changes → `secaudit` required
@@ -184,9 +184,9 @@ Specify default models and settings:
 
 **Default Models:**
 - Debug: `gemini-2.5-pro` (large context for complex traces)
-- Code Review: `o3` (precision for security)
+- Code Review: `gpt-6.3-astra` (precision for security)
 - Planning: `flash` (speed for iteration)
-- Consensus: `gemini-pro,o3,gpt-5` (multiple perspectives)
+- Consensus: `gemini-pro,gpt-6.3-astra,gpt-6.2-sol` (multiple perspectives)
 
 **Disabled Tools:**
 - `tracer` - Not needed for web API project

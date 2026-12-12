@@ -167,7 +167,7 @@ class ConversationTurn(BaseModel):
             attached it. None on user turns, on turns that attached no media, and on turns stored before this field
         tool_name: Which tool generated this turn (for cross-tool tracking)
         model_provider: Provider used (e.g., "google", "openai")
-        model_name: Specific model used (e.g., "gemini-2.5-flash", "o3-mini")
+        model_name: Specific model used (e.g., "gemini-2.5-flash", "gpt-6-luna")
         model_metadata: Additional model-specific metadata (e.g., thinking mode, token usage)
     """
 
@@ -339,7 +339,7 @@ def add_turn(
         images: Optional list of images referenced in this turn
         tool_name: Name of the tool adding this turn (for attribution)
         model_provider: Provider used (e.g., "google", "openai")
-        model_name: Specific model used (e.g., "gemini-2.5-flash", "o3-mini")
+        model_name: Specific model used (e.g., "gemini-2.5-flash", "gpt-6-luna")
         model_metadata: Additional model info (e.g., thinking mode, token usage)
         media: Optional media paths this turn's model call attached itself (see ConversationTurn.media)
 
