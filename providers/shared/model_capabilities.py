@@ -12,6 +12,10 @@ if TYPE_CHECKING:
 
 __all__ = ["ModelCapabilities"]
 
+# zen thinking mode -> the thinking level it asks for, for models that take levels (ModelCapabilities.thinking_level_for)
+THINKING_MODE_LEVELS = {"minimal": "minimal", "low": "low", "medium": "medium", "high": "high", "max": "xhigh"}
+LEVEL_ORDER = ["minimal", "low", "medium", "high", "xhigh"]
+
 
 @dataclass
 class ModelCapabilities:
@@ -46,6 +50,11 @@ class ModelCapabilities:
     context_window: int = 0
     max_output_tokens: int = 0
     max_thinking_tokens: int = 0
+    # Thinking levels the model takes instead of a token budget (Gemini 4), lowest first; zen's thinking modes map
+    # onto them (thinking_level_for). Empty: the model takes a budget, if it thinks at all.
+    thinking_levels: list[str] = field(default_factory=list)
+    # Total output, thinking included, across long-decode continuation requests (Gemini 4); 0 means one request.
+    long_decode_max_output_tokens: int = 0
 
     # Capability flags
     supports_extended_thinking: bool = False
@@ -90,6 +99,22 @@ class ModelCapabilities:
             return None
 
         return self.temperature_constraint.get_corrected_value(requested_temperature)
+
+    def thinking_level_for(self, thinking_mode: Optional[str]) -> Optional[str]:
+        """The thinking level for one of zen's thinking modes, or None when the model takes no levels.
+
+        minimal/low/medium/high/max ask for minimal/low/medium/high/xhigh; a level the model lacks steps down to
+        the nearest one it has, and below its lowest level the lowest is used. No mode (None) or an unknown one
+        leaves the model at its own default.
+        """
+        if not self.thinking_levels or thinking_mode not in THINKING_MODE_LEVELS:
+            return None
+        wanted = LEVEL_ORDER.index(THINKING_MODE_LEVELS[thinking_mode])
+        offered = [level for level in self.thinking_levels if level in LEVEL_ORDER]
+        at_or_below = [level for level in offered if LEVEL_ORDER.index(level) <= wanted]
+        if at_or_below:
+            return max(at_or_below, key=LEVEL_ORDER.index)
+        return min(offered, key=LEVEL_ORDER.index) if offered else None
 
     def supported_media_kinds(self) -> frozenset["MediaKind"]:
         """Media kinds (utils.media.MediaKind) this model accepts as native input."""

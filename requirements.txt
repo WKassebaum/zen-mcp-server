@@ -1,7 +1,7 @@
 mcp>=1.7.0,<2  # 1.7.0 added types.ToolAnnotations (server.py); 2.x removed Server.list_tools
-google-genai>=1.19.0,<2
+google-genai>=2.30.1,<3  # 2.30.1 added automatic long-decode continuation (Gemini 4); 3.x defaults to API v1, which lacks some preview models
 openai>=1.66.0,<3  # 1.66.0 added client.responses (Responses API: GPT-6 and -pro models)
-pydantic>=2.0.0
+pydantic>=2.12.5,<2.14  # google-genai 2.30.1 needs 2.12.5; mcp 1.19 imports a pydantic internal that 2.14 removed (mcp 1.30 is fine)
 python-dotenv>=1.0.0
 importlib-resources>=5.0.0; python_version<"3.9"
 

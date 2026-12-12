@@ -167,11 +167,14 @@ Found while building phase 5b (2026-10-04); none blocks it.
 - **Fix direction (remaining):** add price or latency to the catalogs, or preference lists for Custom, Azure and DIAL.
 
 ### Gemini 4 long decode and thinking levels
-- **Recorded:** 2026-12-11
-- **What:** with zen's thinking budget at the full 32,768 tokens, a hard maths prompt at zen's medium and high thinking ran 4-9 minutes on gemini-4-carbon, -neon and -hydrogen and ended MAX_TOKENS with no answer. One billed call; the provider does not retry it. Gemini 4 can spend more than its 64K-per-request output on thinking, and continuing needs long decode: resend the request with a `continuation_token` while `finish_reason` is CONTINUATION. Ordinary prompts finish in 6-19 s.
-- **Stopgap (2026-12-11):** `max_thinking_tokens` is 8,192 for the three Gemini 4 models, so zen's budgets map to the lower thinking levels. With it, all nine model and mode runs of that prompt answered in 4-156 s. The budget-to-level mapping is observed, not documented. gemini-4-carbon is held at score 19, so `frontier` is not a thinking-capped model.
-- **OpenRouter:** Chat Completions requests to `google/gemini-4-*` send no reasoning setting, so they run at Google's default level, high on Neon and Hydrogen. The cap does not reach them.
-- **Fix direction:** google-genai >= 2.30.1 continues automatically (zen pins <2; 1.46 installed) and has `thinking_level` (from 1.52). Then lift the cap, send `thinking_level` per model, set `max_output_tokens` above 65,536 where long decode is wanted, record thinking tokens on MAX_TOKENS replies (usage reports input only today), and give OpenRouter Gemini 4 requests a reasoning setting.
+- **Recorded:** 2026-12-11. **Updated:** 2026-12-12: zen needs google-genai >= 2.30.1, sends Gemini 4 a `thinking_level` and lets the SDK continue long-decode answers up to 262,144 output tokens (`thinking_levels`, `long_decode_max_output_tokens` in conf/gemini_models.json).
+- **Why:** Gemini 4 can think past one request's 64K output. Without continuation, a hard maths prompt at zen's medium and high thinking ran 4-9 minutes and ended MAX_TOKENS with no answer. With it (2026-12-12, google-genai 2.34): Carbon high 733 s, Neon high 381 s, Carbon medium 97 s, Hydrogen max 150 s, all correct. Ordinary prompts take 5-15 s. An older SDK falls back to the 8,192-token budget that shipped in bb01673 (Carbon high answered in 110 s that way).
+- **Cost:** a continued answer bills every continuation request's input again (Carbon high: 98,505 input tokens for a 67-token prompt, a third of it cached). Usage now counts thinking as output (`thinking_tokens` is the thinking share).
+- **Open:**
+  - `max` is `high` natively: `xhigh` arrives in google-genai 3.3, and 3.x defaults to API v1, which lacks preview models and explicit caching. Moving to 3.x needs `api_version="v1beta"` or retiring the preview models.
+  - OpenRouter does not continue: zen sends `reasoning.effort` (low for Carbon, up to medium for Neon and Hydrogen; single runs, see the catalog descriptions), so Carbon via OpenRouter thinks very little.
+  - gemini-4-carbon stays at score 19, so `frontier` stays on Claude Fable 5.2 / GPT-6.3 Astra. Raising it is the user's call.
+  - The `zen` CLI (Homebrew Python 3.13 user site) and the MCP server (.zen_venv) each need google-genai upgraded to get long decode.
 
 ## Watchlist (not addable yet)
 

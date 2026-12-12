@@ -52,7 +52,7 @@ def test_score_20_outranks_19_when_everything_else_is_equal():
 
 
 def test_native_catalog_top_three_are_the_20_score_flagships():
-    # gemini-4-carbon is held at 19 while zen caps Gemini 4 thinking (conf/gemini_models.json)
+    # gemini-4-carbon is held at 19 until its score is decided (docs/plans/BACKLOG.md, Gemini 4 long decode)
     providers = [
         cls(api_key="test-key")
         for cls in (GeminiModelProvider, OpenAIModelProvider, AnthropicProvider, XAIModelProvider)

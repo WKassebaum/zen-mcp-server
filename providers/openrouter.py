@@ -212,6 +212,19 @@ class OpenRouterProvider(OpenAICompatibleProvider):
             options["extra_body"] = {"plugins": [{"id": "file-parser", "pdf": {"engine": "native"}}]}
         return options
 
+    def _chat_request_options(
+        self, capabilities: Optional[ModelCapabilities], thinking_mode: Optional[str]
+    ) -> dict[str, dict]:
+        """OpenRouter's unified ``reasoning.effort`` for models that take thinking levels (Gemini 4).
+
+        OpenRouter does not continue long-decode answers, so the catalog lists only levels that answered a hard prompt
+        within one request, and no thinking mode asks for medium (stepped down to what is listed) instead of the
+        model's default (high on Neon and Hydrogen). Single runs, 2026-12-12: Carbon medium and Hydrogen high each
+        thought through all 65,536 output tokens without answering.
+        """
+        level = capabilities.thinking_level_for(thinking_mode or "medium") if capabilities else None
+        return {"extra_body": {"reasoning": {"effort": level}}} if level else {}
+
     def _check_media_response(self, response, model_name: str, media_attached: list[dict]) -> None:
         """Raise OpenRouterParsedMediaError when OpenRouter parsed a file into text instead of passing it natively.
 

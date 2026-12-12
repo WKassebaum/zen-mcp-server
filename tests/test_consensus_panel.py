@@ -85,7 +85,7 @@ def test_openrouter_adds_one_model_per_vendor_not_already_on_the_panel():
             "claude-fable-5-2",  # native Anthropic: anthropic/claude-fable-5.2 is not added beside it
             "openai/gpt-6.3-astra",
             "x-ai/grok-4.7",
-            "google/gemini-4-carbon",  # 106, held at 19 while zen caps Gemini 4 thinking
+            "google/gemini-4-carbon",  # 106, held at 19 (docs/plans/BACKLOG.md)
         ]
         assert [_vendor(name) for name in panel] == ["anthropic", "openai", "xai", "google"]
 

@@ -100,7 +100,7 @@ def test_frontier_is_the_top_ranked_model_across_providers():
         assert capabilities.get_effective_capability_rank() == 111
         available = ModelProviderRegistry.get_available_models(respect_restrictions=True)
         assert _rank(model) == max(_rank(name) for name in available)
-        # gpt-6.3-astra is the only 111 (gemini-4-carbon is held at 19 while zen caps its thinking), and a premium
+        # gpt-6.3-astra is the only 111 (gemini-4-carbon is held at 19, docs/plans/BACKLOG.md), and a premium
         # model may win
         assert _rank("gemini-4-carbon") < _rank(model)
         assert model == "gpt-6.3-astra"

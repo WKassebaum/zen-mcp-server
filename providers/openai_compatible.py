@@ -473,6 +473,15 @@ class OpenAICompatibleProvider(ModelProvider):
         for key, value in options.items():
             params[key] = {**(params.get(key) or {}), **value}
 
+    def _chat_request_options(
+        self, capabilities: Optional[ModelCapabilities], thinking_mode: Optional[str]
+    ) -> dict[str, dict]:
+        """Extra ``create()`` keyword arguments for a Chat Completions request, merged like the media options.
+
+        None here; OpenRouter sends a reasoning effort for models that take thinking levels.
+        """
+        return {}
+
     def _check_media_response(self, response, model_name: str, media_attached: list[dict]) -> None:
         """Raise when ``response`` shows the media did not reach the model as sent. Called with every response to a
         request that carried media, before it is returned. Nothing to check here; OpenRouter checks for parsing."""
@@ -761,6 +770,9 @@ class OpenAICompatibleProvider(ModelProvider):
                 **kwargs,
             )
 
+        self._merge_request_options(
+            completion_params, self._chat_request_options(capabilities, kwargs.get("thinking_mode"))
+        )
         self._merge_request_options(completion_params, media_options)
 
         # Retry logic with progressive delays

@@ -25,6 +25,12 @@ from .shared import ModelCapabilities, ModelResponse, ProviderType, usage_count
 
 logger = logging.getLogger(__name__)
 
+# google-genai >= 2.30.1 continues a long-decode answer by itself; an older SDK cannot (no continuation fields).
+_SDK_HAS_LONG_DECODE = "automatic_continuation" in types.GenerateContentConfig.model_fields
+_SDK_HAS_XHIGH = hasattr(getattr(types, "ThinkingLevel", None), "XHIGH")  # ThinkingLevel arrived in 1.52
+# Thinking budget ceiling for models that take levels (Gemini 4) when the SDK cannot continue
+LEGACY_SDK_THINKING_CAP = 8192
+
 
 class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
     """First-party Gemini integration built on the official Google SDK.
@@ -56,10 +62,9 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
 
     # Model-specific thinking token limits (fallback when registry omits max_thinking_tokens)
     MAX_THINKING_TOKENS = {
-        # Gemini 4: capped until zen supports long decode (see the catalog descriptions)
-        "gemini-4-carbon": 8192,
-        "gemini-4-neon": 8192,
-        "gemini-4-hydrogen": 8192,
+        "gemini-4-carbon": 32768,
+        "gemini-4-neon": 32768,
+        "gemini-4-hydrogen": 32768,
         "gemini-3.1-pro-preview": 32768,
         "gemini-3.5-flash-lite": 24576,
         "gemini-3.6-flash": 32768,
@@ -221,8 +226,26 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
         if max_output_tokens:
             generation_config.max_output_tokens = max_output_tokens
 
+        # Gemini 4 takes a thinking level, and long decode lets one answer span several requests: a hard prompt can
+        # think past one request's 64K output, and without continuation it ends MAX_TOKENS with no text.
+        # google-genai >= 2.30.1 runs the continuation requests itself (automatic_continuation).
+        if capabilities.supports_extended_thinking and capabilities.thinking_levels and _SDK_HAS_LONG_DECODE:
+            level = capabilities.thinking_level_for(effective_thinking_mode)
+            if level == "xhigh" and not _SDK_HAS_XHIGH:
+                level = "high"
+            if level:
+                generation_config.thinking_config = types.ThinkingConfig(thinking_level=level)
+            generation_config.automatic_continuation = True  # explicit: not every 2.x SDK turns it on by default
+            if not max_output_tokens and capabilities.long_decode_max_output_tokens:
+                generation_config.max_output_tokens = capabilities.long_decode_max_output_tokens
+        elif capabilities.supports_extended_thinking and capabilities.thinking_levels:
+            # An older google-genai (zen needs >= 2.30.1) cannot continue: keep the thinking budget small enough that
+            # the answer fits one request (8,192 tokens answered every mode on 2026-12-11; 32,768 did not).
+            if effective_thinking_mode in self.THINKING_BUDGETS:
+                budget = int(LEGACY_SDK_THINKING_CAP * self.THINKING_BUDGETS[effective_thinking_mode])
+                generation_config.thinking_config = types.ThinkingConfig(thinking_budget=budget)
         # Add thinking configuration for models that support it
-        if capabilities.supports_extended_thinking and effective_thinking_mode in self.THINKING_BUDGETS:
+        elif capabilities.supports_extended_thinking and effective_thinking_mode in self.THINKING_BUDGETS:
             # Get model's max thinking tokens and calculate actual budget
             model_config = capability_map.get(resolved_model_name)
             if model_config and model_config.max_thinking_tokens > 0:
@@ -372,6 +395,15 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
                         usage["output_tokens"] = value
                 except (AttributeError, TypeError):
                     pass
+
+                # Thinking is billed as output but reported apart (thoughts_token_count): count it in, as the OpenAI and
+                # Anthropic usage figures do. A long-decode answer also bills every continuation request's input, so
+                # prompt_token_count can be far above the prompt's own size.
+                thoughts = usage_count(getattr(metadata, "thoughts_token_count", None))
+                if thoughts:
+                    output_tokens = (output_tokens or 0) + thoughts
+                    usage["output_tokens"] = output_tokens
+                    usage["thinking_tokens"] = thoughts
 
                 # Calculate total only if both values are available and valid
                 if input_tokens is not None and output_tokens is not None:
