@@ -96,7 +96,7 @@ class OpenRouterProvider(OpenAICompatibleProvider):
     # of a list allowed, the registry ranks the allowed models instead (ModelProviderRegistry._pick_by_rank).
     PREFERRED_MODELS: ClassVar[dict[str, tuple[str, ...]]] = {
         "extended_reasoning": (
-            "openai/gpt-6.2-astra",
+            "openai/gpt-6.3-astra",
             "anthropic/claude-fable-5.2",
             "google/gemini-3.1-pro-preview",
             "x-ai/grok-4.7",

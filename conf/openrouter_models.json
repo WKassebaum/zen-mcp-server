@@ -684,11 +684,35 @@
       "intelligence_score": 11
     },
     {
-      "model_name": "openai/gpt-6.2-astra",
+      "model_name": "openai/gpt-6.3-astra",
       "aliases": [
         "gpt-6",
         "gpt6",
         "astra",
+        "gpt-6.3",
+        "gpt6.3",
+        "gpt-6.3-astra"
+      ],
+      "premium": true,
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_extended_thinking": true,
+      "supports_json_mode": true,
+      "supports_function_calling": true,
+      "supports_images": true,
+      "max_image_size_mb": 20.0,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "default_reasoning_effort": "high",
+      "use_openai_response_api": true,
+      "description": "GPT-6.3 Astra (released 2026-12-11) via OpenRouter - OpenAI flagship (API ID gpt-6.3-astra), successor to GPT-6.2 Astra at the same price; reasoning.effort low..max. 1.05M context, $8/$40 per 1M tokens.",
+      "supports_pdf": true,
+      "intelligence_score": 20,
+      "allow_code_generation": true
+    },
+    {
+      "model_name": "openai/gpt-6.2-astra",
+      "aliases": [
         "gpt-6.2",
         "gpt6.2",
         "gpt-6.2-astra"
@@ -705,9 +729,9 @@
       "temperature_constraint": "fixed",
       "default_reasoning_effort": "high",
       "use_openai_response_api": true,
-      "description": "GPT-6.2 Astra (released 2026-11-17) via OpenRouter - OpenAI flagship (API ID gpt-6.2-astra), successor to GPT-6 Astra; reasoning.effort low..max. 1.05M context, $8/$40 per 1M tokens.",
+      "description": "GPT-6.2 Astra (released 2026-11-17) via OpenRouter - Previous OpenAI flagship (API ID gpt-6.2-astra), superseded by GPT-6.3 Astra; reasoning.effort low..max. 1.05M context, $8/$40 per 1M tokens.",
       "supports_pdf": true,
-      "intelligence_score": 20,
+      "intelligence_score": 19,
       "allow_code_generation": true
     },
     {
@@ -730,7 +754,7 @@
       "use_openai_response_api": true,
       "description": "GPT-6.2 Sol (released 2026-11-17) via OpenRouter - OpenAI's go-to model for everyday coding and agents, successor to GPT-6.1 Sol; reasoning.effort low..max. 1.05M context, $2/$10 per 1M tokens.",
       "supports_pdf": true,
-      "intelligence_score": 20,
+      "intelligence_score": 19,
       "allow_code_generation": true
     },
     {

@@ -47,6 +47,10 @@ xAI reads files through a paid search tool, and Grok takes media only through th
 2026-11-17 model bump: scripts/probe_media_support.py --repeat 2, PDF, on the six models added that day.
 anthropic claude-fable-5-2 and claude-haiku-5-5; openai gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-sol and gpt-6.1-terra;
 and the same six through OpenRouterProvider: zebra.pdf 2/2 each. The image-only PDFs were not re-run for them.
+
+2026-12-11 model bump: scripts/probe_media_support.py --repeat 2 --kinds pdf on openai gpt-6.3-astra and, through
+OpenRouterProvider, openai/gpt-6.3-astra: zebra.pdf 2/2 each (48 input tokens, as gpt-6.2-astra). OpenRouter also lists
+audio input for it; the OpenAI encoders send no audio, so it is not flagged.
 """
 
 PROBED: dict[tuple[str, str], frozenset[str]] = {
@@ -75,6 +79,7 @@ PROBED: dict[tuple[str, str], frozenset[str]] = {
     ("anthropic", "claude-sonnet-4-5-20250929"): frozenset({"pdf"}),
     ("anthropic", "claude-haiku-5-5"): frozenset({"pdf"}),
     ("anthropic", "claude-haiku-4-5-20251001"): frozenset({"pdf"}),
+    ("openai", "gpt-6.3-astra"): frozenset({"pdf"}),
     ("openai", "gpt-6.2-astra"): frozenset({"pdf"}),
     ("openai", "gpt-6.2-sol"): frozenset({"pdf"}),
     ("openai", "gpt-6-astra"): frozenset({"pdf"}),
@@ -127,6 +132,7 @@ PROBED: dict[tuple[str, str], frozenset[str]] = {
     ("openrouter", "openai/o3"): frozenset({"pdf"}),
     ("openrouter", "openai/o3-pro"): frozenset({"pdf"}),
     ("openrouter", "openai/o4-mini"): frozenset({"pdf"}),
+    ("openrouter", "openai/gpt-6.3-astra"): frozenset({"pdf"}),
     ("openrouter", "openai/gpt-6.2-astra"): frozenset({"pdf"}),
     ("openrouter", "openai/gpt-6.2-sol"): frozenset({"pdf"}),
     ("openrouter", "openai/gpt-6-astra"): frozenset({"pdf"}),

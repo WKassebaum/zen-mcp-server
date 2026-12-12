@@ -126,11 +126,12 @@ class OpenAIModelProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider)
 
         if category == ToolModelCategory.EXTENDED_REASONING:
             # Prefer the most capable models for deep reasoning and coding tasks
-            # GPT-6.2 Astra is the current flagship (Nov 2026); GPT-6.2 Sol is the cheaper high-end tier.
+            # GPT-6.3 Astra is the current flagship (Dec 2026); GPT-6.2 Sol is the cheaper high-end tier.
             # Only IDs the OpenAI API currently serves belong here - the gpt-5.x-thinking/-instant
             # ChatGPT names and o3-pro return "model does not exist" upstream.
             preferred = find_first(
                 [
+                    "gpt-6.3-astra",
                     "gpt-6.2-astra",
                     "gpt-6.2-sol",
                     "gpt-6-astra",

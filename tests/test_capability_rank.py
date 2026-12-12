@@ -51,14 +51,14 @@ def test_score_20_outranks_19_when_everything_else_is_equal():
     assert top > next_best > 100
 
 
-def test_native_catalog_top_five_are_the_20_score_flagships():
+def test_native_catalog_top_four_are_the_20_score_flagships():
     providers = [
         cls(api_key="test-key")
         for cls in (GeminiModelProvider, OpenAIModelProvider, AnthropicProvider, XAIModelProvider)
     ]
-    top_five = [name for _rank, name in _ranked(providers)[:5]]
-    assert set(top_five) == {"claude-fable-5-2", "gpt-6.2-astra", "gemini-3.1-pro-preview", "gpt-6.2-sol", "grok-4.7"}
-    assert not any(name.startswith("claude-opus-4") for name in top_five)
+    top_four = [name for _rank, name in _ranked(providers)[:4]]
+    assert set(top_four) == {"claude-fable-5-2", "gpt-6.3-astra", "gemini-3.1-pro-preview", "grok-4.7"}
+    assert not any(name.startswith("claude-opus-4") for name in top_four)
 
 
 class _MediaProvider:

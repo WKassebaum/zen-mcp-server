@@ -26,7 +26,7 @@ FOUR_KEYS = {
     "ANTHROPIC_API_KEY": "test-key",
 }
 # conftest registers Gemini, OpenAI and xAI on dummy keys: the panel every test below gets unless it configures others
-CONFTEST_PANEL = ["grok-4.7", "gemini-3.1-pro-preview", "gpt-6.2-astra"]
+CONFTEST_PANEL = ["grok-4.7", "gemini-3.1-pro-preview", "gpt-6.3-astra"]
 
 
 def _clear_providers():
@@ -65,7 +65,7 @@ def _vendor(model_name: str) -> str:
 def test_four_providers_give_four_vendors_each_its_top_model():
     with _configured(FOUR_KEYS):
         panel = ModelProviderRegistry.frontier_panel()
-        assert panel == ["grok-4.7", "gemini-3.1-pro-preview", "claude-fable-5-2", "gpt-6.2-astra"]
+        assert panel == ["grok-4.7", "gemini-3.1-pro-preview", "claude-fable-5-2", "gpt-6.3-astra"]
         assert len({_vendor(name) for name in panel}) == 4
         for name in panel:
             provider = ModelProviderRegistry.get_provider_for_model(name)
@@ -84,7 +84,7 @@ def test_openrouter_adds_one_model_per_vendor_not_already_on_the_panel():
         assert panel == [
             "claude-fable-5-2",  # native Anthropic: anthropic/claude-fable-5.2 is not added beside it
             "google/gemini-3.1-pro-preview",
-            "openai/gpt-6.2-astra",
+            "openai/gpt-6.3-astra",
             "x-ai/grok-4.7",
         ]
         assert [_vendor(name) for name in panel] == ["anthropic", "google", "openai", "xai"]
@@ -95,7 +95,7 @@ def test_openrouter_alone_gives_a_full_panel():
         assert ModelProviderRegistry.frontier_panel() == [
             "anthropic/claude-fable-5.2",
             "google/gemini-3.1-pro-preview",
-            "openai/gpt-6.2-astra",
+            "openai/gpt-6.3-astra",
             "x-ai/grok-4.7",
         ]
 
@@ -103,7 +103,7 @@ def test_openrouter_alone_gives_a_full_panel():
 def test_a_pdf_panel_leaves_out_grok():
     with _configured(FOUR_KEYS):
         panel = ModelProviderRegistry.frontier_panel(required_media=PDF_ONLY)
-        assert panel == ["gemini-3.1-pro-preview", "claude-fable-5-2", "gpt-6.2-astra"]
+        assert panel == ["gemini-3.1-pro-preview", "claude-fable-5-2", "gpt-6.3-astra"]
         for name in panel:
             provider = ModelProviderRegistry.get_provider_for_model(name)
             assert MediaKind.PDF in provider.get_capabilities(name).supported_media_kinds()
@@ -194,14 +194,14 @@ async def test_frontier_expands_where_it_stands_and_skips_a_member_named_again()
     models = [
         {"model": "o3", "stance": "against"},
         {"model": "frontier", "stance": "for"},
-        {"model": "gpt-6.2-astra", "stance": "for"},  # also on the panel: listed once
+        {"model": "gpt-6.3-astra", "stance": "for"},  # also on the panel: listed once
     ]
     await _step_one(tool, models=models)
     assert [(m["model"], m["stance"]) for m in tool.models_to_consult] == [
         ("o3", "against"),
         ("grok-4.7", "for"),
         ("gemini-3.1-pro-preview", "for"),
-        ("gpt-6.2-astra", "for"),
+        ("gpt-6.3-astra", "for"),
     ]
 
 
@@ -225,7 +225,7 @@ async def test_fast_balanced_and_auto_resolve_with_the_consensus_category():
     assert tool.models_to_consult == [
         {"model": "gpt-6-luna", "picked_by": "fast"},
         {"model": "gpt-6.2-sol", "stance": "against", "picked_by": "balanced"},
-        {"model": "gpt-6.2-astra", "picked_by": "auto"},
+        {"model": "gpt-6.3-astra", "picked_by": "auto"},
     ]
 
 

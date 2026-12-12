@@ -62,8 +62,9 @@ class TestSupportedModelsAliases:
         assert provider._resolve_model_name("o3mini") == "o3-mini"
         assert provider._resolve_model_name("sol") == "gpt-6.2-sol"
         # bare aliases follow the current model; a versioned name still pins the older one
-        assert provider._resolve_model_name("gpt-6") == "gpt-6.2-astra"
-        assert provider._resolve_model_name("astra") == "gpt-6.2-astra"
+        assert provider._resolve_model_name("gpt-6") == "gpt-6.3-astra"
+        assert provider._resolve_model_name("astra") == "gpt-6.3-astra"
+        assert provider._resolve_model_name("gpt-6.2") == "gpt-6.2-astra"
         assert provider._resolve_model_name("gpt-6-astra") == "gpt-6-astra"
         assert provider._resolve_model_name("gpt-6-sol") == "gpt-6-sol"
         assert provider._resolve_model_name("gpt-6.1-sol") == "gpt-6.1-sol"

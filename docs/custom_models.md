@@ -61,7 +61,7 @@ The curated defaults in `conf/openrouter_models.json` include popular entries su
 | `flashlite` | `google/gemini-3.5-flash-lite` | Cheap high-throughput Gemini |
 | `kimi`, `k3` | `moonshotai/kimi-k3` | Moonshot open-weight frontier (1M ctx; may 429) |
 | `kimi-k2.6` | `moonshotai/kimi-k2.6` | Cheaper Kimi fallback |
-| `gpt-6`, `astra` | `openai/gpt-6.2-astra` | OpenAI flagship |
+| `gpt-6`, `astra` | `openai/gpt-6.3-astra` | OpenAI flagship |
 | `sol` | `openai/gpt-6.2-sol` | Cost-efficient high-end GPT-6 |
 | `terra` | `openai/gpt-6.1-terra` | Mid-tier GPT-6 below Sol |
 | `luna` | `openai/gpt-6-luna` | Fast, low-cost GPT-6 |

@@ -99,7 +99,7 @@ class TestModelSelection:
 
             model = ModelProviderRegistry.get_preferred_fallback_model(ToolModelCategory.EXTENDED_REASONING)
             # OpenAI prefers GPT-6 Astra for extended reasoning (flagship as of Sept 2026)
-            assert model == "gpt-6.2-astra"
+            assert model == "gpt-6.3-astra"
 
     def test_extended_reasoning_with_gemini_only(self):
         """Test EXTENDED_REASONING prefers pro when only Gemini is available."""
@@ -199,7 +199,7 @@ class TestFlexibleModelSelection:
                 "env": {"OPENAI_API_KEY": "test-key"},
                 "provider_type": ProviderType.OPENAI,
                 "category": ToolModelCategory.EXTENDED_REASONING,
-                "expected": "gpt-6.2-astra",  # GPT-6 Astra is the current OpenAI flagship
+                "expected": "gpt-6.3-astra",  # GPT-6.3 Astra is the current OpenAI flagship
             },
             # Case 2: Gemini provider for fast response
             {
