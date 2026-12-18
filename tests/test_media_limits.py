@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 import utils.media
+from tests.sparse import extend_sparse
 from utils.media import (
     MEDIA_MAX_BYTES,
     MediaNotSupportedError,
@@ -59,7 +60,7 @@ def _write(path: Path, head: bytes, size: int | None = None) -> str:
     with path.open("wb") as handle:
         handle.write(head)
         if size is not None:
-            handle.truncate(size)
+            extend_sparse(handle, size)
     return str(path)
 
 

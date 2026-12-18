@@ -10,6 +10,7 @@ import pytest
 from providers.gemini import GeminiModelProvider
 from providers.openai import OpenAIModelProvider
 from providers.registry import ModelProviderRegistry
+from tests.sparse import extend_sparse
 from tools.chat import ChatTool
 from tools.codereview import CodeReviewTool
 from tools.shared.exceptions import ToolExecutionError
@@ -24,7 +25,7 @@ def _sparse_video(tmp_path, size=2 * 1024 * 1024) -> str:
     clip = tmp_path / "screen.mp4"
     with clip.open("wb") as handle:
         handle.write(b"\x00\x00\x00\x10ftypisom\x00\x00\x02\x00")
-        handle.truncate(size)
+        extend_sparse(handle, size)
     return str(clip)
 
 
