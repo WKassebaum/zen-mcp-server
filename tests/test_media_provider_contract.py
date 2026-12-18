@@ -9,6 +9,7 @@ from providers.anthropic import AnthropicProvider
 from providers.gemini import GeminiModelProvider
 from providers.openai import OpenAIModelProvider
 from providers.xai import XAIModelProvider
+from tests.sparse import extend_sparse
 from utils.media import MEDIA_MAX_BYTES, MediaKind, MediaNotSupportedError, classify_media
 
 FIXTURES = Path(__file__).parent / "fixtures" / "media"
@@ -41,7 +42,7 @@ def test_oversized_media_is_refused_even_with_an_encoder(tmp_path):
     huge = tmp_path / "huge.mp4"
     with huge.open("wb") as handle:
         handle.write(b"\x00\x00\x00\x10ftypisom\x00\x00\x02\x00")
-        handle.truncate(MEDIA_MAX_BYTES + 1)  # sparse: nothing real is written
+        extend_sparse(handle, MEDIA_MAX_BYTES + 1)  # sparse: nothing real is written
     with patch.object(GeminiModelProvider, "MEDIA_KINDS", frozenset(MediaKind)):
         with pytest.raises(MediaNotSupportedError, match="huge.mp4"):
             GeminiModelProvider(api_key="test-key").ensure_media_encodable(classify_media([str(huge)])[1])
