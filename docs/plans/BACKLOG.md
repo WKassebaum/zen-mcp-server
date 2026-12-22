@@ -181,10 +181,10 @@ Found while building phase 5b (2026-10-04); none blocks it.
 - **What:** the Responses API path (`OpenAICompatibleProvider._responses_reasoning`) always sends the catalog's `default_reasoning_effort`, and xAI gets no reasoning setting, so `thinking_mode` and `--thinking-mode` do nothing on those models.
 - **Before wiring it:** every expert-analysis call asks for `high`, so models whose default is `medium` would cost more; some models reject `none` (gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-sol, grok-4.6, grok-4.7). List `thinking_levels` per model from live calls first.
 
-### `zen setup` shows saved API keys in full
+### `zen setup` passes API keys on a command line
 - **Recorded:** 2026-12-22, found by a `zen secaudit` run and confirmed in the code.
-- **What:** `prompt_for_value` in `src/zen_cli/main.py` passes the saved key as Rich's prompt default, and Rich prints defaults, next to the masked copy. Keys also go on the `claude mcp add` command line (`-e NAME=value`), where other local processes can read them while it runs.
-- **Fix direction:** `show_default=False` for keys; pass keys to the MCP registration without argv.
+- **What:** `_setup_mcp_registration` in `src/zen_cli/main.py` runs `claude mcp add ... -e NAME=value`, so other local processes can read the keys while it runs.
+- **Fix direction:** register without keys if the server already gets them from `~/.zen/.env` (check first), or write the config entry without argv.
 
 ### System prompts predate the current model guides
 - **Recorded:** 2026-12-22

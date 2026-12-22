@@ -923,7 +923,8 @@ def setup(ctx):
             if required:
                 prompt_text += " [red](required)[/red]"
 
-        value = Prompt.ask(prompt_text, default=current_value if current_value else "")
+        # Rich prints the default after the prompt, which would show a saved secret in full beside its masked form
+        value = Prompt.ask(prompt_text, default=current_value if current_value else "", show_default=not is_secret)
         return value.strip()
 
     # Configuration items to prompt for
