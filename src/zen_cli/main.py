@@ -310,13 +310,23 @@ def _get_zen_instance(ctx: click.Context) -> ZenCLI:
     return ctx.obj["zen"]
 
 
+# Reasoning depth for one call. Claude gets it as effort and Gemini as a thinking level or budget; OpenAI and Grok
+# models ignore it (docs/plans/BACKLOG.md).
+thinking_mode_option = click.option(
+    "--thinking-mode",
+    type=click.Choice(["minimal", "low", "medium", "high", "max"]),
+    help="Reasoning depth for Claude and Gemini models (default: the tool's or model's own)",
+)
+
+
 @cli.command()
 @click.argument("message")
 @click.option("--model", default="auto", help="Model to use (default: auto)")
+@thinking_mode_option
 @click.option("--files", "-f", multiple=True, help="Context files to include")
 @click.option("--json", "output_json", is_flag=True, help="Output as JSON")
 @click.pass_context
-def chat(ctx, message, model, files, output_json):
+def chat(ctx, message, model, thinking_mode, files, output_json):
     """Chat with AI for brainstorming and quick consultations
 
     Examples:
@@ -337,6 +347,8 @@ def chat(ctx, message, model, files, output_json):
     # sending "files" here is silently discarded by pydantic (see d2773f4).
     if files:
         arguments["absolute_file_paths"] = [os.path.abspath(f) for f in files]
+    if thinking_mode:
+        arguments["thinking_mode"] = thinking_mode
 
     # Execute chat tool asynchronously
     try:
@@ -364,9 +376,10 @@ def chat(ctx, message, model, files, output_json):
     help="Initial confidence level",
 )
 @click.option("--model", default="auto", help="Model to use")
+@thinking_mode_option
 @click.option("--json", "output_json", is_flag=True, help="Output as JSON")
 @click.pass_context
-def debug(ctx, problem, files, confidence, model, output_json):
+def debug(ctx, problem, files, confidence, model, thinking_mode, output_json):
     """Debug issues with systematic investigation
 
     Examples:
@@ -390,6 +403,8 @@ def debug(ctx, problem, files, confidence, model, output_json):
         "relevant_files": [os.path.abspath(f) for f in files] if files else [],
         "files_checked": [os.path.abspath(f) for f in files] if files else [],
     }
+    if thinking_mode:
+        arguments["thinking_mode"] = thinking_mode
 
     try:
         from tools.debug import DebugIssueTool
@@ -416,9 +431,10 @@ def debug(ctx, problem, files, confidence, model, output_json):
     help="Type of review",
 )
 @click.option("--model", default="auto", help="Model to use")
+@thinking_mode_option
 @click.option("--json", "output_json", is_flag=True, help="Output as JSON")
 @click.pass_context
-def codereview(ctx, files, review_type, model, output_json):
+def codereview(ctx, files, review_type, model, thinking_mode, output_json):
     """Professional code review with severity levels
 
     Examples:
@@ -444,6 +460,8 @@ def codereview(ctx, files, review_type, model, output_json):
         "review_type": review_type,
         "model": model,
     }
+    if thinking_mode:
+        arguments["thinking_mode"] = thinking_mode
 
     try:
         from tools.codereview import CodeReviewTool
@@ -1320,11 +1338,12 @@ def analyze(ctx, goal, session, continue_findings, files, analysis_type, model, 
 @click.argument("question", required=False)
 @click.option("--session", "-s", help="Session ID (auto-generated if not provided)")
 @click.option("--continue", "continue_findings", help="Continue with findings/work results")
-@click.option("--thinking-budget", type=int, help="Thinking token budget (128-32768)")
+@thinking_mode_option
+@click.option("--thinking-budget", type=int, help="Has no effect (kept so old scripts run); use --thinking-mode")
 @click.option("--model", "-m", help="AI model to use (must support extended thinking)")
 @click.option("--json", "output_json", is_flag=True, help="Output as JSON")
 @click.pass_context
-def thinkdeep(ctx, question, session, continue_findings, thinking_budget, model, output_json):
+def thinkdeep(ctx, question, session, continue_findings, thinking_mode, thinking_budget, model, output_json):
     """Extended reasoning mode for complex problems
 
     Multi-step workflow with deep reasoning for complex architectural and design decisions.
@@ -1337,7 +1356,7 @@ def thinkdeep(ctx, question, session, continue_findings, thinking_budget, model,
     Examples:
         # Start deep reasoning
         zen thinkdeep "How should we architect this microservice?"
-        zen thinkdeep "Debug this race condition" --thinking-budget 16384
+        zen thinkdeep "Debug this race condition" --thinking-mode max
 
         # Continue reasoning
         zen thinkdeep --session thinkdeep_xxx --continue "Investigated and found..."
@@ -1394,12 +1413,15 @@ def thinkdeep(ctx, question, session, continue_findings, thinking_budget, model,
                 "reasoning_depth": "extended",
             }
 
-            if thinking_budget:
-                arguments["thinking_budget"] = thinking_budget
             if model:
                 arguments["model"] = model
 
             console.print(f"[dim]Starting new workflow session: {session_id}[/dim]\n")
+
+        if thinking_budget:
+            click.echo("Warning: --thinking-budget has no effect; use --thinking-mode", err=True)
+        if thinking_mode:
+            arguments["thinking_mode"] = thinking_mode
 
         # Execute workflow step
         result = asyncio.run(ThinkDeepTool().execute(arguments))

@@ -97,6 +97,7 @@ class OpenRouterProvider(OpenAICompatibleProvider):
     PREFERRED_MODELS: ClassVar[dict[str, tuple[str, ...]]] = {
         "extended_reasoning": (
             "openai/gpt-6.3-astra",
+            "anthropic/claude-opus-5.6",
             "anthropic/claude-fable-5.2",
             "google/gemini-4-carbon",
             "x-ai/grok-4.7",
@@ -105,13 +106,15 @@ class OpenRouterProvider(OpenAICompatibleProvider):
         ),
         "balanced": (
             "openai/gpt-6.2-sol",
-            "anthropic/claude-sonnet-5.5",
+            "anthropic/claude-sonnet-5.6",
             "google/gemini-4-neon",
             "x-ai/grok-4.7",
+            "anthropic/claude-sonnet-5.5",
             "openai/gpt-5.6-sol",
         ),
         "fast_response": (
             "openai/gpt-6-luna",
+            "google/gemini-helium",
             "google/gemini-4-hydrogen",
             "anthropic/claude-haiku-5.5",
             "x-ai/grok-4.6",
@@ -215,14 +218,18 @@ class OpenRouterProvider(OpenAICompatibleProvider):
     def _chat_request_options(
         self, capabilities: Optional[ModelCapabilities], thinking_mode: Optional[str]
     ) -> dict[str, dict]:
-        """OpenRouter's unified ``reasoning.effort`` for models that take thinking levels (Gemini 4).
+        """OpenRouter's unified ``reasoning.effort`` for models that take thinking levels (Gemini 4, Claude 4.6+).
 
-        OpenRouter does not continue long-decode answers, so the catalog lists only levels that answered a hard prompt
+        Without a thinking mode, a model gets its catalog default_reasoning_effort, or medium.
+
+        Gemini: OpenRouter does not continue long-decode answers, so the catalog lists only levels that answered a hard prompt
         within one request, and no thinking mode asks for medium (stepped down to what is listed) instead of the
         model's default (high on Neon and Hydrogen). Single runs, 2026-12-12: Carbon medium and Hydrogen high each
         thought through all 65,536 output tokens without answering.
         """
-        level = capabilities.thinking_level_for(thinking_mode or "medium") if capabilities else None
+        if not capabilities:
+            return {}
+        level = capabilities.thinking_level_for(thinking_mode or capabilities.default_reasoning_effort or "medium")
         return {"extra_body": {"reasoning": {"effort": level}}} if level else {}
 
     def _check_media_response(self, response, model_name: str, media_attached: list[dict]) -> None:

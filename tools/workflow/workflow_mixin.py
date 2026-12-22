@@ -1622,7 +1622,7 @@ class BaseWorkflowMixin(ABC):
             )
             self._sent_own_media = [attachment.path for attachment in plan.own]
 
-            if model_response.content:
+            if (model_response.content or "").strip():
                 content = model_response.content.strip()
 
                 # Try to extract JSON from markdown code blocks if present
@@ -1652,7 +1652,11 @@ class BaseWorkflowMixin(ABC):
                     }
                     return self._with_response_metadata(plain_text_analysis, model_response, plan.left_out)
             else:
-                empty = {"error": "No response from model", "status": "empty_response"}
+                finish_reason = (model_response.metadata or {}).get("finish_reason", "unknown")
+                empty = {
+                    "error": f"No response from model (finish reason: {finish_reason})",
+                    "status": "empty_response",
+                }
                 return self._with_response_metadata(empty, model_response, plan.left_out)
 
         except ToolExecutionError:

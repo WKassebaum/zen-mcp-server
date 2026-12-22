@@ -56,11 +56,15 @@ tokens). OpenRouter lists no file input for it, so PDF was not probed.
 Same day, Gemini 4: scripts/probe_media_support.py --provider google --repeat 2 on gemini-4-carbon, gemini-4-neon and
 gemini-4-hydrogen, and --provider openrouter --repeat 2 on google/gemini-4-*: zebra.pdf, pelican.wav and otter.mp4 2/2 each,
 natively and through OpenRouterProvider.
+
+2026-12-22 model bump: scripts/probe_media_support.py --repeat 2 on claude-opus-5-6 and claude-sonnet-5-6 (PDF) and
+gemini-helium (PDF, audio, video), natively and through OpenRouterProvider: every kind 2/2.
 """
 
 PROBED: dict[tuple[str, str], frozenset[str]] = {
     ("google", "gemini-4-carbon"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-4-neon"): frozenset({"pdf", "audio", "video"}),
+    ("google", "gemini-helium"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-4-hydrogen"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-3.1-pro-preview"): frozenset({"pdf", "audio", "video"}),
     ("google", "gemini-3.8-flash"): frozenset({"pdf", "audio", "video"}),
@@ -70,6 +74,8 @@ PROBED: dict[tuple[str, str], frozenset[str]] = {
     ("google", "gemini-2.5-flash-lite"): frozenset({"pdf", "video"}),
     ("anthropic", "claude-fable-5-2"): frozenset({"pdf"}),
     ("anthropic", "claude-fable-5-1"): frozenset({"pdf"}),
+    ("anthropic", "claude-opus-5-6"): frozenset({"pdf"}),
+    ("anthropic", "claude-sonnet-5-6"): frozenset({"pdf"}),
     ("anthropic", "claude-opus-5-5"): frozenset({"pdf"}),
     ("anthropic", "claude-opus-5"): frozenset({"pdf"}),
     ("anthropic", "claude-fable-5"): frozenset({"pdf"}),
@@ -109,6 +115,8 @@ PROBED: dict[tuple[str, str], frozenset[str]] = {
     ("xai", "grok-4.20-0309-non-reasoning"): frozenset({"pdf"}),
     ("openrouter", "anthropic/claude-fable-5.2"): frozenset({"pdf"}),
     ("openrouter", "anthropic/claude-fable-5.1"): frozenset({"pdf"}),
+    ("openrouter", "anthropic/claude-opus-5.6"): frozenset({"pdf"}),
+    ("openrouter", "anthropic/claude-sonnet-5.6"): frozenset({"pdf"}),
     ("openrouter", "anthropic/claude-opus-5.5"): frozenset({"pdf"}),
     ("openrouter", "anthropic/claude-opus-5"): frozenset({"pdf"}),
     ("openrouter", "anthropic/claude-fable-5"): frozenset({"pdf"}),
@@ -121,6 +129,7 @@ PROBED: dict[tuple[str, str], frozenset[str]] = {
     ("openrouter", "anthropic/claude-opus-4.1"): frozenset({"pdf"}),
     ("openrouter", "google/gemini-4-carbon"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "google/gemini-4-neon"): frozenset({"pdf", "audio", "video"}),
+    ("openrouter", "google/gemini-helium"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "google/gemini-4-hydrogen"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "google/gemini-3.1-pro-preview"): frozenset({"pdf", "audio", "video"}),
     ("openrouter", "google/gemini-3.8-flash"): frozenset({"pdf", "audio", "video"}),

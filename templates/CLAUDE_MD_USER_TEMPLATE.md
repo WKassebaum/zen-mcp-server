@@ -190,8 +190,8 @@ Zen MCP enables your AI assistant (Claude, Codex, etc.) to orchestrate multiple 
 ### Recommended Models by Task
 
 **Fast Responses (< 2 seconds):**
-- `gemini-4-hydrogen` - Gemini's fast, cost-efficient default
-- `flash` - Alias for gemini-4-hydrogen
+- `gemini-helium` - Gemini's fast, cost-efficient default
+- `flash` - Alias for gemini-helium
 - `flashlite` - Even faster, lightweight
 
 **Deep Analysis & Complex Reasoning:**

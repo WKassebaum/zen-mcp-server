@@ -82,7 +82,7 @@ def test_intent_words_are_case_insensitive_and_nothing_else_is_one():
     assert INTENT_MODELS == ("frontier", "balanced", "fast")
     for word in ("frontier", "FRONTIER", "Balanced", "fast", " fast ", "auto", "AUTO"):
         assert ModelProviderRegistry.is_model_intent(word), word
-    for name in ("gemini-4-hydrogen", "flash", "pro", "frontier-1", "", None):
+    for name in ("gemini-helium", "flash", "pro", "frontier-1", "", None):
         assert not ModelProviderRegistry.is_model_intent(name), name
         assert ModelProviderRegistry.resolve_model_intent(name, BALANCED) is None, name
 
@@ -129,16 +129,16 @@ def test_each_word_picks_differently_where_the_categories_differ():
 
 
 def test_frontier_ties_break_by_provider_priority():
-    # gpt-5.4 and gemini-4-hydrogen both rank 106 and grok-4.6 105: Google comes before OpenAI.
+    # gpt-5.4 and gemini-helium both rank 106 and grok-4.6 105: Google comes before OpenAI.
     env = {
         **THREE_KEYS,
         "OPENAI_ALLOWED_MODELS": "gpt-5.4",
-        "GOOGLE_ALLOWED_MODELS": "gemini-4-hydrogen",
+        "GOOGLE_ALLOWED_MODELS": "gemini-helium",
         "XAI_ALLOWED_MODELS": "grok-4.6",
     }
     with _configured(env):
-        assert _rank("gpt-5.4") == _rank("gemini-4-hydrogen") > _rank("grok-4.6")
-        assert ModelProviderRegistry.resolve_model_intent("frontier", BALANCED) == "gemini-4-hydrogen"
+        assert _rank("gpt-5.4") == _rank("gemini-helium") > _rank("grok-4.6")
+        assert ModelProviderRegistry.resolve_model_intent("frontier", BALANCED) == "gemini-helium"
 
 
 def test_an_allow_list_limits_frontier():
@@ -217,7 +217,7 @@ def test_cli_path_resolves_an_intent_word():
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("named", ["gemini-4-hydrogen", "flash", "gpt-6.2-sol", "grok-4.7"])
+@pytest.mark.parametrize("named", ["gemini-helium", "flash", "gpt-6.2-sol", "grok-4.7"])
 async def test_a_named_model_never_goes_through_the_resolver(tmp_path, named):
     refuse = AssertionError("a named model reached the resolver")
     with (

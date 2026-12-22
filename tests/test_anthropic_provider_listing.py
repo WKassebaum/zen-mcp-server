@@ -48,8 +48,8 @@ async def test_listmodels_with_only_an_anthropic_key_reports_anthropic_configure
     content = response["content"]
 
     assert "## Anthropic ✅" in content
-    assert "`claude-opus-5-5`" in content
-    assert "`opus` → `claude-opus-5-5`" in content
+    assert "`claude-opus-5-6`" in content
+    assert "`opus` → `claude-opus-5-6`" in content
     assert "**Configured Providers**: 1" in content
     assert response["metadata"]["configured_providers"] == 1
     assert "Google Gemini ❌" in content
@@ -71,7 +71,7 @@ async def test_listmodels_lists_native_claude_alongside_openrouter():
     content = (await _listmodels_content(env))["content"]
 
     native = content.split("## Anthropic ✅", 1)[1].split("## OpenRouter", 1)[0]
-    assert "`claude-opus-5-5`" in native
+    assert "`claude-opus-5-6`" in native
     assert "**Configured Providers**: 2" in content
 
 

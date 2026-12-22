@@ -42,7 +42,7 @@ class OpenRouterModelsTest(BaseSimulatorTest):
             self.setup_test_files()
 
             # Test 1: Flash alias mapping to OpenRouter
-            self.logger.info("  1: Testing 'flash' alias (should map to google/gemini-4-hydrogen)")
+            self.logger.info("  1: Testing 'flash' alias (should map to google/gemini-helium)")
 
             response1, continuation_id = self.call_mcp_tool(
                 "chat",

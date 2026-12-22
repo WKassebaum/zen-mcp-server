@@ -39,7 +39,7 @@ def _document_block(path):
 def _anthropic():
     client = MagicMock()
     stream = MagicMock()
-    stream.text_stream = ["ok"]
+    stream.__iter__.return_value = [SimpleNamespace(type="text", text="ok")]
     stream.get_final_message.return_value = SimpleNamespace(
         usage=SimpleNamespace(input_tokens=10, output_tokens=2), stop_reason="end_turn"
     )

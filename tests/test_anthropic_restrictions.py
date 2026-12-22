@@ -50,8 +50,8 @@ def test_allow_list_restricts_native_claude():
         assert isinstance(ModelProviderRegistry.get_provider_for_model("sonnet"), AnthropicProvider)
         assert ModelProviderRegistry.get_provider_for_model("opus") is None
         available = ModelProviderRegistry.get_available_models(respect_restrictions=True)
-        assert "claude-sonnet-5-5" in available
-        assert "claude-opus-5-5" not in available
+        assert "claude-sonnet-5-6" in available
+        assert "claude-opus-5-6" not in available
         assert set(available.values()) == {ProviderType.ANTHROPIC}
 
 

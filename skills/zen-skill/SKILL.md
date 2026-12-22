@@ -760,7 +760,7 @@ zen chat "question"
 zen chat "question" --model gemini-4-carbon
 
 # Fast model for quick queries
-zen chat "quick question" --model gemini-4-hydrogen
+zen chat "quick question" --model gemini-helium
 
 # Advanced reasoning
 zen debug "complex issue" --model gpt-6.3-astra
@@ -824,7 +824,7 @@ Choose models based on task requirements:
 - **gemini-4-carbon** - Deep analysis, complex reasoning, large context
 - **gpt-6.2-sol** - Strong logical reasoning, code generation
 - **gpt-6.3-astra** - Precision reasoning, mathematical thinking
-- **gemini-4-hydrogen** - Fast responses, quick consultations
+- **gemini-helium** - Fast responses, quick consultations
 - **gpt-4o-mini** - Lightweight tasks, rapid iteration
 
 ### Pattern 5: File Context Management

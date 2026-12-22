@@ -22,15 +22,15 @@ class TestModelResolutionBug:
         self.consensus_tool = ConsensusTool()
 
     def test_openrouter_registry_resolves_gemini_alias(self):
-        """Test that OpenRouter registry resolves 'gemini'/'flash' to Gemini 4 Hydrogen and 'pro' to Gemini 4 Carbon."""
+        """Test that OpenRouter registry resolves 'gemini'/'flash' to Gemini Helium and 'pro' to Gemini 4 Carbon."""
         # Test the registry directly
         provider = OpenRouterProvider("test_key")
 
         # Test alias resolution: 'gemini' names the default Gemini, Hydrogen
         resolved_model_name = provider._resolve_model_name("gemini")
         assert (
-            resolved_model_name == "google/gemini-4-hydrogen"
-        ), f"Expected 'google/gemini-4-hydrogen', got '{resolved_model_name}'"
+            resolved_model_name == "google/gemini-helium"
+        ), f"Expected 'google/gemini-helium', got '{resolved_model_name}'"
 
         # 'pro' maps to the strongest Gemini, Carbon
         resolved_pro = provider._resolve_model_name("pro")
@@ -38,9 +38,7 @@ class TestModelResolutionBug:
 
         # flash should map to the fast Gemini on OpenRouter
         resolved_flash = provider._resolve_model_name("flash")
-        assert (
-            resolved_flash == "google/gemini-4-hydrogen"
-        ), f"Expected 'google/gemini-4-hydrogen', got '{resolved_flash}'"
+        assert resolved_flash == "google/gemini-helium", f"Expected 'google/gemini-helium', got '{resolved_flash}'"
 
     # DELETED: test_provider_registry_returns_openrouter_for_gemini
     # This test had a flawed mock setup - it mocked get_provider() but called get_provider_for_model().

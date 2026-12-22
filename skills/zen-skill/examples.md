@@ -717,7 +717,7 @@ mcp__zen__consensus(
 
 ### Model Selection for Performance
 
-**Fast Models (gemini-4-hydrogen, gpt-4o-mini):**
+**Fast Models (gemini-helium, gpt-4o-mini):**
 - Quick consultations
 - Iterative workflows with many steps
 - Code generation tasks

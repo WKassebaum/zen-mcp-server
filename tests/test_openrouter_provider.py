@@ -79,10 +79,10 @@ class TestOpenRouterProvider:
         provider = OpenRouterProvider(api_key="test-key")
 
         # Test alias resolution
-        assert provider._resolve_model_name("opus") == "anthropic/claude-opus-5.5"
+        assert provider._resolve_model_name("opus") == "anthropic/claude-opus-5.6"
         assert provider._resolve_model_name("opus4.5") == "anthropic/claude-opus-4.5"
         assert provider._resolve_model_name("opus4.1") == "anthropic/claude-opus-4.1"
-        assert provider._resolve_model_name("sonnet") == "anthropic/claude-sonnet-5.5"
+        assert provider._resolve_model_name("sonnet") == "anthropic/claude-sonnet-5.6"
         assert provider._resolve_model_name("sonnet4.5") == "anthropic/claude-sonnet-4.5"
         assert provider._resolve_model_name("luna") == "openai/gpt-6-luna"
         assert provider._resolve_model_name("gpt-6-luna") == "openai/gpt-6-luna"
@@ -108,8 +108,8 @@ class TestOpenRouterProvider:
         assert provider._resolve_model_name("r1") == "deepseek/deepseek-r1-0528"
 
         # Test case-insensitive
-        assert provider._resolve_model_name("OPUS") == "anthropic/claude-opus-5.5"
-        assert provider._resolve_model_name("SONNET") == "anthropic/claude-sonnet-5.5"
+        assert provider._resolve_model_name("OPUS") == "anthropic/claude-opus-5.6"
+        assert provider._resolve_model_name("SONNET") == "anthropic/claude-sonnet-5.6"
         assert provider._resolve_model_name("LUNA") == "openai/gpt-6-luna"
         assert provider._resolve_model_name("Mistral") == "mistralai/mistral-large-2512"
 
@@ -321,10 +321,10 @@ class TestOpenRouterRegistry:
 
         registry = OpenRouterModelRegistry()
 
-        # Test known model (opus alias now points to Opus 5.5)
+        # Test known model (opus alias now points to Opus 5.6)
         caps = registry.get_capabilities("opus")
         assert caps is not None
-        assert caps.model_name == "anthropic/claude-opus-5.5"
+        assert caps.model_name == "anthropic/claude-opus-5.6"
         assert caps.context_window == 1_000_000  # Claude's context window
 
         # Test using full model name
@@ -357,10 +357,10 @@ class TestOpenRouterRegistry:
 
         registry = OpenRouterModelRegistry()
 
-        # "sonnet" now resolves to Claude Sonnet 5.5 (latest); "sonnet-5" still pins Sonnet 5
+        # "sonnet" now resolves to Claude Sonnet 5.6 (latest); "sonnet-5" still pins Sonnet 5
         config = registry.resolve("sonnet")
         assert config is not None
-        assert config.model_name == "anthropic/claude-sonnet-5.5"
+        assert config.model_name == "anthropic/claude-sonnet-5.6"
         assert registry.resolve("sonnet-5").model_name == "anthropic/claude-sonnet-5"
 
         # "sonnet4.5" still resolves to Claude Sonnet 4.5 (previous version)

@@ -60,7 +60,7 @@ class TestAutoModeProviderSelection:
 
             # Should select appropriate Gemini models (Gemini 4 now preferred)
             assert extended_reasoning == "gemini-4-carbon", f"Expected gemini-4-carbon, got '{extended_reasoning}'"
-            assert fast_response == "gemini-4-hydrogen", f"Expected gemini-4-hydrogen, got '{fast_response}'"
+            assert fast_response == "gemini-helium", f"Expected gemini-helium, got '{fast_response}'"
             # Balanced defaults to Gemini 4 Neon
             assert balanced == "gemini-4-neon", f"Expected gemini-4-neon, got '{balanced}'"
 
@@ -147,7 +147,7 @@ class TestAutoModeProviderSelection:
             assert extended_reasoning == "gemini-4-carbon", f"Expected gemini-4-carbon, got '{extended_reasoning}'"
 
             # Should prefer Gemini's fast model for fast response
-            assert fast_response == "gemini-4-hydrogen", f"Expected gemini-4-hydrogen, got '{fast_response}'"
+            assert fast_response == "gemini-helium", f"Expected gemini-helium, got '{fast_response}'"
 
         finally:
             # Restore original environment
@@ -234,8 +234,8 @@ class TestAutoModeProviderSelection:
             assert "gpt-6-luna" not in available_models
 
             # Should include all Gemini models (no restrictions)
-            assert "gemini-4-hydrogen" in available_models
-            assert available_models["gemini-4-hydrogen"] == ProviderType.GOOGLE
+            assert "gemini-helium" in available_models
+            assert available_models["gemini-helium"] == ProviderType.GOOGLE
 
         finally:
             # Restore original environment
@@ -321,7 +321,7 @@ class TestAutoModeProviderSelection:
 
             # Test that providers resolve aliases correctly
             test_cases = [
-                ("flash", ProviderType.GOOGLE, "gemini-4-hydrogen"),
+                ("flash", ProviderType.GOOGLE, "gemini-helium"),
                 ("pro", ProviderType.GOOGLE, "gemini-4-carbon"),
                 ("luna", ProviderType.OPENAI, "gpt-6-luna"),
                 ("gpt4.1", ProviderType.OPENAI, "gpt-4.1"),

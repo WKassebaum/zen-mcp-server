@@ -44,15 +44,22 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "supports_temperature": false,
       "temperature_constraint": "fixed",
-      "description": "Claude Fable 5.2 via OpenRouter - Anthropic's most capable widely released model, successor to Fable 5.1 at a lower price. 1M context, 128K output, $8/$40 per 1M tokens.",
+      "description": "Claude Fable 5.2 via OpenRouter - Current Fable, for demanding reasoning and long-horizon work; Opus 5.6 scores higher on Anthropic's launch table at half the price. Successor to Fable 5.1 at a lower price. 1M context, 128K output, $8/$40 per 1M tokens.",
       "supports_pdf": true,
-      "intelligence_score": 20,
+      "intelligence_score": 19,
       "allow_code_generation": true
     },
     {
@@ -64,6 +71,13 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
@@ -73,14 +87,42 @@
       "description": "Claude Fable 5.1 via OpenRouter - previous Mythos-class flagship, superseded by Fable 5.2. $10/$50 per 1M tokens.",
       "premium": true,
       "supports_pdf": true,
-      "intelligence_score": 19,
+      "intelligence_score": 18,
+      "allow_code_generation": true
+    },
+    {
+      "model_name": "anthropic/claude-opus-5.6",
+      "aliases": [
+        "opus",
+        "claude-opus",
+        "opus-5.6",
+        "opus5.6",
+        "claude-opus-5.6"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "medium",
+      "supports_json_mode": true,
+      "supports_function_calling": true,
+      "supports_images": true,
+      "max_image_size_mb": 20.0,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "description": "Claude Opus 5.6 (GA 2026-12-21) via OpenRouter - Anthropic's strongest model on its own launch table, ahead of Fable 5.2 on every row at half the price (FrontierCode 2.0 57.6% vs 50.2%, Terminal-Bench 4.1 73.0% vs 68.0%, AA Index v5.1 65 vs 62). Thinking always on, default effort medium. 1M context, 128K output, $4/$20 per 1M tokens.",
+      "supports_pdf": true,
+      "intelligence_score": 20,
       "allow_code_generation": true
     },
     {
       "model_name": "anthropic/claude-opus-5.5",
       "aliases": [
-        "opus",
-        "claude-opus",
         "opus-5.5",
         "opus5.5",
         "claude-opus-5.5"
@@ -88,15 +130,22 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "medium",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "supports_temperature": false,
       "temperature_constraint": "fixed",
-      "description": "Claude Opus 5.5 (GA 2026-09-21) via OpenRouter - Current Opus flagship, successor to Opus 5; thinking always on, default effort medium. 1M context, 128K output, $4/$20 per 1M tokens.",
+      "description": "Claude Opus 5.5 (GA 2026-09-21) via OpenRouter - Previous Opus flagship, superseded by Opus 5.6; thinking always on, default effort medium. 1M context, 128K output, $4/$20 per 1M tokens.",
       "supports_pdf": true,
-      "intelligence_score": 19,
+      "intelligence_score": 18,
       "allow_code_generation": true
     },
     {
@@ -109,6 +158,13 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
@@ -117,7 +173,7 @@
       "temperature_constraint": "fixed",
       "description": "Claude Opus 5 via OpenRouter - Previous Opus flagship, superseded by Opus 5.5. $5/$25 per 1M tokens.",
       "supports_pdf": true,
-      "intelligence_score": 18,
+      "intelligence_score": 17,
       "allow_code_generation": true
     },
     {
@@ -128,6 +184,13 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
@@ -137,14 +200,42 @@
       "description": "Claude Fable 5 (GA 2026-07-01) - Mythos-class Anthropic flagship above Opus 4.8, SOTA on nearly all published benchmarks, adaptive thinking with effort controls, $10/$50 per 1M tokens (via OpenRouter)",
       "premium": true,
       "supports_pdf": true,
+      "intelligence_score": 18,
+      "allow_code_generation": true
+    },
+    {
+      "model_name": "anthropic/claude-sonnet-5.6",
+      "aliases": [
+        "sonnet",
+        "claude-sonnet",
+        "sonnet-5.6",
+        "sonnet5.6",
+        "claude-sonnet-5.6"
+      ],
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "medium",
+      "supports_json_mode": true,
+      "supports_function_calling": true,
+      "supports_images": true,
+      "max_image_size_mb": 20.0,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "description": "Claude Sonnet 5.6 (GA 2026-12-21) via OpenRouter - Current Sonnet, ahead of Opus 5.5 on most of Anthropic's launch table at half its price (FrontierCode 2.0 52.1% vs 47.3%, AA Index v5.1 59 vs 55; Terminal-Bench 4.1 67.9% vs 69.2%). Thinking always on, default effort medium. 1M context, 128K output, $2/$10 per 1M tokens.",
+      "supports_pdf": true,
       "intelligence_score": 19,
       "allow_code_generation": true
     },
     {
       "model_name": "anthropic/claude-sonnet-5.5",
       "aliases": [
-        "sonnet",
-        "claude-sonnet",
         "sonnet-5.5",
         "sonnet5.5",
         "claude-sonnet-5.5"
@@ -152,15 +243,22 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "supports_temperature": false,
       "temperature_constraint": "fixed",
-      "description": "Claude Sonnet 5.5 (released 2026-09-28) - Current Sonnet, roughly Opus 5.5 capability at half the price and 30%+ faster than Sonnet 5; adaptive thinking always on. 1M context, 128K output, $2/$10 per 1M tokens (via OpenRouter)",
+      "description": "Claude Sonnet 5.5 (released 2026-09-28) - Previous Sonnet, superseded by Sonnet 5.6; roughly Opus 5.5 capability at half the price and 30%+ faster than Sonnet 5; adaptive thinking always on. 1M context, 128K output, $2/$10 per 1M tokens (via OpenRouter)",
       "supports_pdf": true,
-      "intelligence_score": 19,
+      "intelligence_score": 18,
       "allow_code_generation": true
     },
     {
@@ -171,6 +269,13 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
@@ -179,7 +284,7 @@
       "temperature_constraint": "fixed",
       "description": "Claude Sonnet 5 (released 2026-06-30) - Previous Sonnet, superseded by Sonnet 5.5. Near-Opus-4.8 capability at Sonnet pricing, adaptive thinking with effort levels, intro $2/$10 per 1M through 2026-08-31 then $3/$15 (via OpenRouter)",
       "supports_pdf": true,
-      "intelligence_score": 18,
+      "intelligence_score": 17,
       "allow_code_generation": true
     },
     {
@@ -190,12 +295,18 @@
       "context_window": 200000,
       "max_output_tokens": 64000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "description": "Claude Sonnet 4.6 - Previous Sonnet flagship, superseded by Claude Sonnet 5. Opus-level reasoning at Sonnet pricing, adaptive thinking (via OpenRouter)",
-      "intelligence_score": 16,
+      "intelligence_score": 15,
       "allow_code_generation": true
     },
     {
@@ -224,13 +335,20 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "allow_code_generation": true,
       "description": "Claude Opus 4.8 (released 2026-05-28) - Previous Anthropic flagship, superseded as SOTA by Claude Fable 5. Adaptive thinking and effort controls, Terminal-Bench 2.1 69.2% (via OpenRouter)",
-      "intelligence_score": 17
+      "intelligence_score": 16
     },
     {
       "model_name": "anthropic/claude-opus-4-7",
@@ -240,13 +358,20 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "allow_code_generation": true,
       "description": "Claude Opus 4.7 - Previous flagship, superseded by Opus 4.8 (via OpenRouter)",
-      "intelligence_score": 17
+      "intelligence_score": 16
     },
     {
       "model_name": "anthropic/claude-opus-4-6",
@@ -256,13 +381,19 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default_reasoning_effort": "high",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "allow_code_generation": true,
       "description": "Claude Opus 4.6 - Previous flagship with adaptive thinking (via OpenRouter)",
-      "intelligence_score": 16
+      "intelligence_score": 15
     },
     {
       "model_name": "anthropic/claude-opus-4.5",
@@ -280,7 +411,7 @@
       "allow_code_generation": true,
       "description": "Claude Opus 4.5 - Previous flagship with extended thinking (via OpenRouter)",
       "supports_pdf": true,
-      "intelligence_score": 16
+      "intelligence_score": 15
     },
     {
       "model_name": "anthropic/claude-haiku-5.5",
@@ -293,6 +424,13 @@
       "context_window": 1000000,
       "max_output_tokens": 128000,
       "supports_extended_thinking": true,
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "default_reasoning_effort": "medium",
       "supports_json_mode": true,
       "supports_function_calling": true,
       "supports_images": true,
@@ -301,7 +439,7 @@
       "temperature_constraint": "fixed",
       "description": "Claude Haiku 5.5 (released 2026-10-07) via OpenRouter - Current Haiku: small, fast model for high-volume work and subagents, far above Haiku 4.5; adaptive thinking on by default. 1M context, 128K output, $0.10/$0.50 per 1M tokens ($0.50/$2.50 above 100K input tokens).",
       "supports_pdf": true,
-      "intelligence_score": 18
+      "intelligence_score": 17
     },
     {
       "model_name": "anthropic/claude-haiku-4.5",
@@ -431,11 +569,36 @@
       ]
     },
     {
-      "model_name": "google/gemini-4-hydrogen",
+      "model_name": "google/gemini-helium",
       "aliases": [
         "flash",
         "gemini",
         "gemini-flash",
+        "helium"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_extended_thinking": true,
+      "supports_json_mode": true,
+      "supports_function_calling": true,
+      "supports_images": true,
+      "max_image_size_mb": 20.0,
+      "allow_code_generation": true,
+      "description": "Gemini Helium (GA 2026-12-18) via OpenRouter - Google's successor to Gemini 4 Hydrogen for high-volume work at the same price. 1M context, 64K output, $1.50/$7.50 per 1M tokens. OpenRouter does not continue long-decode answers, so zen sends levels up to medium, the limit measured on Hydrogen (not measured separately on Helium). No thinking mode sends medium, not Google's default (high).",
+      "supports_pdf": true,
+      "supports_audio": true,
+      "supports_video": true,
+      "intelligence_score": 19,
+      "video_tokens_per_second": 160,
+      "thinking_levels": [
+        "minimal",
+        "low",
+        "medium"
+      ]
+    },
+    {
+      "model_name": "google/gemini-4-hydrogen",
+      "aliases": [
         "hydrogen",
         "gemini-4-hydrogen"
       ],
@@ -447,11 +610,11 @@
       "supports_images": true,
       "max_image_size_mb": 20.0,
       "allow_code_generation": true,
-      "description": "Gemini 4 Hydrogen via OpenRouter - fast, cost-efficient everyday model; successor to Gemini 3.8 Flash. 1M context, 64K output, $1.50/$7.50 per 1M tokens. OpenRouter does not continue long-decode answers, so zen sends only levels that finished a hard maths prompt within one 64K request (single runs, 2026-12-12): Carbon low (medium thought for 11 min and ended MAX_TOKENS); Neon and Hydrogen up to medium (Hydrogen high ended CONTINUATION at 65,536 tokens; Neon high needed continuation natively). No thinking mode sends medium, not Google's default (high).",
+      "description": "Gemini 4 Hydrogen via OpenRouter - previous fast, cost-efficient model, superseded by Gemini Helium. 1M context, 64K output, $1.50/$7.50 per 1M tokens. OpenRouter does not continue long-decode answers, so zen sends only levels that finished a hard maths prompt within one 64K request (single runs, 2026-12-12): Carbon low (medium thought for 11 min and ended MAX_TOKENS); Neon and Hydrogen up to medium (Hydrogen high ended CONTINUATION at 65,536 tokens; Neon high needed continuation natively). No thinking mode sends medium, not Google's default (high).",
       "supports_pdf": true,
       "supports_audio": true,
       "supports_video": true,
-      "intelligence_score": 19,
+      "intelligence_score": 18,
       "video_tokens_per_second": 160,
       "thinking_levels": [
         "low",

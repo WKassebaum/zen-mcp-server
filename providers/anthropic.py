@@ -21,6 +21,10 @@ from .shared import ModelCapabilities, ProviderType, usage_count
 logger = logging.getLogger(__name__)
 
 
+class AnthropicNoAnswerError(RuntimeError):
+    """The API call succeeded but Claude gave no usable answer; the message says why and what to do."""
+
+
 class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
     """First-party Anthropic Claude integration built on the official Anthropic SDK.
 
@@ -66,6 +70,7 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
         max_output_tokens: Optional[int] = None,
         images: Optional[list[str]] = None,
         media: Optional[list] = None,
+        thinking_mode: Optional[str] = None,
         **kwargs,
     ) -> ModelResponse:
         """Generate content using Anthropic's API.
@@ -79,10 +84,15 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
             images: Optional list of image paths or data URLs (for vision models)
             media: Optional list of utils.media.MediaAttachment (PDF only), sent inline as base64
                 document blocks before the prompt text
+            thinking_mode: Optional zen thinking mode, sent as the effort level (catalog thinking_levels)
             **kwargs: Additional keyword arguments
 
         Returns:
             ModelResponse: Contains the generated content, token usage, and metadata
+
+        Raises:
+            AnthropicNoAnswerError: the request was declined, or thinking used up the output limit before any answer
+            RuntimeError: the API call failed
         """
         # Fetch capabilities and derive the effective temperature. Adaptive-thinking
         # Claude models (Opus 4.7+, Sonnet 5, Fable 5, Haiku 5.5) reject non-default temperature
@@ -151,6 +161,15 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
         if effective_temperature is not None:
             params["temperature"] = effective_temperature
 
+        effort = capabilities.thinking_level_for(thinking_mode)
+        if effort:
+            # extra_body: the SDKs zen supports (anthropic >= 0.66) do not all take output_config as an argument
+            params["extra_body"] = {"output_config": {"effort": effort}}
+            if effective_temperature is None:
+                # Opus 4.7 and 4.8 do not think at all without this; on later models it is the default. Models that take a
+                # temperature (Opus 4.6 and older) are left out: thinking and a temperature exclude each other.
+                params["extra_body"]["thinking"] = {"type": "adaptive"}
+
         try:
             # Make API call with streaming to avoid 10-minute timeout limit
             # Anthropic requires streaming for operations that may take longer than 10 minutes
@@ -159,12 +178,16 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
             text = ""
             usage = {}
             finish_reason = "stop"
+            stop_details = None
 
             # Use streaming context manager
             with self.client.messages.stream(**params) as stream:
-                # Accumulate text from stream chunks
-                for text_chunk in stream.text_stream:
-                    text += text_chunk
+                for event in stream:
+                    if event.type == "text":
+                        text += event.text
+                    elif event.type == "message_delta":
+                        # Read here: the SDKs drop stop_details when they build the final message (0.66 checked)
+                        stop_details = getattr(event.delta, "stop_details", None) or stop_details
 
                 # Get final message with usage information
                 final_message = stream.get_final_message()
@@ -179,6 +202,16 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
 
             logger.debug(f"Streaming completed for {resolved_model_name}, received {len(text)} characters")
 
+            if finish_reason == "refusal":
+                # Partial text can precede a refusal; Anthropic says to discard it. zen never retries on another
+                # model: a named model is used as named, so the caller has to choose.
+                raise AnthropicNoAnswerError(self._refusal_message(resolved_model_name, stop_details))
+            if finish_reason == "max_tokens" and not text.strip():
+                raise AnthropicNoAnswerError(
+                    f"{resolved_model_name} used all {params['max_tokens']:,} output tokens on thinking and wrote no "
+                    "answer. Use a lower thinking_mode or a smaller request."
+                )
+
             metadata = {"finish_reason": finish_reason}
             if media_attached:
                 metadata["media_attached"] = media_attached
@@ -192,9 +225,27 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
                 metadata=metadata,
             )
 
+        except AnthropicNoAnswerError as e:
+            logger.warning(str(e))
+            raise
         except Exception as e:
             logger.error(f"Anthropic API error: {e}")
             raise RuntimeError(f"Anthropic API error for model {resolved_model_name}: {e}") from e
+
+    @staticmethod
+    def _refusal_message(model_name: str, stop_details) -> str:
+        """What to tell the user about a ``stop_reason: refusal``; stop_details is a model, a dict or missing."""
+
+        def detail(name: str) -> Optional[str]:
+            value = stop_details.get(name) if isinstance(stop_details, dict) else getattr(stop_details, name, None)
+            return value if isinstance(value, str) and value else None
+
+        category, explanation = detail("category"), detail("explanation")
+        message = f"{model_name} declined this request"
+        message += f" (safety category: {category})." if category else "."
+        if explanation:
+            message += f" {explanation.rstrip().rstrip('.')}."
+        return message + " zen did not switch models: rephrase the request, or name another model."
 
     @staticmethod
     def _extract_usage(usage) -> dict[str, int]:
@@ -290,11 +341,13 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
             return None
 
         if category == ToolModelCategory.EXTENDED_REASONING:
-            # Fable 5.2 is the current Mythos-class frontier model for deep reasoning.
+            # Opus 5.6 leads Fable 5.2 on every row of Anthropic's 2026-12-21 launch table, at half the price.
             return (
                 find_first(
                     [
+                        "claude-opus-5-6",
                         "claude-fable-5-2",
+                        "claude-sonnet-5-6",
                         "claude-fable-5-1",
                         "claude-fable-5",
                         "claude-opus-5-5",
@@ -311,11 +364,12 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
             )
 
         elif category == ToolModelCategory.FAST_RESPONSE:
-            # Haiku is purpose-built for speed; Sonnet 5.5 is the fast capable fallback (30%+ faster than Sonnet 5).
+            # Haiku is purpose-built for speed; Sonnet is the fast capable fallback.
             preferred = find_first(
                 [
                     "claude-haiku-5-5",
                     "claude-haiku-4-5-20251001",
+                    "claude-sonnet-5-6",
                     "claude-sonnet-5-5",
                     "claude-sonnet-4-6",
                 ]
@@ -326,10 +380,12 @@ class AnthropicProvider(RegistryBackedProviderMixin, ModelProvider):
             return self.pick_fast_by_rank(allowed_models) or allowed_models[0]
 
         else:  # BALANCED
-            # Sonnet 5.5 roughly matches Opus 5.5 (GDPval-AA 1844 vs 1846) at half the price ($2/$10).
+            # Sonnet 5.6 beats Opus 5.5 on most of Anthropic's launch table at half the price ($2/$10).
             return (
                 find_first(
                     [
+                        "claude-sonnet-5-6",
+                        "claude-opus-5-6",
                         "claude-sonnet-5-5",
                         "claude-opus-5-5",
                         "claude-opus-5",

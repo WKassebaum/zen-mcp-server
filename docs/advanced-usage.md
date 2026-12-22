@@ -35,7 +35,7 @@ Regardless of your default configuration, you can specify models per request:
 |-------|----------|---------|-----------|------------------|
 | **`pro`** (Gemini 4 Carbon) | Google | 1M tokens | Extended thinking (up to 32K tokens), deep analysis | Complex architecture, security reviews, deep debugging |
 | **`neon`** (Gemini 4 Neon) | Google | 1M tokens | Frontier-level quality with thinking, faster and cheaper than Carbon | Coding, knowledge work, balanced deep analysis |
-| **`flash`** (Gemini 4 Hydrogen) | Google | 1M tokens | Fast, cost-efficient responses with thinking | Quick checks, formatting, simple analysis |
+| **`flash`** (Gemini Helium) | Google | 1M tokens | Fast, cost-efficient responses with thinking | Quick checks, formatting, simple analysis |
 | **`flashlite`** (Gemini 3.5 Flash-Lite) | Google | 1M tokens | Lightweight, lowest-cost Gemini | Fast, high-volume text processing |
 | **`astra`** (GPT-6.3 Astra) | OpenAI | 1.05M tokens | OpenAI flagship, configurable reasoning effort, vision | Debugging logic errors, systematic analysis |
 | **`sol`** (GPT-6.2 Sol) | OpenAI | 1.05M tokens | Near-flagship coding at a quarter of the price | Moderate to complex tasks |
@@ -54,7 +54,7 @@ cloud models (expensive/powerful) AND local models (free/private) in the same co
 - **Gemini Models**: Support thinking modes (minimal to max), web search, 1M context
   - **4 Carbon** (`pro`): Deep analysis with max 32K thinking tokens
   - **4 Neon** (`neon`): Frontier-level quality at a lower price than Carbon (32K thinking tokens)
-  - **4 Hydrogen** (`flash`): Fast, cost-efficient default with thinking support (32K thinking tokens)
+  - **Helium** (`flash`): Fast, cost-efficient default with thinking support (32K thinking tokens)
   - **Flash-Lite 3.5** (`flashlite`): Lightweight, lowest-cost model with thinking support (24K thinking tokens)
   - **Flash 3.8** (`flash-3.8`): Previous fast model with thinking support (32K thinking tokens)
 - **GPT-6 Models** (`astra`, `sol`, `luna`): Configurable reasoning effort, vision, 1.05M context
@@ -91,7 +91,7 @@ OPENAI_ALLOWED_MODELS=gpt-6.3-astra,gpt-6.2-sol
 
 ## Thinking Modes
 
-**Claude automatically manages thinking modes based on task complexity**, but you can also manually control Gemini's reasoning depth to balance between response quality and token consumption. Each thinking mode uses a different amount of tokens, directly affecting API costs and response time.
+**Claude automatically manages thinking modes based on task complexity**, but you can also manually control Gemini's and Claude's reasoning depth to balance between response quality and token consumption. Each thinking mode uses a different amount of tokens, directly affecting API costs and response time.
 
 ### Thinking Modes & Token Budgets
 
@@ -104,6 +104,8 @@ These only apply to models that support customizing token usage for extended thi
 | `medium` | 8,192 tokens | **Default** - Most development tasks | 64x more than minimal |
 | `high` | 16,384 tokens | Complex problems requiring thorough analysis (default for `thinkdeep`) | 128x more than minimal |
 | `max` | 32,768 tokens | Exhaustive reasoning | 256x more than minimal |
+
+**Claude and Gemini 4 take a level instead of a budget.** Claude models from Opus 4.5 on (not Haiku 4.5 or Sonnet 4.5) get the mode as their effort setting, and Gemini 4 and Helium as a thinking level: `low`, `medium` and `high` are sent as they are, `max` asks for `xhigh`, and a level the model lacks steps to the nearest one it has. When you set no mode, chat and consensus use `medium` or the model's own default, whichever is higher (Claude Fable 5.2 runs at `high`). OpenAI and Grok models ignore the mode and run at the `default_reasoning_effort` in their catalog.
 
 ### How to Use Thinking Modes
 
@@ -159,7 +161,7 @@ All tools that work with files support **both individual files and entire direct
 - `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `analysis_type`: architecture|performance|security|quality|general
 - `output_format`: summary|detailed|actionable
-- `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
+- `thinking_mode`: minimal|low|medium|high|max (default: medium; Gemini and Claude)
 - **Web search capability**: The assistant now automatically requests web searches when it needs current documentation or best practices—no parameter required
 
 ```
@@ -176,7 +178,7 @@ All tools that work with files support **both individual files and entire direct
 - `focus_on`: Specific aspects to focus on
 - `standards`: Coding standards to enforce
 - `severity_filter`: critical|high|medium|all
-- `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
+- `thinking_mode`: minimal|low|medium|high|max (default: medium; Gemini and Claude)
 
 ```
 "Review the entire api/ directory for security issues" (auto mode picks best model)
@@ -192,7 +194,7 @@ All tools that work with files support **both individual files and entire direct
 - `files`: Files or directories related to the issue
 - `runtime_info`: Environment details
 - `previous_attempts`: What you've tried
-- `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
+- `thinking_mode`: minimal|low|medium|high|max (default: medium; Gemini and Claude)
 - **Web search capability**: Automatically initiates searches for relevant error messages or recent fixes when needed
 
 ```
@@ -207,7 +209,7 @@ All tools that work with files support **both individual files and entire direct
 - `problem_context`: Additional context
 - `focus_areas`: Specific aspects to focus on
 - `files`: Files or directories for context
-- `thinking_mode`: minimal|low|medium|high|max (default: max, Gemini only)
+- `thinking_mode`: minimal|low|medium|high|max (default: high; Gemini and Claude)
 - **Web search capability**: Automatically calls for research when architecture references or external insights are required
 
 ```
@@ -221,7 +223,7 @@ All tools that work with files support **both individual files and entire direct
 - `prompt`: Description of what to test, testing objectives, and scope (required)
 - `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `test_examples`: Optional existing test files as style/pattern reference
-- `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
+- `thinking_mode`: minimal|low|medium|high|max (default: medium; Gemini and Claude)
 
 ```
 "Generate tests for User.login() method with edge cases" (auto mode picks best model)
@@ -237,7 +239,7 @@ All tools that work with files support **both individual files and entire direct
 - `model`: auto|pro|flash|flashlite|astra|sol|luna|gpt4.1|gpt5.2 (default: server default)
 - `focus_areas`: Specific areas to focus on (e.g., 'performance', 'readability', 'maintainability', 'security')
 - `style_guide_examples`: Optional existing code files to use as style/pattern reference
-- `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
+- `thinking_mode`: minimal|low|medium|high|max (default: medium; Gemini and Claude)
 - `continuation_id`: Thread continuation ID for multi-turn conversations
 
 ```
@@ -334,7 +336,7 @@ To help choose the right tool for your needs:
 The ZEN MCP server supports vision-capable models for analyzing images, diagrams, screenshots, and visual content. Vision support works seamlessly with all tools and conversation threading.
 
 **Supported Models:**
-- **Gemini 4 Carbon, Neon & Hydrogen**: Excellent for diagrams, architecture analysis, UI mockups (up to 20MB total)
+- **Gemini 4 Carbon, Neon & Gemini Helium**: Excellent for diagrams, architecture analysis, UI mockups (up to 20MB total)
 - **OpenAI O3/O4 series**: Strong for visual debugging, error screenshots (up to 20MB total)
 - **Claude models via OpenRouter**: Good for code screenshots, visual analysis (up to 5MB total)
 - **Custom models**: Support varies by model, with 40MB maximum enforced for abuse prevention

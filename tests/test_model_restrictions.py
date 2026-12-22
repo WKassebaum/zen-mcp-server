@@ -23,7 +23,7 @@ class TestModelRestrictionService:
             assert service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
             assert service.is_allowed(ProviderType.OPENAI, "gpt-6-luna")
             assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-carbon")
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-hydrogen")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-helium")
             assert service.is_allowed(ProviderType.OPENROUTER, "anthropic/claude-opus-4")
             assert service.is_allowed(ProviderType.OPENROUTER, "openai/gpt-6.2-sol")
 
@@ -101,7 +101,7 @@ class TestModelRestrictionService:
 
             # Google should only allow flash (and its resolved name)
             assert service.is_allowed(ProviderType.GOOGLE, "flash")
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-hydrogen", "flash")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-helium", "flash")
             assert not service.is_allowed(ProviderType.GOOGLE, "pro")
             assert not service.is_allowed(ProviderType.GOOGLE, "gemini-4-carbon", "pro")
 
@@ -147,7 +147,7 @@ class TestModelRestrictionService:
             assert not service.is_allowed(ProviderType.OPENAI, "gpt-6-sol")
 
             # Google should allow both models via shorthands
-            assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-hydrogen", "flash")
+            assert service.is_allowed(ProviderType.GOOGLE, "gemini-helium", "flash")
             assert service.is_allowed(ProviderType.GOOGLE, "gemini-4-carbon", "pro")
 
             # Also test that full names work when specified in restrictions
@@ -261,7 +261,7 @@ class TestProviderIntegration:
             provider.get_capabilities("gpt-6-sol")
         assert "not allowed by restriction policy" in str(exc_info.value)
 
-    @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "gemini-4-hydrogen,flash"})
+    @patch.dict(os.environ, {"GOOGLE_ALLOWED_MODELS": "gemini-helium,flash"})
     def test_gemini_provider_respects_restrictions(self):
         """Test that Gemini provider respects restrictions."""
         # Clear any cached restriction service
@@ -273,7 +273,7 @@ class TestProviderIntegration:
 
         # Should validate allowed models (both shorthand and full name allowed)
         assert provider.validate_model_name("flash")
-        assert provider.validate_model_name("gemini-4-hydrogen")
+        assert provider.validate_model_name("gemini-helium")
 
         # Should not validate disallowed model
         assert not provider.validate_model_name("pro")
@@ -315,10 +315,10 @@ class TestProviderIntegration:
 
             # Should allow getting capabilities for "flash"
             capabilities = provider.get_capabilities("flash")
-            assert capabilities.model_name == "gemini-4-hydrogen"
+            assert capabilities.model_name == "gemini-helium"
 
             # Canonical form should also be allowed now that alias is on the allowlist
-            assert provider.validate_model_name("gemini-4-hydrogen")
+            assert provider.validate_model_name("gemini-helium")
             # Unrelated models remain blocked
             assert not provider.validate_model_name("pro")
             assert not provider.validate_model_name("gemini-4-carbon")
@@ -341,7 +341,7 @@ class TestProviderIntegration:
         # Should allow full name
         assert provider.validate_model_name("gemini-3.6-flash")
 
-        # flash now resolves to gemini-4-hydrogen, so it is blocked when only 3.6 is allowlisted
+        # flash now resolves to gemini-helium, so it is blocked when only 3.6 is allowlisted
         assert not provider.validate_model_name("flash")
 
         # Should not allow "pro" alias
@@ -513,7 +513,7 @@ class TestRegistryIntegration:
         mock_gemini = MagicMock()
         mock_gemini.MODEL_CAPABILITIES = {
             "gemini-4-carbon": {"context_window": 1048576},
-            "gemini-4-hydrogen": {"context_window": 1048576},
+            "gemini-helium": {"context_window": 1048576},
         }
         mock_gemini.get_provider_type.return_value = ProviderType.GOOGLE
 
@@ -570,9 +570,7 @@ class TestRegistryIntegration:
             ProviderType.GOOGLE: type(mock_gemini),
         }
 
-        with patch.dict(
-            os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna", "GOOGLE_ALLOWED_MODELS": "gemini-4-hydrogen"}
-        ):
+        with patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt-6-luna", "GOOGLE_ALLOWED_MODELS": "gemini-helium"}):
             # Clear cached restriction service
             import utils.model_restrictions
 
@@ -583,7 +581,7 @@ class TestRegistryIntegration:
             # Should only include allowed models
             assert "gpt-6-luna" in available
             assert "gpt-6-sol" not in available
-            assert "gemini-4-hydrogen" in available
+            assert "gemini-helium" in available
             assert "gemini-4-carbon" not in available
 
 
@@ -619,7 +617,7 @@ class TestShorthandRestrictions:
 
             # Test Gemini provider
             assert gemini_provider.validate_model_name("flash")  # Should work with shorthand
-            assert gemini_provider.validate_model_name("gemini-4-hydrogen")  # Canonical allowed
+            assert gemini_provider.validate_model_name("gemini-helium")  # Canonical allowed
             assert not gemini_provider.validate_model_name("pro")  # Not allowed
 
     @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "gpt6-luna,terra,gpt-4.1"})
@@ -646,7 +644,7 @@ class TestShorthandRestrictions:
 
     @patch.dict(
         os.environ,
-        {"OPENAI_ALLOWED_MODELS": "terra,gpt-4.1", "GOOGLE_ALLOWED_MODELS": "flash,gemini-4-hydrogen"},
+        {"OPENAI_ALLOWED_MODELS": "terra,gpt-4.1", "GOOGLE_ALLOWED_MODELS": "flash,gemini-helium"},
     )
     def test_both_shorthand_and_full_name_allowed(self):
         """Test that we can allow both shorthand and full names."""
@@ -663,7 +661,7 @@ class TestShorthandRestrictions:
         # Gemini - both flash and full name are allowed
         gemini_provider = GeminiModelProvider(api_key="test-key")
         assert gemini_provider.validate_model_name("flash")
-        assert gemini_provider.validate_model_name("gemini-4-hydrogen")
+        assert gemini_provider.validate_model_name("gemini-helium")
 
 
 class TestAutoModeWithRestrictions:

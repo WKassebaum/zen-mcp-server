@@ -50,7 +50,7 @@ class ModelCapabilities:
     context_window: int = 0
     max_output_tokens: int = 0
     max_thinking_tokens: int = 0
-    # Thinking levels the model takes instead of a token budget (Gemini 4), lowest first; zen's thinking modes map
+    # Thinking levels the model takes instead of a token budget (Gemini 4) or as effort (Claude), lowest first; zen's thinking modes map
     # onto them (thinking_level_for). Empty: the model takes a budget, if it thinks at all.
     thinking_levels: list[str] = field(default_factory=list)
     # Total output, thinking included, across long-decode continuation requests (Gemini 4); 0 means one request.
@@ -115,6 +115,17 @@ class ModelCapabilities:
         if at_or_below:
             return max(at_or_below, key=LEVEL_ORDER.index)
         return min(offered, key=LEVEL_ORDER.index) if offered else None
+
+    def default_thinking_mode(self, tool_default: str) -> str:
+        """The thinking mode for a call that named none: the tool's default, or this model's own default if higher.
+
+        Without this a tool's medium would lower a model whose own default is high (Claude Fable 5.2). Only models
+        with thinking_levels and a default_reasoning_effort have a default to compare with.
+        """
+        own = self.default_reasoning_effort
+        if not self.thinking_levels or own not in THINKING_MODE_LEVELS or tool_default not in THINKING_MODE_LEVELS:
+            return tool_default
+        return max(tool_default, own, key=lambda mode: LEVEL_ORDER.index(THINKING_MODE_LEVELS[mode]))
 
     def supported_media_kinds(self) -> frozenset["MediaKind"]:
         """Media kinds (utils.media.MediaKind) this model accepts as native input."""

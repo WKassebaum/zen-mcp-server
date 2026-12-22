@@ -172,11 +172,29 @@ Found while building phase 5b (2026-10-04); none blocks it.
 - **Cost:** a continued answer bills every continuation request's input again (Carbon high: 98,505 input tokens for a 67-token prompt, a third of it cached). Usage now counts thinking as output (`thinking_tokens` is the thinking share).
 - **Open:**
   - `max` is `high` natively: `xhigh` arrives in google-genai 3.3, and 3.x defaults to API v1, which lacks preview models and explicit caching. Moving to 3.x needs `api_version="v1beta"` or retiring the preview models.
-  - OpenRouter does not continue: zen sends `reasoning.effort` (low for Carbon, up to medium for Neon and Hydrogen; single runs, see the catalog descriptions), so Carbon via OpenRouter thinks very little.
-  - gemini-4-carbon stays at score 19, so `frontier` stays on Claude Fable 5.2 / GPT-6.3 Astra. Raising it is the user's call.
+  - OpenRouter does not continue: zen sends `reasoning.effort` (low for Carbon, up to medium for Neon, Hydrogen and Helium; single runs, see the catalog descriptions; Helium's limit is taken from Hydrogen, not measured), so Carbon via OpenRouter thinks very little.
+  - gemini-4-carbon stays at score 19, so `frontier` stays on Claude Opus 5.6 / GPT-6.3 Astra. Raising it is the user's call.
   - The `zen` CLI (Homebrew Python 3.13 user site) and the MCP server (.zen_venv) each need google-genai upgraded to get long decode.
 
+### thinking_mode does not reach OpenAI or Grok
+- **Recorded:** 2026-12-22, when it was wired to Claude's effort (native and OpenRouter).
+- **What:** the Responses API path (`OpenAICompatibleProvider._responses_reasoning`) always sends the catalog's `default_reasoning_effort`, and xAI gets no reasoning setting, so `thinking_mode` and `--thinking-mode` do nothing on those models.
+- **Before wiring it:** every expert-analysis call asks for `high`, so models whose default is `medium` would cost more; some models reject `none` (gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-sol, grok-4.6, grok-4.7). List `thinking_levels` per model from live calls first.
+
+### `zen setup` shows saved API keys in full
+- **Recorded:** 2026-12-22, found by a `zen secaudit` run and confirmed in the code.
+- **What:** `prompt_for_value` in `src/zen_cli/main.py` passes the saved key as Rich's prompt default, and Rich prints defaults, next to the masked copy. Keys also go on the `claude mcp add` command line (`-e NAME=value`), where other local processes can read them while it runs.
+- **Fix direction:** `show_default=False` for keys; pass keys to the MCP registration without argv.
+
+### System prompts predate the current model guides
+- **Recorded:** 2026-12-22
+- **What:** Anthropic (5.6) and OpenAI (GPT-6.3) advise dropping stacked emphasis and broad style rules, one at a time and with a comparison. `systemprompts/refactor_prompt.py` and `docgen_prompt.py` carry the most "CRITICAL/MUST/NEVER"; `consensus_prompt.py` caps the reply at 850 tokens. They were left alone: the same prompts go to every vendor, and nothing here measures the effect.
+- **Unblock:** a small before/after comparison per tool on Opus 5.6, GPT-6.3 Astra and Gemini Helium.
+
 ## Watchlist (not addable yet)
+
+- **xAI Grok 4.8:** expected; not in xAI's or OpenRouter's model list on 2026-12-22 (latest `grok-4.7`).
+- **OpenAI gpt-6.2-cyber:** on OpenRouter since 2026-12-21 ($40/$200), but calls need an organization approved for OpenAI's Daybreak Red access program.
 
 - **xAI Grok 4.6 / 4.7 fast variants:** announced at 2× speed and 2× price; no public slug in `/v1/models`.
 - **xAI Grok Imagine Image 2.0:** image generation; zen has no image-output path.

@@ -25,7 +25,7 @@ You need at least one API key. Choose based on your needs:
 **Gemini (Google):**
 - Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
 - Generate an API key
-- **Note**: Gemini 4 Carbon and Neon (`pro`, `neon`) need a paid API key (paid tier only); Gemini 4 Hydrogen (`flash`) has a free tier
+- **Note**: Gemini 4 Carbon and Neon (`pro`, `neon`) need a paid API key (paid tier only); Gemini Helium (`flash`) has a free tier
 
 **OpenAI:**
 - Visit [OpenAI Platform](https://platform.openai.com/api-keys)

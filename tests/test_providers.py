@@ -64,7 +64,7 @@ class TestModelProviderRegistry:
         """Test getting provider for a specific model"""
         ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
-        provider = ModelProviderRegistry.get_provider_for_model("gemini-4-hydrogen")
+        provider = ModelProviderRegistry.get_provider_for_model("gemini-helium")
 
         assert provider is not None
         assert isinstance(provider, GeminiModelProvider)
@@ -95,10 +95,10 @@ class TestGeminiProvider:
         """Test getting model capabilities"""
         provider = GeminiModelProvider(api_key="test-key")
 
-        capabilities = provider.get_capabilities("gemini-4-hydrogen")
+        capabilities = provider.get_capabilities("gemini-helium")
 
         assert capabilities.provider == ProviderType.GOOGLE
-        assert capabilities.model_name == "gemini-4-hydrogen"
+        assert capabilities.model_name == "gemini-helium"
         assert capabilities.context_window == 1_048_576
         assert capabilities.supports_extended_thinking
 
@@ -117,9 +117,9 @@ class TestGeminiProvider:
         assert provider.validate_model_name("flash")
         assert provider.validate_model_name("pro")
 
-        # Bare `flash` alias follows the current fast default, Gemini 4 Hydrogen
+        # Bare `flash` alias follows the current fast default, Gemini Helium
         capabilities = provider.get_capabilities("flash")
-        assert capabilities.model_name == "gemini-4-hydrogen"
+        assert capabilities.model_name == "gemini-helium"
 
         # Version-pinned aliases still resolve to their exact model
         assert provider.get_capabilities("flash3.8").model_name == "gemini-3.8-flash"
@@ -145,11 +145,11 @@ class TestGeminiProvider:
 
         provider = GeminiModelProvider(api_key="test-key")
 
-        response = provider.generate_content(prompt="Test prompt", model_name="gemini-4-hydrogen", temperature=0.7)
+        response = provider.generate_content(prompt="Test prompt", model_name="gemini-helium", temperature=0.7)
 
         assert isinstance(response, ModelResponse)
         assert response.content == "Generated content"
-        assert response.model_name == "gemini-4-hydrogen"
+        assert response.model_name == "gemini-helium"
         assert response.provider == ProviderType.GOOGLE
         assert response.usage["input_tokens"] == 10
         assert response.usage["output_tokens"] == 20

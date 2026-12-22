@@ -88,7 +88,7 @@ class TestListModelsTool:
 
             # Check Gemini shows as configured
             assert "Google Gemini ✅" in content
-            assert "`flash` → `gemini-4-hydrogen`" in content
+            assert "`flash` → `gemini-helium`" in content
             assert "`pro` → `gemini-4-carbon`" in content
             assert "1M context" in content
             assert "Supports structured code generation" in content

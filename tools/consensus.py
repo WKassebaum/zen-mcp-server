@@ -804,10 +804,15 @@ of the evidence, even when it strongly points in one direction.""",
                 model_name=model_name,
                 system_prompt=system_prompt,
                 temperature=validated_temperature,
-                thinking_mode="medium",
+                thinking_mode=model_context.capabilities.default_thinking_mode("medium"),
                 images=request.images if request.images else None,
                 media=media or None,
             )
+
+            if not (response.content or "").strip():
+                # An empty verdict is a failed consultation, not a vote
+                finish_reason = (response.metadata or {}).get("finish_reason", "unknown")
+                raise RuntimeError(f"{model_name} returned no answer (finish reason: {finish_reason})")
 
             return {
                 "model": model_name,

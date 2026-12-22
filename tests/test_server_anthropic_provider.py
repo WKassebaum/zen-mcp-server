@@ -40,7 +40,7 @@ def test_anthropic_key_alone_registers_the_native_provider():
     with patch.dict(os.environ, env, clear=True):
         _configure()
         assert ProviderType.ANTHROPIC in ModelProviderRegistry.get_available_providers()
-        assert isinstance(ModelProviderRegistry.get_provider_for_model("claude-opus-5-5"), AnthropicProvider)
+        assert isinstance(ModelProviderRegistry.get_provider_for_model("claude-opus-5-6"), AnthropicProvider)
 
 
 def test_native_anthropic_wins_over_openrouter():
@@ -99,9 +99,9 @@ def test_auto_mode_prefers_claude_over_openai_without_xai_or_gemini():
     openai_only = _picks({"OPENAI_API_KEY": "test-key"})
     picks = _picks({"OPENAI_API_KEY": "test-key", "ANTHROPIC_API_KEY": "test-key"})
     assert picks == {
-        ToolModelCategory.EXTENDED_REASONING: "claude-fable-5-2",
+        ToolModelCategory.EXTENDED_REASONING: "claude-opus-5-6",
         ToolModelCategory.FAST_RESPONSE: "claude-haiku-5-5",
-        ToolModelCategory.BALANCED: "claude-sonnet-5-5",
+        ToolModelCategory.BALANCED: "claude-sonnet-5-6",
     }
     assert all(not model.startswith("claude-") for model in openai_only.values())
 

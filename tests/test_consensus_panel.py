@@ -65,7 +65,7 @@ def _vendor(model_name: str) -> str:
 def test_four_providers_give_four_vendors_each_its_top_model():
     with _configured(FOUR_KEYS):
         panel = ModelProviderRegistry.frontier_panel()
-        assert panel == ["grok-4.7", "gemini-4-carbon", "claude-fable-5-2", "gpt-6.3-astra"]
+        assert panel == ["grok-4.7", "gemini-4-carbon", "claude-opus-5-6", "gpt-6.3-astra"]
         assert len({_vendor(name) for name in panel}) == 4
         for name in panel:
             provider = ModelProviderRegistry.get_provider_for_model(name)
@@ -82,7 +82,7 @@ def test_openrouter_adds_one_model_per_vendor_not_already_on_the_panel():
     with _configured({"ANTHROPIC_API_KEY": "test-key", "OPENROUTER_API_KEY": "test-key"}):
         panel = ModelProviderRegistry.frontier_panel()
         assert panel == [
-            "claude-fable-5-2",  # native Anthropic: anthropic/claude-fable-5.2 is not added beside it
+            "claude-opus-5-6",  # native Anthropic: anthropic/claude-opus-5.6 is not added beside it
             "openai/gpt-6.3-astra",
             "x-ai/grok-4.7",
             "google/gemini-4-carbon",  # 106, held at 19 (docs/plans/BACKLOG.md)
@@ -93,7 +93,7 @@ def test_openrouter_adds_one_model_per_vendor_not_already_on_the_panel():
 def test_openrouter_alone_gives_a_full_panel():
     with _configured({"OPENROUTER_API_KEY": "test-key"}):
         assert ModelProviderRegistry.frontier_panel() == [
-            "anthropic/claude-fable-5.2",
+            "anthropic/claude-opus-5.6",
             "openai/gpt-6.3-astra",
             "x-ai/grok-4.7",
             "google/gemini-4-carbon",
@@ -103,7 +103,7 @@ def test_openrouter_alone_gives_a_full_panel():
 def test_a_pdf_panel_leaves_out_grok():
     with _configured(FOUR_KEYS):
         panel = ModelProviderRegistry.frontier_panel(required_media=PDF_ONLY)
-        assert panel == ["gemini-4-carbon", "claude-fable-5-2", "gpt-6.3-astra"]
+        assert panel == ["gemini-4-carbon", "claude-opus-5-6", "gpt-6.3-astra"]
         for name in panel:
             provider = ModelProviderRegistry.get_provider_for_model(name)
             assert MediaKind.PDF in provider.get_capabilities(name).supported_media_kinds()
@@ -114,7 +114,7 @@ def test_an_allow_list_narrows_a_provider_to_its_allowed_top_model():
         assert ModelProviderRegistry.frontier_panel() == [
             "grok-4.6",
             "gemini-4-carbon",
-            "claude-fable-5-2",
+            "claude-opus-5-6",
             "gpt-5.5",
         ]
 

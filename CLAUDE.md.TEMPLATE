@@ -237,7 +237,7 @@ zen consensus "PostgreSQL vs MongoDB for our use case?" --models gemini-pro,o3
 
 ### Model Selection
 
-- `flash` or `gemini-4-hydrogen`: Fast responses for simple queries
+- `flash` or `gemini-helium`: Fast responses for simple queries
 - `gemini-pro` or `gemini-4-carbon`: Deep analysis and complex reasoning
 - `o3`: Strong logical reasoning and precision
 - `auto`: Let Zen choose optimal model for task

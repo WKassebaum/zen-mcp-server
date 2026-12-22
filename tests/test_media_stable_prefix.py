@@ -50,7 +50,7 @@ def _gemini_payload(call) -> tuple[dict, list]:
 def _anthropic_client():
     client = MagicMock()
     stream = MagicMock()
-    stream.text_stream = ["ok"]
+    stream.__iter__.return_value = [SimpleNamespace(type="text", text="ok")]
     stream.get_final_message.return_value = SimpleNamespace(
         usage=SimpleNamespace(input_tokens=1, output_tokens=1), stop_reason="end_turn"
     )

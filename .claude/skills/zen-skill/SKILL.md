@@ -78,9 +78,9 @@ When using `--json`, parse the `continuation_command` field to know what to invo
 
 #### chat — quick consultation
 ```bash
-zen chat <message> [--model <name>] [-f <file>]... [--json]
+zen chat <message> [--model <name>] [--thinking-mode minimal|low|medium|high|max] [-f <file>]... [--json]
 ```
-- `--model` defaults to `auto`. No `--temperature` or `--thinking-mode` flag exists.
+- `--model` defaults to `auto`. `--thinking-mode` also works on `debug`, `codereview` and `thinkdeep` (see Reasoning depth). No `--temperature` flag exists.
 
 #### consensus — multi-model decision
 ```bash
@@ -191,7 +191,7 @@ zen testgen <goal> [-f <file>]... [--framework <name>] [--test-type unit|integra
 
 #### thinkdeep — extended reasoning
 ```bash
-zen thinkdeep <question> [--thinking-budget <128-32768>] [-m <model>]
+zen thinkdeep <question> [--thinking-mode minimal|low|medium|high|max] [-m <model>]
 ```
 - Requires a model that supports extended thinking (gpt-6.3-astra, opus, gemini-4-carbon, grok-4.7).
 
@@ -204,20 +204,20 @@ zen tracer <target> [--depth <N>] [--trace-mode forward|backward|both|ask]
 
 ## Model selection
 
-Auto-mode picks per tool category (`EXTENDED_REASONING` / `FAST_RESPONSE` / `BALANCED`) from per-provider preference lists, with `intelligence_score` ordering listings. Current SOTA per provider (as of 2026-12-11):
+Auto-mode picks per tool category (`EXTENDED_REASONING` / `FAST_RESPONSE` / `BALANCED`) from per-provider preference lists, with `intelligence_score` ordering listings. Current SOTA per provider (as of 2026-12-22):
 
 | Provider | Top model | Aliases |
 |---|---|---|
-| Anthropic | Claude Fable 5.2 / Claude Opus 5.5 / Claude Sonnet 5.5 / Claude Haiku 5.5 — pass `fable` / `opus` / `sonnet` / `haiku` | `fable`, `opus`, `sonnet`, `haiku` (native in the CLI, OpenRouter in MCP) |
+| Anthropic | Claude Opus 5.6 / Claude Fable 5.2 / Claude Sonnet 5.6 / Claude Haiku 5.5 — pass `opus` / `fable` / `sonnet` / `haiku` | `opus`, `fable`, `sonnet`, `haiku` (native in the CLI, OpenRouter in MCP) |
 | OpenAI | `gpt-6.3-astra` / `gpt-6.2-sol` / `gpt-6.1-terra` / `gpt-6-luna` | `gpt-6`, `astra`, `sol`, `terra`, `luna` |
-| Google | `gemini-4-carbon` / `gemini-4-neon` / `gemini-4-hydrogen` | `pro`, `neon`, `flash` |
+| Google | `gemini-4-carbon` / `gemini-4-neon` / `gemini-helium` | `pro`, `neon`, `flash` |
 | xAI | `grok-4.7` | `grok`, `grok4`, `grok-4.7` |
 | Moonshot (OpenRouter) | `moonshotai/kimi-k3.1-pro` | `kimi`, `kimi-pro`, `k3.1` |
 | DeepSeek (OpenRouter) | `deepseek/deepseek-v4.1-flash` | `deepseek-flash`, `deepseek-v4.1-flash` |
 
 Verify with `zen listmodels --format simple` — config lives in `conf/*_models.json` in the zen-cli project and changes over time.
 
-**Anthropic names:** use the aliases `fable`, `opus`, `sonnet`, `haiku`. They resolve in both the CLI (native Anthropic provider) and the MCP server (OpenRouter). The dash-form native IDs (`claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5`, ...) resolve only in the CLI; the MCP tools answer "not available" for them.
+**Anthropic names:** use the aliases `fable`, `opus`, `sonnet`, `haiku`. They resolve in both the CLI (native Anthropic provider) and the MCP server (OpenRouter). The dash-form native IDs (`claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6`, ...) resolve only in the CLI; the MCP tools answer "not available" for them.
 
 **Picking a model explicitly:**
 ```bash
@@ -229,6 +229,25 @@ zen analyze "perf bottlenecks" --model gemini-4-carbon -f src/
 Default `auto` is fine for most cases.
 
 **Intent words:** instead of a model name, `--model` takes `frontier` (the highest-ranked model across all configured providers, premium included), `balanced` or `fast` (the BALANCED / FAST_RESPONSE pick, whatever the command); `auto` picks per command. They respect allow-lists and attached files. Any other value is a model and is always used exactly as named, never swapped. `zen consensus` with no `-m` (or `-m frontier`) consults the top model of each configured provider, up to 4, one per vendor, and runs every model to completion; `--json` returns one result per model.
+
+---
+
+## Reasoning depth and prompting
+
+**`thinking_mode`** (MCP) / **`--thinking-mode`** (CLI) sets how hard the model thinks. Claude gets it as effort and Gemini 4 as a thinking level (`max` asks for `xhigh`, or the highest level the model has); older Gemini gets a token budget. OpenAI and Grok ignore it and run at their catalog default. With no mode, chat and consensus use `medium` and expert analysis `high`; chat and consensus never go below the model's own default (`high` on Fable 5.2).
+
+- **Opus 5.6, Sonnet 5.6, Haiku 5.5:** start at `medium`. Raise to `high` or `max` for hard debugging, architecture or security work; use `low` for lookups and formatting.
+- **Fable 5.2:** start at `high`.
+- **Gemini Helium:** `minimal` or `low` for high-volume simple work.
+
+**Writing the prompt** (from the vendors' current guides):
+- State the goal, the constraints and what done looks like, then stop. Current Claude and GPT models follow instructions closely, so stacked style rules and "CRITICAL/MUST" emphasis over-apply.
+- Opus 5.6 writes concisely. For an exhaustive review, ask for it: "Report every issue you find, including low-severity ones; don't stop at a set number."
+- Ask for conclusions and evidence, not for the model's reasoning. "Write out your chain of thought" can trigger a Claude refusal (`reasoning_extraction`).
+- At `low` or `medium`, for a calculation, ask the model to work it out step by step before giving the number.
+- Ask for facts to be separated from assumptions, and for anything it did not read or test to be named.
+
+**Refusals:** Claude's safety classifiers can decline cyber, biology, cryptanalysis and some LLM-training requests, legitimate security work included. zen reports `<model> declined this request (safety category: ...)` and does not switch models. Through OpenRouter (MCP sessions) the category is not passed on: the error says `Finish reason: content_filter`. Reword with the defensive purpose, or name another model.
 
 ---
 
@@ -298,7 +317,7 @@ Use `mcp__zen__*` tools instead of CLI when:
 2. You will iterate ≥3 times against the same workflow tool in this conversation, **and**
 3. You need structured tool-result types (not just JSON strings) for downstream reasoning.
 
-Otherwise prefer CLI. The MCP and CLI tools share the same backend and tools, but not exactly the same models: the MCP server does not register the native Anthropic provider, so Claude models there come from OpenRouter. Use `fable` / `opus` / `sonnet` (or `anthropic/claude-opus-5.5`-style OpenRouter IDs) with `mcp__zen__*`; dash-form IDs such as `claude-opus-5-5` work only in the CLI.
+Otherwise prefer CLI. The MCP and CLI tools share the same backend and tools, but not exactly the same models: the MCP server does not register the native Anthropic provider, so Claude models there come from OpenRouter. Use `fable` / `opus` / `sonnet` (or `anthropic/claude-opus-5.6`-style OpenRouter IDs) with `mcp__zen__*`; dash-form IDs such as `claude-opus-5-6` work only in the CLI.
 
 **MCP tool naming:** `mcp__zen__chat`, `mcp__zen__consensus`, `mcp__zen__debug`, `mcp__zen__codereview`, `mcp__zen__analyze`, `mcp__zen__planner`, `mcp__zen__thinkdeep`, `mcp__zen__refactor`, `mcp__zen__testgen`, `mcp__zen__precommit`, `mcp__zen__secaudit`, `mcp__zen__tracer`, `mcp__zen__docgen`, `mcp__zen__clink`, `mcp__zen__listmodels`, `mcp__zen__challenge`, `mcp__zen__apilookup`. Workflow tools require structured params (`step`, `step_number`, `total_steps`, `next_step_required`, `findings`, `confidence`, `model`, `relevant_files`).
 

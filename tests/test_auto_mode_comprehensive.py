@@ -80,7 +80,7 @@ class TestAutoModeComprehensive:
                 },
                 {
                     "EXTENDED_REASONING": "gemini-4-carbon",  # Gemini 4 Carbon for deep thinking (highest intelligence)
-                    "FAST_RESPONSE": "gemini-4-hydrogen",  # Gemini 4 Hydrogen for speed (Dec 2026)
+                    "FAST_RESPONSE": "gemini-helium",  # Gemini Helium for speed (Dec 2026)
                     "BALANCED": "gemini-4-neon",  # Gemini 4 Neon as balanced default
                 },
             ),
@@ -122,7 +122,7 @@ class TestAutoModeComprehensive:
                 },
                 {
                     "EXTENDED_REASONING": "gemini-4-carbon",  # Gemini comes first in priority
-                    "FAST_RESPONSE": "gemini-4-hydrogen",  # Gemini 4 Hydrogen for speed (Dec 2026)
+                    "FAST_RESPONSE": "gemini-helium",  # Gemini Helium for speed (Dec 2026)
                     "BALANCED": "gemini-4-neon",  # Gemini 4 Neon as balanced
                 },
             ),
@@ -232,10 +232,10 @@ class TestAutoModeComprehensive:
             chat_message = chat_tool._build_auto_mode_required_message()
             assert "flash" in chat_message
 
-            # Test DebugIssueTool (EXTENDED_REASONING) - auto mode should suggest pro variant
+            # Test DebugIssueTool (EXTENDED_REASONING) - auto mode should suggest the strongest Gemini
             debug_tool = DebugIssueTool()
             debug_message = debug_tool._build_auto_mode_required_message()
-            assert "pro" in debug_message
+            assert "Suggested model for debug: 'gemini-4-carbon'" in debug_message
 
     def test_auto_mode_schema_includes_all_available_models(self):
         """Test that auto mode schema includes all available models for user convenience."""
@@ -370,14 +370,12 @@ class TestAutoModeComprehensive:
             # Register only Gemini provider
             ModelProviderRegistry.register_provider(ProviderType.GOOGLE, GeminiModelProvider)
 
-            # ChatTool uses FAST_RESPONSE category - should resolve to the fast model (Gemini 4 Hydrogen)
+            # ChatTool uses FAST_RESPONSE category - should resolve to the fast model (Gemini Helium)
             chat_tool = ChatTool()
             resolved = ModelProviderRegistry.get_preferred_fallback_model(chat_tool.get_model_category())
             assert resolved is not None
             assert resolved.lower() != "auto"
-            assert (
-                resolved == "gemini-4-hydrogen"
-            ), f"FAST_RESPONSE should resolve to gemini-4-hydrogen, got '{resolved}'"
+            assert resolved == "gemini-helium", f"FAST_RESPONSE should resolve to gemini-helium, got '{resolved}'"
 
             # DebugIssueTool uses EXTENDED_REASONING - should resolve to the reasoning model (Gemini 4 Carbon)
             debug_tool = DebugIssueTool()
@@ -433,7 +431,7 @@ class TestAutoModeComprehensive:
             assert "gpt-6-luna" not in available_models
 
             # Should still include all Gemini models (no restrictions)
-            assert "gemini-4-hydrogen" in available_models
+            assert "gemini-helium" in available_models
             assert "gemini-4-carbon" in available_models
 
     def test_openrouter_fallback_when_no_native_apis(self):
@@ -511,10 +509,10 @@ class TestAutoModeComprehensive:
             mock_provider = MagicMock()
             mock_response = MagicMock()
             mock_response.content = "test response"
-            mock_response.model_name = "gemini-4-hydrogen"  # The resolved name
+            mock_response.model_name = "gemini-helium"  # The resolved name
             mock_response.usage = {"input_tokens": 10, "output_tokens": 5}
             # Mock _resolve_model_name to simulate alias resolution
-            mock_provider._resolve_model_name = lambda alias: ("gemini-4-hydrogen" if alias == "flash" else alias)
+            mock_provider._resolve_model_name = lambda alias: ("gemini-helium" if alias == "flash" else alias)
             mock_provider.generate_content.return_value = mock_response
 
             with patch.object(ModelProviderRegistry, "get_provider_for_model", return_value=mock_provider):

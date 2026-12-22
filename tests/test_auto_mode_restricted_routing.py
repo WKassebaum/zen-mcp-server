@@ -124,7 +124,7 @@ def test_xai_fast_response_fallback_skips_aliases_and_takes_the_lowest_rank():
 
 
 def test_anthropic_fast_response_falls_back_to_the_lowest_ranked_model():
-    # Same fallback as OpenAI and xAI: neither model is on Anthropic's FAST list (Haiku, Sonnet 5.5, Sonnet 4.6).
+    # Same fallback as OpenAI and xAI: neither model is on Anthropic's FAST list (Haiku, Sonnet 5.6, Sonnet 4.6).
     picks = _picks({"ANTHROPIC_API_KEY": "test-key", "ANTHROPIC_ALLOWED_MODELS": "claude-fable-5-1,claude-opus-4-8"})
     assert picks[FAST] == "claude-opus-4-8"
     assert picks[EXTENDED] == "claude-fable-5-1"
@@ -163,13 +163,13 @@ def test_openrouter_alone_picks_by_purpose():
 
 
 def test_openrouter_allow_list_sends_chat_to_the_cheaper_capable_model():
-    # The docstring example: chat used to go to Opus 5.5 (alphabetical). Sonnet 5.5 is on the FAST and BALANCED
-    # lists, Opus 5.5 on the EXTENDED_REASONING list; mistral-large is on none.
+    # The docstring example: chat used to go to Opus (alphabetical). Sonnet 5.6 is on the FAST and BALANCED
+    # lists, Opus 5.6 on the EXTENDED_REASONING list; mistral-large is on none.
     picks = _picks({"OPENROUTER_API_KEY": "test-key", "OPENROUTER_ALLOWED_MODELS": "opus,sonnet,mistral"})
     assert picks == {
-        EXTENDED: "anthropic/claude-opus-5.5",
-        BALANCED: "anthropic/claude-sonnet-5.5",
-        FAST: "anthropic/claude-sonnet-5.5",
+        EXTENDED: "anthropic/claude-opus-5.6",
+        BALANCED: "anthropic/claude-sonnet-5.6",
+        FAST: "anthropic/claude-sonnet-5.6",
     }
 
 
@@ -193,7 +193,7 @@ def test_openrouter_preference_matches_an_allowed_alias():
 
     provider = OpenRouterProvider(api_key="test-key")
     assert provider.get_preferred_model(FAST, ["sonnet", "luna"]) == "openai/gpt-6-luna"
-    assert provider.get_preferred_model(EXTENDED, ["sonnet", "opus"]) == "anthropic/claude-opus-5.5"
+    assert provider.get_preferred_model(EXTENDED, ["sonnet", "opus"]) == "anthropic/claude-opus-5.6"
     assert provider.get_preferred_model(BALANCED, ["mistral", "deepseek"]) is None  # the registry ranks these
 
 
@@ -206,8 +206,8 @@ def test_openrouter_preference_matches_an_allowed_alias():
 @pytest.mark.parametrize(
     "allowed,expected",
     [
-        # gpt-5.2-pro ranks below Sonnet 5.5 and clears the floor, but it is a premium model
-        ("anthropic/claude-sonnet-5.5,openai/gpt-5.2-pro", "anthropic/claude-sonnet-5.5"),
+        # gpt-5.2-pro ranks below Sonnet 5.6 and clears the floor, but it is a premium model
+        ("anthropic/claude-sonnet-5.6,openai/gpt-5.2-pro", "anthropic/claude-sonnet-5.6"),
         # Fable 5 ranks below gpt-6-sol but costs 5x as much ($10/$50 against $2/$10)
         ("anthropic/claude-fable-5,openai/gpt-6-sol", "openai/gpt-6-sol"),
         # same rank (106): gpt-6-astra used to win on the name tie-break

@@ -52,13 +52,13 @@ The curated defaults in `conf/openrouter_models.json` include popular entries su
 
 | Alias | Canonical Model | Highlights |
 |-------|-----------------|------------|
-| `fable` | `anthropic/claude-fable-5.2` | Anthropic frontier (OpenRouter) |
-| `opus` | `anthropic/claude-opus-5.5` | Anthropic Opus line (OpenRouter) |
-| `sonnet` | `anthropic/claude-sonnet-5.5` | Balanced Claude with high context |
+| `opus` | `anthropic/claude-opus-5.6` | Anthropic frontier (OpenRouter) |
+| `fable` | `anthropic/claude-fable-5.2` | Anthropic long-horizon reasoning (OpenRouter) |
+| `sonnet` | `anthropic/claude-sonnet-5.6` | Balanced Claude with high context |
 | `haiku` | `anthropic/claude-haiku-5.5` | Fast, low-cost Claude |
 | `pro` | `google/gemini-4-carbon` | Google's strongest Gemini reasoning |
 | `neon` | `google/gemini-4-neon` | Frontier-level Gemini, faster and cheaper than Carbon |
-| `flash`, `gemini` | `google/gemini-4-hydrogen` | Fast, cost-efficient default Gemini |
+| `flash`, `gemini` | `google/gemini-helium` | Fast, cost-efficient default Gemini |
 | `flashlite` | `google/gemini-3.5-flash-lite` | Cheap high-throughput Gemini |
 | `kimi`, `kimi-pro`, `k3.1` | `moonshotai/kimi-k3.1-pro` | Moonshot open-weight frontier (1M ctx; may 429) |
 | `kimi-k3`, `k3` | `moonshotai/kimi-k3` | Previous Kimi |

@@ -84,7 +84,7 @@ DEFAULT_MODEL=auto  # Claude picks best model for each task (recommended)
   | Provider | Canonical Models | Notable Aliases |
   |----------|-----------------|-----------------|
   | OpenAI | `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5-pro`, `gpt-5.5`, `gpt-5.2`, `gpt-4.1` | `gpt-6`, `astra`, `sol`, `luna`, `terra`, `codex`, `gpt5.2` |
-  | Gemini | `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-3.1-pro-preview`, `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3-flash-preview`, `gemini-2.5-flash-lite` | `pro`, `gemini-pro`, `neon`, `flash`, `gemini`, `flashlite` |
+  | Gemini | `gemini-4-carbon`, `gemini-4-neon`, `gemini-helium`, `gemini-4-hydrogen`, `gemini-3.1-pro-preview`, `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3-flash-preview`, `gemini-2.5-flash-lite` | `pro`, `gemini-pro`, `neon`, `flash`, `gemini`, `flashlite` |
   | X.AI | `grok-4.7`, `grok-4.6`, `grok-4.5`, `grok-4.3`, `grok-4.20-0309-reasoning` | `grok`, `grok4`, `grok-code` |
   | OpenRouter | See `conf/openrouter_models.json` for the continually evolving catalogue | e.g., `opus`, `sonnet`, `flash`, `pro`, `mistral` |
   | Custom | User-managed entries such as `llama3.2` | Define your own aliases per entry |
@@ -204,7 +204,7 @@ OPENROUTER_ALLOWED_MODELS=opus,sonnet,mistral
 
 **Supported Model Names:** The names/aliases listed in the JSON manifests above are the authoritative source. Keep in mind:
 
-- Aliases are case-insensitive and defined per entry (for example, `luna` maps to `gpt-6-luna` by default, while `flash` maps to `gemini-4-hydrogen`).
+- Aliases are case-insensitive and defined per entry (for example, `luna` maps to `gpt-6-luna` by default, while `flash` maps to `gemini-helium`).
 - When you override the manifest files you can add or remove aliases as needed; restriction policies (`*_ALLOWED_MODELS`) automatically pick up those changes.
 - Models omitted from a manifest fall back to generic capability detection (where supported) and may have limited feature metadata.
 

@@ -269,6 +269,10 @@ def build_continuation_arguments(
     elif "model" in session_state.get("last_arguments", {}):
         arguments["model"] = session_state["last_arguments"]["model"]
 
+    # Keep the reasoning depth the session was started with (a new --thinking-mode replaces it)
+    if session_state.get("last_arguments", {}).get("thinking_mode"):
+        arguments["thinking_mode"] = session_state["last_arguments"]["thinking_mode"]
+
     # Carry forward any files from original invocation
     if "files" in session_state.get("last_arguments", {}):
         arguments["files"] = session_state["last_arguments"]["files"]

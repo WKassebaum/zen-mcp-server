@@ -57,6 +57,17 @@ def test_thinking_modes_map_onto_each_models_levels(mode, carbon, neon):
     assert provider.get_capabilities("gemini-4-neon").thinking_level_for(mode) == neon
 
 
+def test_helium_takes_minimal():
+    provider = GeminiModelProvider(api_key="test-key")
+    assert provider.get_capabilities("gemini-helium").thinking_level_for("minimal") == "minimal"
+
+
+@needs_long_decode
+def test_helium_minimal_is_a_level_the_sdk_knows():
+    config = _gemini_config("gemini-helium", thinking_mode="minimal")
+    assert config.thinking_config.thinking_level == types.ThinkingLevel.MINIMAL
+
+
 def test_models_without_levels_get_no_level():
     provider = GeminiModelProvider(api_key="test-key")
     assert provider.get_capabilities("gemini-3.8-flash").thinking_level_for("high") is None

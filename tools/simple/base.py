@@ -429,7 +429,7 @@ class SimpleTool(BaseTool):
                 logger.warning(warning)
             thinking_mode = self.get_request_thinking_mode(request)
             if thinking_mode is None:
-                thinking_mode = self.get_default_thinking_mode()
+                thinking_mode = self._model_context.capabilities.default_thinking_mode(self.get_default_thinking_mode())
 
             # Get the provider from model context (clean OOP - no re-fetching)
             provider = self._model_context.provider

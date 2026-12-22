@@ -146,7 +146,7 @@ def test_gemini_without_cached_count_leaves_the_key_out():
 def _anthropic_provider(usage):
     client = MagicMock()
     stream = MagicMock()
-    stream.text_stream = ["ok"]
+    stream.__iter__.return_value = [SimpleNamespace(type="text", text="ok")]
     stream.get_final_message.return_value = SimpleNamespace(usage=usage, stop_reason="end_turn")
     client.messages.stream.return_value.__enter__.return_value = stream
     provider = AnthropicProvider(api_key="test-key")

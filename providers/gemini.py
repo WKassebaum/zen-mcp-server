@@ -64,6 +64,7 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
     MAX_THINKING_TOKENS = {
         "gemini-4-carbon": 32768,
         "gemini-4-neon": 32768,
+        "gemini-helium": 32768,
         "gemini-4-hydrogen": 32768,
         "gemini-3.1-pro-preview": 32768,
         "gemini-3.5-flash-lite": 24576,
@@ -698,8 +699,9 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
                 return find_best(pro_models)
 
         elif category == ToolModelCategory.FAST_RESPONSE:
-            # Gemini 4 Hydrogen is the fast, cost-efficient default; then the latest Flash (3.8 > 3.6 > older)
+            # Gemini Helium is the fast, cost-efficient default, then its predecessor Hydrogen, then the latest Flash (3.8 > 3.6 > older)
             for preferred in (
+                "gemini-helium",
                 "gemini-4-hydrogen",
                 "flash",
                 "gemini-3.8-flash",

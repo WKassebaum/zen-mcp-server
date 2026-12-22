@@ -58,7 +58,7 @@ def test_native_catalog_top_three_are_the_20_score_flagships():
         for cls in (GeminiModelProvider, OpenAIModelProvider, AnthropicProvider, XAIModelProvider)
     ]
     top_three = [name for _rank, name in _ranked(providers)[:3]]
-    assert set(top_three) == {"claude-fable-5-2", "gpt-6.3-astra", "grok-4.7"}
+    assert set(top_three) == {"claude-opus-5-6", "gpt-6.3-astra", "grok-4.7"}
     assert not any(name.startswith("claude-opus-4") for name in top_three)
 
 
@@ -147,5 +147,5 @@ def test_pdf_refusal_suggests_current_flagships_not_older_opus(gemini_anthropic_
     message = format_media_error("openai/gpt-5-mini", PDF, media, capable)  # not flagged for PDF
 
     assert len(capable) == 5
-    assert "claude-fable-5-2" in capable
+    assert "claude-opus-5-6" in capable
     assert "claude-opus-4" not in message

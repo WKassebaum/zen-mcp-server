@@ -29,7 +29,7 @@ def _provider():
     provider = AnthropicProvider(api_key="test-key")
     client = MagicMock()
     stream = MagicMock()
-    stream.text_stream = ["ok"]
+    stream.__iter__.return_value = [SimpleNamespace(type="text", text="ok")]
     stream.get_final_message.return_value = SimpleNamespace(
         usage=SimpleNamespace(input_tokens=10, output_tokens=1), stop_reason="end_turn"
     )
@@ -78,7 +78,7 @@ def test_text_only_request_is_unchanged():
     provider = _provider()
     provider.generate_content("hi", MODEL, system_prompt="SYS", max_output_tokens=100)
     assert _sent(provider) == {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "messages": [{"role": "user", "content": [{"type": "text", "text": "hi"}]}],
         "max_tokens": 100,
         "system": "SYS",

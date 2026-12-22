@@ -19,7 +19,7 @@ MODEL = "sonnet"
 def _client(text="ZEBRA-42"):
     client = MagicMock()
     stream = MagicMock()
-    stream.text_stream = [text]
+    stream.__iter__.return_value = [SimpleNamespace(type="text", text=text)]
     stream.get_final_message.return_value = SimpleNamespace(
         usage=SimpleNamespace(input_tokens=1500, output_tokens=4), stop_reason="end_turn"
     )
